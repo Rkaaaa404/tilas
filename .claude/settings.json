@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "skillOverrides": {
+    "code-review": "user-invocable-only",
+    "simplify": "user-invocable-only",
+
+    "karpathy-guidelines": "off",
+    "design-dna": "off",
+    "bang-motion": "off",
+
+    "tailwind-best-practices": "off",
+    "evilmartians-tailwind-best-practices": "off",
+
+    "vercel-composition-patterns": "off",
+    "vercel-react-best-practices": "off",
+    "vercel-react-view-transitions": "off",
+    "web-design-guidelines": "off",
+    "vercel-web-design-guidelines": "off",
+    "writing-guidelines": "off",
+    "vercel-writing-guidelines": "off",
+
+    "nextjs16-ai-agents-ui-skills": "off",
+    "ai-sdk-6-skills": "off",
+    "nextjs16-ai-sdk-6-skills": "off",
+    "nextjs16-skills": "off",
+    "nextjs16-nextjs16-skills": "off",
+    "nextjs16-shadcn-skills": "off",
+    "upstash-vector-db-skills": "off",
+    "nextjs16-upstash-vector-db-skills": "off",
+
+    "remotion-best-practices": "off",
+    "remotion-captions": "off",
+    "remotion-create": "off",
+    "remotion-docs": "off",
+    "remotion-interactivity": "off",
+    "remotion-maps": "off",
+    "remotion-markup": "off",
+    "remotion-multimedia": "off",
+    "remotion-render": "off",
+    "remotion-saas": "off",
+    "remotion-studio": "off",
+    "remotion-upgrade": "off"
+  }
+}
