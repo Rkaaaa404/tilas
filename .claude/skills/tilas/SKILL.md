@@ -9,13 +9,13 @@ The source of truth for the concept is the proposal (`idea-en.md` / `idea-id.md`
 
 ## The game in one paragraph
 
-*Sang Lupa* (the spirit of forgetting) spreads *Halimun* (forgetting mist) that erases the memory of heroes and legends from real places. The player, a **Lelana** (wanderer, memory keeper), walks to real places (GPS + map). They meet historical heroes and legend figures as **2D pixel-art sprites in AR**, talk with them through an **AI narrator**, fight fog creatures in a **dice duel rolled by shaking the phone** (accelerometer), and complete **camera offerings judged by vision AI**. Recovered memories fill the **Codex**.
+*Sang Lupa* (the spirit of forgetting) spreads *Halimun* (forgetting mist) that erases the memory of heroes and legends from real places. The player, a **Lelana** (wanderer, memory keeper), walks to real places (GPS + map). They meet historical heroes and legend figures as **2D pixel-art sprites in AR**, talk with them through an **AI narrator**, **scan real-world objects with the camera so Vision AI forges them into duel-helping relics/supplies (Tempa Bekal/Pusaka)**, and fight fog creatures in a **dice duel rolled by shaking the phone** (accelerometer). Recovered memories fill the **Codex**.
 
 ## Fixed rules
 
-1. **The server decides every outcome.** Dice values, encounter results and loot are computed on the backend. The app sends intents ("rolled", "chose persuade", "captured photo") and renders results. Shake strength, QTE score, offering results and items are inputs to the server's formula, never results the client computes. The AI narrates outcomes and never decides them.
+1. **The server decides every outcome.** Dice values, encounter results and loot are computed on the backend. The app sends intents ("rolled", "chose persuade", "captured photo") and renders results. QTE score, camera-forged item buffs and inventory items are inputs to the server's formula, never results the client computes. Shake intensity only drives dice animation/haptics (a valid shake triggers the server roll). The AI narrates outcomes and classifies scanned photos into item buffs, never deciding duel victory directly.
 2. **No secrets in the app.** The AI API key and any service credentials live only on the backend. Verify with a grep of the built APK before every release build.
-3. **Three sensors drive gameplay:** GPS (geofence unlock), camera (AR view + offering capture), accelerometer (dice shake). Each must change an outcome, not just decorate.
+3. **Three sensors drive gameplay:** GPS (geofence unlock), camera (AR view + scanning real objects into buff items via Vision AI), accelerometer (dice shake trigger). Each must play an active role in the core loop, not just decorate.
 4. **Geofence:** an interaction unlocks only within ~30–50 m of a point (tune per GPS accuracy; treat `accuracy > radius` as "not yet"). Distance math is a pure function with unit tests.
 5. **Location simulation mode** must exist for indoor demos and must be clearly flagged in debug builds only.
 6. **Fallbacks are part of the feature:** non-AR 2D camera mode with the same sprites, tap-to-roll instead of shake, prepared narration when the AI service fails or is slow.
@@ -24,12 +24,12 @@ The source of truth for the concept is the proposal (`idea-en.md` / `idea-id.md`
 
 | Point type | OSM source (examples) | Content |
 |---|---|---|
-| **Kisah Pahlawan** (hero story) | `highway=*`, `historic=monument\|memorial`, `tourism=museum` whose `name` contains a known hero name | That hero's story chapter |
+| **Kisah Pahlawan** (hero story) | `highway=*`, `historic=monument\|memorial`, `tourism=museum` whose `name` contains a known hero name; plus `amenity=university\|library` or `building=university` as archetype fallbacks in campus areas | That hero's story chapter |
 | **Legenda** (legend) | `natural=water\|peak\|beach`, `leisure=park`, `waterway=river`, `landuse=meadow` | Regional legend figure |
-| **Pusaka** (heirloom) | `amenity=marketplace`, `shop=*` | Items and loot |
+| **Pusaka** (heirloom) | `amenity=marketplace\|cafe\|restaurant`, `shop=*` | Items and loot |
 
-- **Hero-name matching:** normalize the OSM `name` (lowercase, strip prefixes such as "Jalan", "Jl.", "Monumen", "Museum", "Taman") and match against the hero table, including spelling variants (e.g. "Diponegoro" / "Dipanegara", "Cut Nyak Dien" / "Cut Nyak Dhien"). This mapping is a pure function and gets table-driven tests.
-- If an area has too few points, generate filler points so it stays playable, marked as generated.
+- **Hero-name matching:** normalize the OSM `name` (lowercase, strip prefixes and titles such as "Jalan", "Jl.", "Monumen", "Museum", "Taman", "Dr.", "Ir.", "H.", "Prof.", "Jenderal") and match against the hero table, including spelling variants (e.g. "Diponegoro" / "Dipanegara", "Cut Nyak Dien" / "Cut Nyak Dhien") and historical event markers (e.g. "Sepuluh Nopember" → Surabaya hero such as Bung Tomo). This mapping is a pure function and gets table-driven tests.
+- **Campus / archetype fallback & filler points:** in campus areas (such as ITS Sukolilo) where internal roads aren't named after heroes, university buildings/libraries map to scholar/local heroes, and if an area still has too few points, generate filler points so it stays playable, marked as generated.
 - Place data is fetched once and served from our backend, never live from public OSM servers during play.
 
 ## Cultural guardrails

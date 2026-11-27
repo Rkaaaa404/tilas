@@ -28,7 +28,7 @@ Outdoors in daylight, one-handed, walking, often on mid-range Android phones wit
 
 ## Capabilities and Constraints
 
-- Gameplay uses GPS (geofence ~30–50 m), the camera (AR + offering capture) and the accelerometer (shake-to-roll dice).
+- Gameplay uses GPS (geofence ~30–50 m), the camera (AR + real-world object scanning via Vision AI to forge duel-buff items/relics) and the accelerometer (shake-to-roll dice).
 - Outcomes are decided by the server. No API keys in the app.
 - Fallbacks are required: non-AR 2D mode, tap-to-roll, prepared narration when AI fails.
 - Four-week build by a 3–4 person student team, so scope must stay small.

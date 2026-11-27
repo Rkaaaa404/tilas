@@ -10,8 +10,8 @@
 **Tilas** ("Traces") is a location-based adventure game for Android with a **pixel-art** style. The story: *Sang Lupa* (the spirit of forgetting) spreads *Halimun* (the forgetting mist) that erases the memory of **Indonesian heroes and regional legends** from the places tied to them. The player is a **Lelana** (a wanderer who keeps memory) who walks to real places nearby to:
 - meet historical heroes and legend figures as **2D pixel-art sprites standing in Augmented Reality (AR)**,
 - talk with them in stories narrated by **AI**,
-- **shake the phone to roll dice** (accelerometer) in duels against the fog creatures,
-- complete **camera** challenges judged by AI.
+- **scan real-world objects nearby with the camera** so Vision AI can forge them into **Relics/Supplies (Bekal/Pusaka)** that grant duel buffs,
+- **shake the phone to roll dice** (accelerometer) in duels against the fog creatures.
 
 Its standout GPS mechanic: **almost every Indonesian city has streets and monuments named after national heroes** (Jalan Diponegoro, Jalan Sudirman, Monumen Pattimura...). The game turns those names into story points.
 
@@ -79,8 +79,8 @@ Research on history education found that **not every national hero appears in sc
 1. **Open the map** → points appear on real places nearby.
 2. **Walk to a point** → once within ~30–50 meters, the interaction unlocks.
 3. **AR encounter** → a pixel-art figure stands on the real floor through the camera, surrounded by fog.
-4. **AI dialogue + Dice Duel (accelerometer) + QTEs + Offering (camera)**.
-5. **Outcome** → the fog lifts, the figure's memory is restored and saved in the **Codex**, and the player may earn an heirloom.
+4. **AI dialogue + Forge Supply/Relic (camera + Vision AI) + Dice Duel (accelerometer) + QTEs**.
+5. **Outcome** → the fog lifts, the figure's memory is restored and saved in the **Codex**, and the player earns an heirloom.
 
 ## 5. Main Features
 
@@ -89,13 +89,14 @@ Game points are placed on **real places from OpenStreetMap data**:
 
 | Point type | Real-world location | Content |
 |---|---|---|
-| **Kisah Pahlawan** (hero story) | Streets, monuments, museums **named after a hero** | That hero's story chapter |
+| **Kisah Pahlawan** (hero story) | Streets, monuments, museums **named after a hero**, plus university/school/library buildings (*archetype fallback*) | That hero's story chapter |
 | **Legenda** (legend) | Lakes, mountains, beaches, rivers, parks | A regional legend figure |
-| **Pusaka** (heirloom) | Markets, shops, food stalls | Heirloom items and loot |
+| **Pusaka** (heirloom) | Markets, shops, food stalls, canteens | Heirloom items and loot |
 
-- **Hero-name matching:** the app reads place names from OSM, strips prefixes such as "Jalan" or "Monumen", and matches them to the hero table (including spelling variants such as *Dipanegara* or *Cut Nyak Dien*). Every city gets story content without anyone placing points by hand.
+- **Hero-name matching:** the app reads place names from OSM, strips prefixes/titles such as "Jalan", "Monumen", "Dr.", "Ir.", and matches them to the hero table (including spelling variants such as *Dipanegara* or *Cut Nyak Dien*, and historical event markers such as *Sepuluh Nopember* → Battle of Surabaya heroes). Every city gets story content without anyone placing points by hand.
+- **Place-archetype fallback:** in areas like a university campus where internal roads aren't named after heroes, educational buildings and libraries (`amenity=university|library`, `building=university`) map to scholar/education or local heroes so campus testing remains rich with story points.
 - Interactions unlock only when the player is physically near the point (*geofence*).
-- If an area has little place data, the app adds generated points so it stays playable.
+- If an area still has little place data, the app adds generated filler points so it stays playable.
 
 ### 5.2 AI Narrator
 - When the player arrives, the AI narrates **based on that real place** and the figure tied to it, kept short and light. Example: *"The fog over Jalan Pattimura grows thick. In the distance, a figure in a red headband looks like he has forgotten why he's standing there..."*
@@ -117,10 +118,10 @@ Duels against the fog creatures use **dice that the player rolls by shaking the 
 - **AR QTEs:** in a duel, fog creatures' attacks and glowing sigils appear around the figure, and the player taps them within a time limit. The score adds a bonus to the dice result.
 - **AR heirlooms:** heirloom items appear on the ground and are collected by walking up and tapping them.
 
-### 5.5 Camera + Vision AI: "Sesaji" (Offerings)
-- A figure asks for something related to its story, such as *"Show me flowing water"* (Sangkuriang's lake), *"something made of stone"* (Roro Jonggrang's temple), or *"something written"* (Kartini's letters).
-- The player points the camera at a real object and captures an image. **Vision AI judges** whether it matches (pass/fail, plus a short comment).
-- A pass raises the chance of restoring the figure's memory in full or finding a rare heirloom.
+### 5.5 Camera + Vision AI: "Tempa Bekal / Pusaka" (Relic/Supply Forging)
+- Before or during a duel against fog creatures, the player can scan a real object nearby with the camera (e.g., a drink/coffee, book, stationery, plant, or everyday item) to "forge" it into a **Supply or Relic (Bekal/Pusaka)** that aids in the duel.
+- **Vision AI identifies the photographed object** and turns it into a Nusantara-themed item with a witty short comment and a duel buff (e.g., a cup of coffee becomes *Tirta Penawar Halimun* granting +1/+2 to the dice roll, or a book becomes *Lontar Cendekia*).
+- This ensures the camera and Vision AI directly change duel odds while remaining natural and easy to test anywhere (outdoors on campus or indoors during a classroom demo).
 
 ### 5.6 Collection & Progression
 - **Codex:** 15–20 figures, each with a pixel sprite, region of origin, a short story, sources, and the **real places** where the player met them.
@@ -178,7 +179,7 @@ AR doesn't require 3D models. We use **2D sprites inside the 3D scene**:
 1. Map with the player's position and Kisah Pahlawan/Legenda/Pusaka points on real places, including hero-name matching.
 2. AR encounters with 3–5 pixel-art figures (at least 2 heroes and 1 legend) and AI narrator dialogue.
 3. Dice Duel with shake detection (accelerometer) and server-side rolls.
-4. AR QTEs and camera Offerings judged by AI, both affecting the outcome.
+4. Camera Relic/Supply Forging judged by Vision AI (granting duel bonuses) and AR QTEs.
 5. Codex and inventory that persist.
 6. Location simulation mode for indoor demos.
 

@@ -10,8 +10,8 @@
 **Tilas** adalah gim petualangan berbasis lokasi untuk Android dengan gaya **pixel-art**. Ceritanya: *Sang Lupa* menyebarkan *Halimun* (kabut lupa) yang menghapus ingatan tentang **pahlawan dan legenda daerah Indonesia** dari tempat-tempat yang terkait dengan mereka. Pemain berperan sebagai **Lelana** (pengembara penjaga ingatan) yang berjalan ke tempat-tempat nyata di sekitarnya untuk:
 - bertemu pahlawan dan tokoh legenda berupa **sprite 2D pixel-art yang berdiri di Augmented Reality (AR)**,
 - berbincang dengan mereka lewat cerita yang dinarasikan **AI**,
-- **mengocok ponsel untuk melempar dadu** (akselerometer) saat berduel melawan makhluk kabut,
-- menyelesaikan tantangan **kamera** yang dinilai AI.
+- **memindai benda nyata di sekitar dengan kamera** untuk ditempa oleh AI Vision menjadi **Bekal/Pusaka** pembantu duel,
+- **mengocok ponsel untuk melempar dadu** (akselerometer) saat berduel melawan makhluk kabut.
 
 Mekanik GPS andalannya: **hampir setiap kota di Indonesia punya jalan dan monumen yang memakai nama pahlawan nasional** (Jalan Diponegoro, Jalan Sudirman, Monumen Pattimura, dan seterusnya). Gim ini mengubah nama-nama itu menjadi titik cerita.
 
@@ -79,8 +79,8 @@ Penelitian tentang pendidikan sejarah menemukan bahwa **tidak semua pahlawan nas
 1. **Buka peta** → titik-titik muncul di tempat nyata di sekitar pemain.
 2. **Berjalan ke titik** → dalam radius ±30–50 meter, interaksi terbuka.
 3. **Pertemuan AR** → tokoh pixel-art berdiri di lantai nyata melalui kamera, diselimuti kabut.
-4. **Dialog AI + Duel Dadu (akselerometer) + QTE + Sesaji (kamera)**.
-5. **Hasil** → kabut terangkat, ingatan tentang tokoh itu pulih dan tersimpan di **Codex**, dan pemain bisa mendapat pusaka.
+4. **Dialog AI + Tempa Bekal/Pusaka (kamera + AI Vision) + Duel Dadu (akselerometer) + QTE**.
+5. **Hasil** → kabut terangkat, ingatan tentang tokoh itu pulih dan tersimpan di **Codex**, dan pemain mendapat pusaka.
 
 ## 5. Fitur Utama
 
@@ -89,13 +89,14 @@ Titik permainan ditempatkan di **tempat nyata dari data OpenStreetMap**:
 
 | Jenis titik | Lokasi nyata | Isi |
 |---|---|---|
-| **Kisah Pahlawan** | Jalan, monumen, museum yang **memakai nama pahlawan** | Bab cerita pahlawan tersebut |
+| **Kisah Pahlawan** | Jalan, monumen, museum yang **memakai nama pahlawan**, serta gedung kampus/sekolah/perpustakaan (*archetype fallback*) | Bab cerita pahlawan tersebut |
 | **Legenda** | Danau, gunung, pantai, sungai, taman | Tokoh legenda daerah |
-| **Pusaka** | Pasar, toko, warung | Benda pusaka / item |
+| **Pusaka** | Pasar, toko, warung, kantin | Benda pusaka / item |
 
-- **Pencocokan nama pahlawan:** aplikasi membaca nama tempat dari OSM, membuang awalan seperti "Jalan" atau "Monumen", lalu mencocokkannya dengan tabel pahlawan (termasuk variasi ejaan seperti *Dipanegara* atau *Cut Nyak Dien*). Setiap kota langsung punya konten cerita tanpa perlu menempatkan titik secara manual.
+- **Pencocokan nama pahlawan:** aplikasi membaca nama tempat dari OSM, membuang awalan/gelar seperti "Jalan", "Monumen", "Dr.", "Ir.", lalu mencocokkannya dengan tabel pahlawan (termasuk variasi ejaan seperti *Dipanegara* atau *Cut Nyak Dien*, serta penanda peristiwa seperti *Sepuluh Nopember* → pahlawan Pertempuran Surabaya). Setiap kota langsung punya konten cerita tanpa perlu menempatkan titik secara manual.
+- **Pemetaan konteks tempat (*archetype fallback*):** di lingkungan seperti bagian dalam kampus yang jalan-jalannya tidak memakai nama pahlawan, gedung pendidikan/perpustakaan (`amenity=university|library`, `building=university`) dipetakan ke pahlawan pemikir/pendidikan atau pahlawan lokal, sehingga area kampus tetap kaya titik permainan.
 - Interaksi hanya terbuka bila pemain benar-benar berada di dekat titik (*geofence*).
-- Bila suatu area minim data tempat, aplikasi menambahkan titik buatan agar tetap bisa dimainkan.
+- Bila suatu area tetap minim data tempat, aplikasi menambahkan titik buatan (*filler*) agar tetap bisa dimainkan.
 
 ### 5.2 Narator AI
 - Saat pemain tiba, AI bercerita **berdasarkan tempat nyata tersebut** dan tokoh yang terkait dengannya, secara singkat dan ringan. Contoh: *"Kabut di Jalan Pattimura makin tebal. Dari kejauhan, sosok berikat kepala merah tampak lupa mengapa ia berdiri di sana..."*
@@ -117,10 +118,10 @@ Duel melawan makhluk kabut memakai **dadu yang dilempar dengan mengocok ponsel**
 - **QTE di AR:** saat duel, serangan makhluk kabut dan sigil bercahaya muncul di sekitar tokoh, lalu pemain mengetuknya dalam batas waktu. Skornya menambah bonus pada hasil dadu.
 - **Pusaka di AR:** benda pusaka muncul di tanah dan diambil dengan mendekat lalu mengetuknya.
 
-### 5.5 Kamera + AI Vision — "Sesaji"
-- Tokoh meminta sesuatu yang berkaitan dengan kisahnya, misalnya *"Tunjukkan air yang mengalir"* (danau Sangkuriang), *"sesuatu yang terbuat dari batu"* (candi Roro Jonggrang), atau *"sesuatu yang bertulisan"* (surat-surat Kartini).
-- Pemain mengarahkan kamera ke benda nyata dan mengambil gambar. **AI vision menilai** kesesuaiannya (lulus/gagal, disertai komentar singkat).
-- Bila lulus, peluang memulihkan ingatan tokoh secara penuh atau mendapat pusaka langka meningkat.
+### 5.5 Kamera + AI Vision — "Tempa Bekal / Pusaka"
+- Sebelum atau saat berduel melawan makhluk kabut, pemain dapat memindai benda nyata di sekitarnya menggunakan kamera (misalnya minuman/kopi, buku, alat tulis, tanaman, atau benda sehari-hari lainnya) untuk "ditempa" menjadi **Bekal atau Pusaka** pembantu duel.
+- **AI vision mengenali objek di foto** dan mengubahnya menjadi item bertema Nusantara lengkap dengan komentar singkat dari maskot/narator serta efek bonus (misalnya kopi/minuman menjadi *Tirta Penawar Halimun* yang memberi bonus +1/+2 pada lemparan dadu, atau buku menjadi *Lontar Cendekia*).
+- Mekanik ini membuat kamera dan AI Vision langsung memengaruhi peluang kemenangan duel sekaligus praktis dimainkan di mana saja (baik saat berjalan di luar maupun saat demo di dalam ruangan).
 
 ### 5.6 Koleksi & Progres
 - **Codex:** 15–20 tokoh, masing-masing dengan sprite pixel, asal daerah, kisah singkat, sumber, dan **tempat nyata** tempat pemain bertemu dengannya.
@@ -178,7 +179,7 @@ AR tidak harus memakai model 3D. Kami memakai **sprite 2D di dalam adegan 3D**:
 1. Peta dengan posisi pemain dan titik Kisah Pahlawan/Legenda/Pusaka di tempat nyata, termasuk pencocokan nama pahlawan.
 2. Pertemuan AR dengan 3–5 tokoh pixel-art (minimal 2 pahlawan dan 1 legenda) dan dialog narator AI.
 3. Duel Dadu dengan deteksi kocokan (akselerometer) dan lemparan dari server.
-4. QTE di AR dan Sesaji kamera yang dinilai AI, keduanya memengaruhi hasil.
+4. Tempa Bekal/Pusaka melalui kamera yang dinilai AI Vision (memberi bonus duel) serta QTE di AR.
 5. Codex dan inventaris yang tersimpan permanen.
 6. Mode simulasi lokasi untuk demo di dalam ruangan.
 
