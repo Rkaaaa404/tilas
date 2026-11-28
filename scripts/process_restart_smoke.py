@@ -48,6 +48,20 @@ def find(text, click=False):
         time.sleep(1)
     raise AssertionError(f'Cannot find {text!r}')
 
+def visible_roll():
+    # A large-font landscape viewport may show the button but not the die above it.
+    for _ in range(12):
+        root=hierarchy()
+        for node in root.iter('node'):
+            value=node.get('text','')
+            if re.fullmatch('[1-6]',value):
+                return value
+        bounds=[list(map(int,re.findall(r'\d+',n.get('bounds','')))) for n in root.iter('node')]
+        w=max(b[2] for b in bounds if len(b)==4)
+        h=max(b[3] for b in bounds if len(b)==4)
+        adb('shell','input','swipe',str(w//2),str(h//3),str(w//2),str(h*3//4),'300')
+    raise AssertionError('Stored die is not readable')
+
 def launch():
     adb('shell', 'am', 'start', '-W', '-n', package + '/.MainActivity')
     time.sleep(2)
@@ -74,10 +88,11 @@ try:
     for label in ['Ambil surat pertama', 'Kontrol Demo', 'Bacaan di luar (Demo)', 'Bacaan di dalam (Demo)', 'Bacaan di dalam (Demo)', 'Buka surat', 'Simpan kata · Cap Aksara', 'Gunakan sketsa ini', 'Lempar dadu']:
         find(label, click=True)
     find('Cap & kirim surat')
+    roll = visible_roll()
     before = snapshot('01-roll-before-stop')
-    roll = next(t for t in before if re.fullmatch('[1-6]', t))
     restart()
     find('Cap & kirim surat')
+    assert visible_roll() == roll
     after = snapshot('02-roll-after-stop')
     assert roll in after, (before, after)
     find('Cap & kirim surat', click=True)
@@ -93,6 +108,9 @@ try:
     result = {'result': 'PASS', 'device': args.serial, 'largeLandscape': args.large_landscape, 'android': adb('shell', 'getprop', 'ro.build.version.release'), 'rollBeforeAndAfter': int(roll), 'checks': ['clean data to card', 'force-stop after roll preserves result', 'force-stop after resolve preserves card', 'album has exactly one card', 'back of card preserves chosen observation']}
     (out / 'process-restart-result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(result, indent=2))
+except Exception:
+    snapshot('failure-state')
+    raise
 finally:
     if args.large_landscape:
         adb('shell','settings','put','system','font_scale','1.0')
