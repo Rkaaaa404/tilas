@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** claimed: Ardhan (B)
 
 **Owner:** Anggota A (Rayka) + Anggota B (Ardhan)
 

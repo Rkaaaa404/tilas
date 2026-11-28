@@ -2,16 +2,16 @@
 
 Aplikasi Android Kotlin/Compose dengan satu surat **Demo · Surabaya** yang dapat diselesaikan offline dan disimpan di Room. Fondasi M2 menambahkan peta OpenStreetMap melalui MapLibre, lokasi foreground, validasi kedatangan, dan kocokan untuk dadu dengan tombol alternatif. Repo tim: https://github.com/Rkaaaa404/tilas.
 
-AR, kamera, backend/AI, aset final, dan bab kedua belum diimplementasikan. Katalog live masih kosong sampai survei. Hasil lokal hanya tersedia pada build debug; lihat [keputusan arsitektur](docs/adr/0001-debug-demo-and-live-boundary.md).
+Fondasi B menyediakan backend Demo SQLite, interface/fake API, renderer JPEG kartu, dan fixture dua bab v2. Android belum terhubung ke backend/v2. AR, kamera, AI eksternal, sprite final, dan arsip bersama belum diimplementasikan. Katalog live masih kosong sampai survei. Hasil lokal hanya tersedia pada build debug; lihat [keputusan arsitektur](docs/adr/0001-debug-demo-and-live-boundary.md).
 
 ## Mencoba di HP
 
 1. Gunakan Android 8.0/API 26 atau lebih baru. Build APK debug, atau unduh artifact APK dari workflow GitHub yang berhasil. APK lokal berada di `android/app/build/outputs/apk/debug/app-debug.apk`.
 2. Salin dan instal APK di HP, atau gunakan `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` melalui USB debugging.
-3. Buka **Tilas · Demo → Ambil surat pertama**. Coba **Bacaan di luar (Demo)**, lalu **Bacaan di dalam (Demo)** dua kali sampai **Buka surat** aktif. Ini koordinat sintetis berlabel Demo, bukan bukti kunjungan lapangan.
+3. Buka **Tilas · Demo → Ambil surat pertama**. Buka **Kontrol Demo**, coba **Bacaan di luar (Demo)**, lalu **Bacaan di dalam (Demo)** dua kali sampai **Buka surat** aktif. Ini koordinat sintetis berlabel Demo, bukan bukti kunjungan lapangan.
 4. Buka surat, pilih kata/bentuk, gunakan sketsa. Goyangkan HP tiga kali atau ketuk **Lempar dadu**, lalu **Cap & kirim surat**. Baca kedua sisi kartu dan **Album (1)**.
 5. Paksa berhenti aplikasi lewat Pengaturan Android, lalu buka lagi. Kartu dan hasil dadu harus tetap tersimpan. Jangan hapus data atau uninstall bila ingin mempertahankan koleksi.
-6. Untuk peta nyata, buka **Peta & GPS nyata**, pilih **Aktifkan lokasi**, lalu **Muat peta OSM (internet)**. Demo tetap bisa dimainkan tanpa izin lokasi. Belum ada titik live yang diterbitkan.
+6. Untuk peta nyata, ketuk tab **Peta**, pilih **Aktifkan lokasi**, lalu **Muat peta OSM (internet)**. Demo tetap bisa dimainkan tanpa izin lokasi. Belum ada titik live yang diterbitkan.
 
 Penyelesaian bersifat idempoten: satu encounter menghasilkan satu kartu. Mencoba jalur alternatif dari awal memerlukan perangkat lain atau penghapusan data Demo secara sengaja.
 
@@ -32,7 +32,7 @@ Linux/macOS: gunakan `sh gradlew`. Tes instrumentasi menghapus database Demo; ja
 py scripts/process_restart_smoke.py --adb C:/path/to/Android/Sdk/platform-tools/adb.exe --serial emulator-5554 --clear-demo-data --output docs/evidence-m2
 ```
 
-Hasil aktual: [Laporan Uji M1 & M2](docs/test-results.md). Workflow GitHub membangun APK, unit test dan lint; pengujian perangkat tetap terpisah.
+Hasil aktual: [Laporan Uji M1 & M2](docs/test-results.md). Workflow GitHub membangun APK, unit test dan lint. Workflow Device acceptance menjalankan instrumentation dan force-stop pada emulator bersih; ini tidak menggantikan uji sensor pada HP fisik. Fondasi B dan bukti baru: [laporan B](docs/test-results-b.md).
 
 ## Dokumen Utama (Single Source of Truth)
 
@@ -44,8 +44,8 @@ Hasil aktual: [Laporan Uji M1 & M2](docs/test-results.md). Workflow GitHub memba
 
 ## Data dan batas implementasi
 
-`android/` aplikasi/tests; `content/` fixture, style OSM dan katalog live; `art/` kredit placeholder; `backend/` kontrak rencana; `docs/` blueprint, desain, bukti dan survei. Proposal dan skill tim dipertahankan. Blueprint merupakan acuan produksi untuk milestone berjalan.
+`android/` aplikasi/tests; `content/` fixture, style OSM dan katalog live; `art/` kredit placeholder; `backend/` FastAPI Demo dan tes kontrak; `docs/` blueprint, desain, bukti dan survei. Proposal dan skill tim dipertahankan. Blueprint merupakan acuan produksi untuk milestone berjalan.
 
 Room menyimpan fase surat, hasil dadu sekali, dan kartu dalam transaksi dengan unique constraints. Tidak memakai destructive migration. Narasi berasal dari fixture bundled; rilis konten berikutnya perlu menetapkan strategi versi/snapshot narasi kartu lama.
 
-MapLibre dan OSM tidak memerlukan API key. Tile publik tetap mengikuti atribusi, cache, dan batas penggunaan; bukan layanan tanpa batas. Lihat [stack gratis](docs/free-stack.md), [survei lapangan](docs/field-survey.md), dan [validasi perangkat](docs/tickets/m2/02-field-validation.md). Ilustrasi masih placeholder geometris dan teks adalah fiksi Demo, bukan fakta sejarah terverifikasi.
+MapLibre dan OSM tidak memerlukan API key. Tile publik tetap mengikuti atribusi, cache, dan batas penggunaan; bukan layanan tanpa batas. Lihat [stack gratis](docs/free-stack.md), [survei lapangan](docs/field-survey.md), dan [validasi perangkat](docs/tickets/m2/02-field-validation.md). Landing memakai ilustrasi orisinal dan font Fraunces berlisensi OFL. Sketsa lokasi tetap geometris; teks fiksi Demo bukan fakta sejarah terverifikasi. Kredit ada di art/.
