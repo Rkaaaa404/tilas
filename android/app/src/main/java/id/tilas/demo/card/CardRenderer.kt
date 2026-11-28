@@ -29,13 +29,24 @@ fun renderCard(evidence: CardEvidence, placeName: String, path: String, stampVar
         if (evidence is CardEvidence.Photo || evidence is CardEvidence.IllustratedSketch) {
             val source = if (evidence is CardEvidence.Photo) evidence.bitmap else (evidence as CardEvidence.IllustratedSketch).bitmap
             require(!source.isRecycled && source.width > 0 && source.height > 0)
-            val scale = maxOf(300f / source.width, 129f / source.height)
-            val width = (300 / scale).toInt().coerceAtLeast(1)
-            val height = (129 / scale).toInt().coerceAtLeast(1)
-            val left = (source.width - width) / 2
-            val top = (source.height - height) / 2
-            paint.isFilterBitmap = evidence is CardEvidence.Photo
-            canvas.drawBitmap(source, Rect(left, top, left + width, top + height), target, paint)
+            if (evidence is CardEvidence.IllustratedSketch) {
+                // Keep the complete focal object: a center crop cut off the monument tip.
+                val scale = minOf(300f / source.width, 129f / source.height)
+                val width = (source.width * scale).toInt()
+                val height = (source.height * scale).toInt()
+                val left = 10 + (300 - width) / 2
+                val top = 10 + (129 - height) / 2
+                paint.isFilterBitmap = false
+                canvas.drawBitmap(source, null, Rect(left, top, left + width, top + height), paint)
+            } else {
+                val scale = maxOf(300f / source.width, 129f / source.height)
+                val width = (300 / scale).toInt().coerceAtLeast(1)
+                val height = (129 / scale).toInt().coerceAtLeast(1)
+                val left = (source.width - width) / 2
+                val top = (source.height - height) / 2
+                paint.isFilterBitmap = true
+                canvas.drawBitmap(source, Rect(left, top, left + width, top + height), target, paint)
+            }
         } else {
             paint.color = Color.rgb(73, 118, 107)
             canvas.drawRect(target, paint)
