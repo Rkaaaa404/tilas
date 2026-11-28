@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.tilas.demo.*
+import id.tilas.demo.R
 
 val PostalInk = Color(0xFF20333D)
 val PostalCream = Color(0xFFF4E8CE)
@@ -67,7 +68,7 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
         }
     }) { padding ->
         // A new stage starts at its heading; long text remains scrollable at large font sizes.
-        key(page, phase) {
+        key(page, if (phase == "ARRIVED") "MAP" else phase) {
             Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 22.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(18.dp), content = content)
         }
