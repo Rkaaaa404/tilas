@@ -7,7 +7,9 @@
 | GPS | Android LocationManager GPS/network | Provider/akurasi tergantung HP; tidak memerlukan Google Maps billing atau Play Services |
 | Kocokan | Android SensorManager | Kalibrasi sensor harus dilakukan di HP fisik |
 | Build | Gradle lokal + workflow GitHub Actions | Workflow membangun APK debug; pengujian hardware tetap terpisah |
-| Kamera/AR/backend/AI | Belum diintegrasikan pada M2 | Tidak ada endpoint AI berbayar atau API key yang dipasang |
+| Verifikasi foto (M3) | CameraX + ML Kit Text Recognition **model bundled** (`com.google.mlkit:text-recognition`) + analisis piksel sendiri | Tanpa Play Services dan tanpa biaya; APK bertambah sekitar 4 MB |
+| AR (M3) | ARCore via SceneView | Membutuhkan "Google Play Services for AR" dan HP yang didukung; fallback 2D selalu tersedia |
+| Backend & AI (M3) | FastAPI; hosting dan penyedia AI teks **belum dipilih** (keputusan Anggota B di minggu 1, dicatat di sini) | Pilih tier gratis atau kredit mahasiswa; narasi fallback dari fixture menutup gangguan atau habisnya kuota |
 
 Sebelum M3, pertahankan jalur sketsa/2D/narasi lokal agar demo tidak bergantung kredit AI. CameraX dan ARCore/SceneView adalah kandidat implementasi berikut; kemampuan AR tergantung perangkat. Backend FastAPI lokal dan model lokal dapat dievaluasi sebelum memilih penyedia AI. Tidak menjanjikan cloud vision gratis tanpa batas atau menganggap model lokal sudah berjalan.
 

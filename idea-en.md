@@ -85,6 +85,8 @@ Research on history education found that **not every national hero appears in sc
 ## 5. Main Features
 
 ### 5.1 Map & GPS: "Titik Ingatan" (Memory Points)
+> **Scope note:** the Surabaya production build uses only **curated, field-surveyed points** (`SurveyCatalog`) for 2 chapters, with `AliasMatcher` matching place names. Automatic hero-name point generation in any city, *Pusaka* points and generated filler points below are the long-term vision and **future work**, not part of the final project build ([docs/BLUEPRINT.md](docs/BLUEPRINT.md)).
+
 Game points are placed on **real places from OpenStreetMap data**:
 
 | Point type | Real-world location | Content |
@@ -124,7 +126,7 @@ Sealing a letter (**Tera Cap** / `Phase.STAMP`) uses **a 6-sided die roll trigge
 - At each story point, the player chooses an observation angle (e.g., **Script/Word Path** to photograph public inscriptions/signs, or **Form/Pillar/Flow Path** to photograph monument silhouettes, architectural lines, or water edges).
 - **Verification runs on-device (0 AI tokens):** the app checks image quality (brightness, anti-blur sharpness) and path alignment using **On-Device OCR (ML Kit Text Recognition)** for the script path and **contour/edge-density analysis** for the form path. This is instant, free, requires no specialized landmark dataset, and saves AI token quota strictly for text narration and dialogue.
 - A sharp, valid photo grants a **+1 bonus to the dice roll** (raising the chance of earning a gold *Winged Stamp*).
-- Validated photos are stripped of EXIF metadata, compressed (`≤50 KB`), framed with the **Tilas Postcard Watermark** (including the rolled stamp variant), and can be shared to the location's **Shared Archive Board** so other players visiting that spot can browse watermarked postcards left by previous Lelana.
+- Validated photos are stripped of EXIF metadata. After the stamp roll, the app renders the final postcard image (photo + **Tilas Postcard Watermark** + the rolled stamp), compressed to `≤50 KB`, which can be shared to the location's **Shared Archive Board** so other players visiting that spot can browse watermarked postcards left by previous Lelana.
 
 ### 5.6 Postcard Collection, Album & Shared Archive Board
 - **Two-Sided Postcards & Haptic Stamp:** Players long-press the stamp area to press the postal stamp with haptic feedback and flip the postcard (Front: watermarked photo/sketch, place name, and stamp rarity; Back: observation note, historical/legend facts, and sources).
@@ -172,7 +174,7 @@ AR doesn't require 3D models. We use **2D sprites inside the 3D scene**:
 
 1. **Flat plane:** each figure is a rectangular plane with a transparent PNG sprite as its texture, anchored on a detected floor.
 2. **Keeping pixels sharp:** set the texture filter to **nearest-neighbor**, so the pixel art stays crisp when the camera moves closer.
-3. **Animation:** use a *sprite sheet* (4–8 frames for idle, attack and hit) and swap frames by shifting the texture's UV offset (*flipbook* animation).
+3. **Animation:** use a *sprite sheet* (2 idle frames + 1 reaction frame per figure, 3 frames for the Postbird) and swap frames by shifting the texture's UV offset (*flipbook* animation).
 4. **Facing:** *billboarding*, so the sprite always turns to face the camera, rotating on the vertical axis only, so the figure never leans.
 5. **Shadow:** a second, darker, semi-transparent plane laid flat on the floor under the feet.
 6. **"Semi-pixel" option:** sprites drawn at 64–128 px, plus soft lighting and particles (fog, sparks).
@@ -192,23 +194,29 @@ AR doesn't require 3D models. We use **2D sprites inside the 3D scene**:
 ## 9. Team Roles (Scoped for 2 Developers in [docs/BLUEPRINT.md](docs/BLUEPRINT.md))
 | Role | Responsibilities |
 |---|---|
-| **Member A** (Android Core, Map, Sensors, CameraX & Room) | Compose shell, Room DB, MapLibre OSM, `LocationManager` & `ArrivalGate`, `AliasMatcher`, `ShakeDetector`, `CameraX` screen + on-device verification (OCR/Edge/Blur) + compression & Postcard Watermark, Shared Archive Board UI |
-| **Member B** (AR/2D Scene, FastAPI Backend, Text AI & Content) | ARCore/SceneView scene (sprite billboard + floor shadow) & 2D fallback, Surabaya/ITS catalog curation & historical/legend source audit, FastAPI server (`/encounter/*`, `/places/{id}/archive`), Text-Only AI Narrator integration, Haptic Stamp & Postcard composition |
+| **Member A: Rayka** (Device, Camera & AR) | Room schema v2, `CameraX` observation screen + on-device verification (OCR/Edge/Blur), ARCore/SceneView scene (sprite billboard + floor shadow) & 2D fallback, long-press haptic stamp, two-sided card, Album, panorama, field survey, shake/GPS/AR device testing |
+| **Member B: Ardhan** (Backend, Content & Visuals) | FastAPI server (`/encounter/*`, `/places/{id}/archive`), Text-Only AI Narrator, Retrofit client & Shared Archive Board gallery, postcard image renderer (frame + watermark + stamp), all pixel art (character sprites, stamps, card frame, sketches), Surabaya/ITS content, catalog data & source audit |
 
-## 10. Work Plan (~4 Weeks)
+The two members meet only at four agreed seams (network interface, sprite sheet manifest, postcard renderer function, content schema). Details are in [docs/BLUEPRINT.md §7](docs/BLUEPRINT.md).
+
+## 10. Work Plan
+M1 (offline demo loop) and M2 (OSM map, GPS gate, shake detection) are complete. The remaining plan:
+
 | Week | Target |
 |---|---|
-| 1 | Project setup, check ARCore support on team phones, extract place data + hero table, basic map + GPS, art style guide + first sprite |
-| 2 | AR scene with one sprite figure, AI narrator on the backend, geofence, shake-detection prototype |
-| 3 | QTEs, Dice Duel end to end, camera Offering + vision AI, Codex and inventory, remaining sprites |
-| 4 | Integration, demo mode, field testing, fixes, presentation prep |
+| 1 | Freeze the four seams, Room schema v2, on-device verification functions, FastAPI skeleton + demo deployment, choose hosting & AI provider |
+| 2 | CameraX observation + OCR, backend endpoints + AI narrator, AR scene for chapter 1, field survey; chapter 1 runs live end to end |
+| 3 | Postcard renderer, haptic stamp, Album, Retrofit client, Shared Archive Board gallery, chapter 2 content & sprites, publish the live catalog |
+| 4 | Panorama, stamp art, field device tests, archive moderation, APK key scan |
+| 5 | Buffer: polish, test report, demo video, release APK |
 
 ## 11. Testing Plan
-- **Data test:** place data for the campus city loads, categories map to the correct point types, and hero-name matching works on real street names (including spelling variants).
-- **Field test:** walk to real points around campus, complete encounters, and confirm the Codex is saved.
-- **AR test:** floor detection, sprite placement and sharpness, QTEs and Offering image capture on every team phone.
+- **Data test:** the curated Surabaya/ITS catalog passes `SurveyCatalog` validation (survey metadata, inside the city boundary, unambiguous aliases), and `AliasMatcher` matches real OSM names (including spelling variants).
+- **Field test:** walk to real points in Surabaya/ITS, complete encounters, and confirm the postcard is saved in the Album and shown on the Shared Archive Board.
+- **AR test:** floor detection, sprite placement and sharpness, 2D fallback, and that the AR session releases the camera before the observation photo on every team phone.
+- **Camera test:** dark/blurred photos are rejected, sharp photos earn the +1 bonus, and the shared postcard is `≤ 50 KB` without EXIF.
 - **Sensor test:** tune the shake threshold on every team phone. Walking or putting the phone in a pocket must not count as a roll. The tap fallback must work.
-- **Fairness test:** the dice result always comes from the server, and the app cannot change it.
+- **Fairness test:** the live dice result always comes from the server, and the app cannot change it. In live mode without a connection, the app waits at the stamp phase instead of rolling locally ([ADR-0002](docs/adr/0002-live-outcomes-require-network.md)). The +1 photo bonus is reported by the phone and capped by the server.
 - **Demo test:** indoor location simulation mode, and fallback stories when the AI service fails.
 - **Security test:** confirm no API key is present in the APK file.
 

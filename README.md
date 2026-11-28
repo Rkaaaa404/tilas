@@ -36,7 +36,7 @@ Hasil aktual: [Laporan Uji M1 & M2](docs/test-results.md). Workflow GitHub memba
 
 ## Dokumen Utama (Single Source of Truth)
 
-- **[docs/BLUEPRINT.md](docs/BLUEPRINT.md)**: Blueprint produksi Edisi Surabaya (2 pengembang, 4 minggu), alur 6 fase (`MAP → ARRIVED → ENVELOPE → OBSERVE → STAMP → CARD`), verifikasi kamera *on-device* + watermark Kartu Pos, **Tera Cap**, dan **Papan Arsip Bersama**.
+- **[docs/BLUEPRINT.md](docs/BLUEPRINT.md)**: Blueprint produksi Edisi Surabaya (2 pengembang, pembagian tugas & jadwal M3–M5), alur 6 fase (`MAP → ARRIVED → ENVELOPE → OBSERVE → STAMP → CARD`), verifikasi kamera *on-device* + watermark Kartu Pos, **Tera Cap**, dan **Papan Arsip Bersama**.
 - **[GLOSSARY.md](GLOSSARY.md)**: Kamus istilah permainan dan pemetaannya ke kode Kotlin/API.
 - **[docs/data-contract.md](docs/data-contract.md)**: Skema fixture JSON, Room database, dan kontrak endpoint HTTP M3.
 - **[PRODUCT.md](PRODUCT.md)**: Arahan visual, palet warna *Kantor Pos Halimun*, dan prinsip UX.

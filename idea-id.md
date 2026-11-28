@@ -85,6 +85,8 @@ Penelitian tentang pendidikan sejarah menemukan bahwa **tidak semua pahlawan nas
 ## 5. Fitur Utama
 
 ### 5.1 Peta & GPS — "Titik Ingatan"
+> **Catatan cakupan:** build produksi Edisi Surabaya hanya memakai **titik terkurasi yang sudah disurvei** (`SurveyCatalog`) untuk 2 bab, dengan `AliasMatcher` untuk mencocokkan nama tempat. Pembuatan titik otomatis dari nama pahlawan di kota mana pun, titik *Pusaka*, dan titik *filler* di bawah adalah visi jangka panjang dan **pengembangan lanjutan**, bukan bagian dari build proyek akhir ([docs/BLUEPRINT.md](docs/BLUEPRINT.md)).
+
 Titik permainan ditempatkan di **tempat nyata dari data OpenStreetMap**:
 
 | Jenis titik | Lokasi nyata | Isi |
@@ -124,7 +126,7 @@ Tahap penyegelan surat (**Tera Cap** / `Phase.STAMP`) memakai **undian dadu 6 si
 - Di setiap titik cerita, pemain memilih sudut pandang pengamatan (misalnya **Jalur Aksara/Kata** untuk memotret tulisan/prasasti/plang nama, atau **Jalur Bentuk/Pilar/Arus** untuk memotret siluet monumen/bangunan/tepian air).
 - **Verifikasi dilakukan langsung di perangkat (*on-device*, 0 token AI):** aplikasi memeriksa kualitas foto (kecerahan, ketajaman/anti-blur) serta kesesuaian objek menggunakan **On-Device OCR (ML Kit Text Recognition)** untuk jalur aksara dan **analisis kepadatan kontur/tepi (*edge density*)** untuk jalur bentuk. Pendekatan ini instan, gratis, tidak bergantung pada dataset bangunan langka, dan menghemat kuota token AI sepenuhnya untuk narasi & dialog teks.
 - Foto yang tajam dan sesuai jalur memberikan **bonus +1 pada lemparan dadu** (meningkatkan peluang mendapat *Cap Sayap Emas*).
-- Foto yang lulus otomatis dihapus metadata EXIF-nya, dikompresi (`≤50 KB`), dan dibingkai dengan **Watermark Kartu Pos Tilas** (lengkap dengan cap hasil dadu), lalu dapat dibagikan ke **Papan Arsip Bersama** di titik lokasi tersebut agar pemain lain dapat melihat galeri jejak kartu pos yang ditinggalkan Lelana sebelumnya.
+- Foto yang lulus otomatis dihapus metadata EXIF-nya. Setelah undian cap, aplikasi merender gambar kartu pos akhir (foto + **Watermark Kartu Pos Tilas** + cap hasil dadu) yang dikompresi `≤50 KB`, lalu dapat dibagikan ke **Papan Arsip Bersama** di titik lokasi tersebut agar pemain lain dapat melihat galeri jejak kartu pos yang ditinggalkan Lelana sebelumnya.
 
 ### 5.6 Koleksi Kartu Pos, Album & Papan Arsip Bersama
 - **Kartu Pos 2 Sisi & Haptic Stamp:** Pemain menekan-tahan (*long-press*) area prangko untuk mengecap kartu pos dengan getaran *haptic feedback* dan dapat membalik kartu (Sisi Depan: foto ber-watermark/sketsa, lokasi, dan *rarity* cap; Sisi Belakang: pengamatan, fakta sejarah/legenda, dan sumber).
@@ -172,7 +174,7 @@ AR tidak harus memakai model 3D. Kami memakai **sprite 2D di dalam adegan 3D**:
 
 1. **Bidang datar:** setiap tokoh berupa bidang persegi dengan tekstur sprite PNG transparan, ditambatkan pada lantai yang terdeteksi.
 2. **Pixel tetap tajam:** atur filter tekstur ke **nearest-neighbor** agar pixel art tidak buram saat kamera mendekat.
-3. **Animasi:** pakai *sprite sheet* (4–8 frame untuk diam, menyerang, dan terkena serangan), lalu ganti frame dengan menggeser UV offset tekstur (animasi *flipbook*).
+3. **Animasi:** pakai *sprite sheet* (2 frame diam + 1 frame reaksi per tokoh, 3 frame untuk Burung Pos), lalu ganti frame dengan menggeser UV offset tekstur (animasi *flipbook*).
 4. **Arah hadap:** *billboarding*, sehingga sprite selalu menghadap kamera dan hanya berputar pada sumbu vertikal agar tokoh tidak terlihat miring.
 5. **Bayangan:** bidang kedua yang gelap dan semi-transparan, rebah di lantai di bawah kaki tokoh.
 6. **Opsi "semi-pixel":** sprite digambar pada resolusi 64–128 px, ditambah pencahayaan lembut dan partikel (kabut, percikan).
@@ -192,23 +194,29 @@ AR tidak harus memakai model 3D. Kami memakai **sprite 2D di dalam adegan 3D**:
 ## 9. Pembagian Tugas (Disesuaikan untuk Tim 2 Orang di [docs/BLUEPRINT.md](docs/BLUEPRINT.md))
 | Peran | Tanggung jawab |
 |---|---|
-| **Anggota A** (Android Core, Peta, Sensor, CameraX & Room) | Kerangka Compose, Room DB, peta MapLibre OSM, `LocationManager` & `ArrivalGate`, `AliasMatcher`, `ShakeDetector`, layar `CameraX` + verifikasi *on-device* (OCR/Edge/Blur) + kompresi & Watermark Kartu Pos, UI Papan Arsip Bersama |
-| **Anggota B** (AR/2D Scene, Backend FastAPI, Text AI & Konten) | Adegan ARCore/SceneView (sprite billboard + bayangan) & fallback 2D, kurasi katalog Surabaya/ITS & sumber sejarah/legenda, server FastAPI (`/encounter/*`, `/places/{id}/archive`), integrasi Text-Only AI Narrator, *Haptic Stamp* & komposisi Kartu Pos |
+| **Anggota A: Rayka** (Perangkat, Kamera & AR) | Room schema v2, layar pengamatan `CameraX` + verifikasi *on-device* (OCR/Edge/Blur), adegan ARCore/SceneView (sprite billboard + bayangan) & fallback 2D, *long-press haptic stamp*, kartu 2 sisi, Album, panorama, survei lapangan, uji kocokan/GPS/AR di perangkat |
+| **Anggota B: Ardhan** (Backend, Konten & Visual) | Server FastAPI (`/encounter/*`, `/places/{id}/archive`), Text-Only AI Narrator, klien Retrofit & galeri Papan Arsip Bersama, renderer gambar kartu pos (bingkai + watermark + cap), seluruh pixel art (sprite tokoh, cap, bingkai kartu, sketsa), konten Surabaya/ITS, data katalog & audit sumber |
 
-## 10. Rencana Kerja (±4 Minggu)
+Kedua anggota hanya bertemu di empat sambungan yang disepakati (interface jaringan, manifest sprite sheet, fungsi renderer kartu pos, schema konten). Rinciannya di [docs/BLUEPRINT.md §7](docs/BLUEPRINT.md).
+
+## 10. Rencana Kerja
+M1 (alur Demo offline) dan M2 (peta OSM, gerbang GPS, deteksi kocokan) sudah selesai. Sisa rencana:
+
 | Minggu | Target |
 |---|---|
-| 1 | Penyiapan proyek, cek dukungan ARCore di ponsel tim, ekstraksi data tempat + tabel pahlawan, peta + GPS dasar, panduan gaya visual + sprite pertama |
-| 2 | Adegan AR dengan satu tokoh sprite, narator AI di backend, geofence, prototipe deteksi kocokan |
-| 3 | QTE, Duel Dadu dari awal sampai akhir, Sesaji kamera + AI vision, Codex dan inventaris, sprite lainnya |
-| 4 | Integrasi, mode demo, pengujian lapangan, perbaikan, persiapan presentasi |
+| 1 | Bekukan empat sambungan, Room schema v2, fungsi verifikasi on-device, kerangka FastAPI + deployment demo, pilih hosting & penyedia AI |
+| 2 | Pengamatan CameraX + OCR, endpoint backend + narator AI, adegan AR Bab 1, survei lapangan; Bab 1 berjalan live dari awal sampai akhir |
+| 3 | Renderer kartu pos, haptic stamp, Album, klien Retrofit, galeri Papan Arsip Bersama, konten & sprite Bab 2, terbitkan katalog live |
+| 4 | Panorama, aset cap, uji perangkat di lapangan, moderasi arsip, pindai APK untuk kunci API |
+| 5 | Cadangan: polish, laporan uji, video demo, rilis APK |
 
 ## 11. Rencana Pengujian
-- **Uji data:** data tempat di kota kampus termuat, kategorinya sesuai jenis titik, dan pencocokan nama pahlawan berhasil pada nama jalan nyata (termasuk variasi ejaan).
-- **Uji lapangan:** berjalan ke titik nyata di sekitar kampus, menyelesaikan pertemuan, dan memastikan Codex tersimpan.
-- **Uji AR:** deteksi lantai, penempatan dan ketajaman sprite, QTE, dan pengambilan gambar Sesaji di setiap ponsel tim.
+- **Uji data:** katalog terkurasi Surabaya/ITS lolos validasi `SurveyCatalog` (metadata survei, di dalam batas kota, alias tidak ambigu), dan `AliasMatcher` mencocokkan nama OSM nyata (termasuk variasi ejaan).
+- **Uji lapangan:** berjalan ke titik nyata di Surabaya/ITS, menyelesaikan pertemuan, dan memastikan kartu pos tersimpan di Album serta tampil di Papan Arsip Bersama.
+- **Uji AR:** deteksi lantai, penempatan dan ketajaman sprite, fallback 2D, dan sesi AR melepas kamera sebelum foto pengamatan di setiap ponsel tim.
+- **Uji kamera:** foto gelap/blur ditolak, foto tajam mendapat bonus +1, dan kartu pos yang dibagikan berukuran `≤ 50 KB` tanpa EXIF.
 - **Uji sensor:** kalibrasi ambang kocokan di setiap ponsel tim. Berjalan atau memasukkan ponsel ke saku tidak boleh terhitung sebagai lemparan. Tombol cadangan ketuk harus berfungsi.
-- **Uji keadilan:** hasil dadu selalu berasal dari server dan tidak bisa diubah oleh aplikasi.
+- **Uji keadilan:** hasil dadu live selalu berasal dari server dan tidak bisa diubah oleh aplikasi. Pada mode live tanpa koneksi, aplikasi menunggu di fase cap alih-alih mengundi lokal ([ADR-0002](docs/adr/0002-live-outcomes-require-network.md)). Bonus foto +1 dilaporkan HP dan dibatasi server.
 - **Uji demo:** mode simulasi lokasi di dalam ruangan dan cerita cadangan saat layanan AI gagal.
 - **Uji keamanan:** memastikan tidak ada kunci API di dalam file APK.
 
