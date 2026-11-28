@@ -15,3 +15,5 @@
 - [ ] Perubahan setelah tanggal pembekuan memerlukan persetujuan kedua anggota (dicatat di Comments)
 
 ## Comments
+
+2026-11-28 — Pengguna mengonfirmasi bahwa Ardhan (B) dan Rayka (A) sudah menyepakati kontrak: "Sudah; gunakan kontrak yang ada". Persetujuan tidak lagi menghalangi implementasi. Deliverable fondasi dan batas integrasi dicatat di ../../design/b-foundation.md; checklist tetap terbuka sampai semua sambungan termasuk S2 tersedia.

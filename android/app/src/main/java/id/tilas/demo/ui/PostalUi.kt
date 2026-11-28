@@ -47,7 +47,7 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
             headlineMedium = base.headlineMedium.copy(fontFamily = DisplayFace, fontSize = 28.sp, lineHeight = 33.sp)), content = content)
 }
 
-@Composable fun PostalShell(page: String, phase: String?, count: Int, onPage: (String) -> Unit, content: @Composable ColumnScope.() -> Unit) {
+@Composable fun PostalShell(page: String, phase: String?, count: Int, onPage: (String) -> Unit, cardBack: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Scaffold(containerColor = PostalCream, topBar = {
         Column(Modifier.statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -68,7 +68,7 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
         }
     }) { padding ->
         // A new stage starts at its heading; long text remains scrollable at large font sizes.
-        key(page, if (phase == "ARRIVED") "MAP" else phase) {
+        key(page, if (phase == "ARRIVED") "MAP" else phase, cardBack) {
             Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 22.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(18.dp), content = content)
         }

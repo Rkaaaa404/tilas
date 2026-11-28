@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
     }
     ObserveShake(page == "game" && e?.phase == Phase.STAMP.name && e.roll == null && !busy, { shakeDebug = it }, vm::roll)
     BackHandler(page != "game") { page = "game" }
-    PostalShell(page, e?.phase, state.cards.size, { page = it }) {
+    PostalShell(page, e?.phase, state.cards.size, { page = it }, backOfCard) {
         if(error!=null) Text(error!!,color=MaterialTheme.colorScheme.error)
         if(!state.loaded) { CircularProgressIndicator(); Text("Membuka meja pos…") }
         else if(page=="location") { LocationPanel(); PostalAction("Kembali ke Demo",!busy) { page="game" } }

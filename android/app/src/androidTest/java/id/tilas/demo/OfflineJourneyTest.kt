@@ -60,6 +60,7 @@ class OfflineJourneyTest {
         snapshot("03-stamp")
         click("Lempar dadu")
         click("Cap & kirim surat")
+        ui.waitUntil(10000) { ui.onAllNodesWithText("Surat telah sampai.").fetchSemanticsNodes().size == 1 }
         snapshot("04-postcard")
         click("Balik kartu")
         ui.onNodeWithText("Pada sketsa Demo, saya menemukan garis tegak pada siluet monumen.").assertExists()
