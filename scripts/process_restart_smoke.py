@@ -63,7 +63,7 @@ def snapshot(name):
 
 assert adb('shell', 'pm', 'clear', package) == 'Success'
 launch()
-for label in ['Ambil surat pertama', 'Bacaan di luar (Demo)', 'Bacaan di dalam (Demo)', 'Bacaan di dalam (Demo)', 'Buka surat', 'Simpan kata · Cap Aksara', 'Gunakan sketsa ini', 'Lempar dadu']:
+for label in ['Ambil surat pertama', 'Kontrol Demo', 'Bacaan di luar (Demo)', 'Bacaan di dalam (Demo)', 'Bacaan di dalam (Demo)', 'Buka surat', 'Simpan kata · Cap Aksara', 'Gunakan sketsa ini', 'Lempar dadu']:
     find(label, click=True)
 find('Cap & kirim surat')
 before = snapshot('01-roll-before-stop')
