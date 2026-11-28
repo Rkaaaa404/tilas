@@ -23,9 +23,10 @@ Semua JSON UTF-8, versi kontrak 1. `encounterId` UUID dari klien. Backend harus 
 | Endpoint | Request | Respons sukses |
 |---|---|---|
 | POST /encounter/start | `{encounterId, placeId}` | `{encounterId, chapterId, narration}` |
-| POST /encounter/sesaji | multipart encounterId, path, photo | `{encounterId, pass, hintCode, comment}` |
-| POST /encounter/roll | `{encounterId}` | `{encounterId, roll: 1..6, rollOrigin: "server"}` |
-| POST /encounter/resolve | `{encounterId}` | `{encounterId, card: {id, chapterId, path, stampVariant, evidenceKind}}` |
+| POST /encounter/observe | `{encounterId, path, qualityTier, detectedSignal}` (verifikasi foto on-device: OCR/ketajaman/kontras; AI backend hanya merespons teks dialog/catatan singkat agar hemat token) | `{encounterId, pass, diceBonus, comment}` |
+| POST /encounter/roll | `{encounterId}` | `{encounterId, baseRoll: 1..6, bonus: 0..1, roll: 1..6, rollOrigin: "server"}` |
+| POST /encounter/resolve | multipart/JSON `{encounterId, shareToArchive, watermarkedCardImage?}` (gambar kartu pos ≤50 KB WebP/JPEG ber-watermark Tilas tanpa EXIF) | `{encounterId, card: {id, chapterId, path, stampVariant, rarityTier, evidenceKind, archiveUrl?}}` |
+| GET /places/{placeId}/archive | query `limit=20` | `{placeId, cards: [{id, senderAlias, path, stampVariant, rarityTier, comment, watermarkedImageUrl, createdAt}]}` |
 
 400 untuk payload salah, 404 untuk identitas tidak dikenal, 409 untuk urutan salah/identitas dipakai dengan input berbeda, 422 untuk data tidak valid. Respons error `{code, message}`. Retry start, roll, resolve memakai identitas sama dan menghasilkan data stabil. Foto hanya sesudah consent pratinjau; hapus EXIF dan file sementara, default simpan jenis jejak saja. Kunci AI hanya di server.
 

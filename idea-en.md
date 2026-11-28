@@ -9,9 +9,9 @@
 ## 1. Summary
 **Tilas** ("Traces") is a location-based adventure game for Android with a **pixel-art** style. The story: *Sang Lupa* (the spirit of forgetting) spreads *Halimun* (the forgetting mist) that erases the memory of **Indonesian heroes and regional legends** from the places tied to them. The player is a **Lelana** (a wanderer who keeps memory) who walks to real places nearby to:
 - meet historical heroes and legend figures as **2D pixel-art sprites standing in Augmented Reality (AR)**,
-- talk with them in stories narrated by **AI**,
-- **scan real-world objects nearby with the camera** so Vision AI can forge them into **Relics/Supplies (Bekal/Pusaka)** that grant duel buffs,
-- **shake the phone to roll dice** (accelerometer) in duels against the fog creatures.
+- talk with them in stories narrated by **AI (text generation)**,
+- **observe and photograph real-world traces at the location with the camera** (verified **on-device** via OCR and sharpness/edge analysis to save AI tokens, then compressed and stamped with a Tilas Postcard watermark for the **Shared Location Archive**),
+- **shake the phone to roll dice** (accelerometer) and press a **haptic stamp** onto the postcard with tiered stamp rarity.
 
 Its standout GPS mechanic: **almost every Indonesian city has streets and monuments named after national heroes** (Jalan Diponegoro, Jalan Sudirman, Monumen Pattimura...). The game turns those names into story points.
 
@@ -118,10 +118,11 @@ Duels against the fog creatures use **dice that the player rolls by shaking the 
 - **AR QTEs:** in a duel, fog creatures' attacks and glowing sigils appear around the figure, and the player taps them within a time limit. The score adds a bonus to the dice result.
 - **AR heirlooms:** heirloom items appear on the ground and are collected by walking up and tapping them.
 
-### 5.5 Camera + Vision AI: "Tempa Bekal / Pusaka" (Relic/Supply Forging)
-- Before or during a duel against fog creatures, the player can scan a real object nearby with the camera (e.g., a drink/coffee, book, stationery, plant, or everyday item) to "forge" it into a **Supply or Relic (Bekal/Pusaka)** that aids in the duel.
-- **Vision AI identifies the photographed object** and turns it into a Nusantara-themed item with a witty short comment and a duel buff (e.g., a cup of coffee becomes *Tirta Penawar Halimun* granting +1/+2 to the dice roll, or a book becomes *Lontar Cendekia*).
-- This ensures the camera and Vision AI directly change duel odds while remaining natural and easy to test anywhere (outdoors on campus or indoors during a classroom demo).
+### 5.5 Camera + On-Device Verification & Shared Archive: "Postcard Observation Traces"
+- At each story point, the player chooses an observation angle (e.g., **Script/Word Path** to photograph public inscriptions/signs, or **Form/Pillar/Flow Path** to photograph monument silhouettes, architectural lines, or water edges).
+- **Verification runs on-device (0 AI tokens):** the app checks image quality (brightness, anti-blur sharpness) and path alignment using **On-Device OCR (ML Kit Text Recognition)** for the script path and **contour/edge-density analysis** for the form path. This is instant, free, requires no specialized landmark dataset, and saves AI token quota strictly for text narration and dialogue.
+- A sharp, valid photo grants a **+1 bonus to the dice roll** (raising the chance of earning a gold *Winged Stamp*).
+- Validated photos are stripped of EXIF metadata, compressed (`≤50 KB`), framed with the **Tilas Postcard Watermark** (including the rolled stamp variant), and can be shared to the location's **Shared Archive Board** so other players visiting that spot can browse watermarked postcards left by previous Lelana.
 
 ### 5.6 Collection & Progression
 - **Codex:** 15–20 figures, each with a pixel sprite, region of origin, a short story, sources, and the **real places** where the player met them.

@@ -10,26 +10,31 @@ Dokumen kerja untuk diskusi tim, proyek akhir Pemrograman Mobile. Dasarnya adala
 
 | Syarat | Dipenuhi oleh |
 |---|---|
-| GPS dan peta | Peta OSM, posisi pemain, geofence ke titik cerita |
-| Sensor 1: GPS | Membuka interaksi saat pemain berada ±30–50 m dari titik |
-| Sensor 2: Kamera | **Tempa Bekal/Pusaka**: foto benda nyata di sekitar, diubah AI Vision menjadi item pemberi bonus dadu (+1/+2) |
-| Sensor 3: Akselerometer | **Duel Dadu**: kocok ponsel secara interaktif untuk melempar dadu |
-| Nilai tambah: AR dan AI | Sprite tokoh di lantai nyata (ARCore) dan narator AI |
+| GPS dan peta | Peta OSM (MapLibre), posisi pemain, geofence (`ArrivalGate`) ke titik surat/cerita |
+| Sensor 1: GPS | Membuka amplop surat saat pemain berada ±30–50 m dari titik (2 pembacaan akurat) |
+| Sensor 2: Kamera | **Pengamatan & Arsip Kartu Pos**: foto objek sesuai jalur (*Aksara/Bentuk*), diverifikasi **on-device** (ML Kit OCR + analisis ketajaman/kecerahan, **0 token AI**), memberi bonus dadu (+1), lalu di-compress & diberi **Watermark Tilas** untuk Papan Arsip Bersama |
+| Sensor 3: Akselerometer | **Duel Cap Dadu (`ShakeDetector`)**: kocok ponsel untuk melempar dadu penentu *rarity* Cap Pos (Perunggu/Perak/Emas) |
+| Nilai tambah: AR dan AI | Sprite tokoh & Burung Pos di lantai nyata (ARCore) dan **Narator/Dialog AI (Text Generation hemat token)** |
 
 ---
 
-## 2. Scope
+## 2. Scope (Edisi "Tilas · Kantor Pos Halimun")
 
-### Wajib (harus jalan dan mulus saat demo)
-1. Peta dengan posisi pemain dan titik cerita dari data OSM.
-2. Pencocokan nama tempat ke tabel pahlawan (buang awalan "Jalan"/"Monumen" dan gelar "Dr."/"Ir."/"H.", cocokkan nama termasuk variasi ejaan & penanda seperti *Sepuluh Nopember* → Bung Tomo, ditambah *fallback* gedung kampus/perpustakaan di ITS ke pahlawan pendidikan/lokal agar mudah dites di area ITS).
-3. Geofence: interaksi terbuka hanya saat pemain dekat titik.
-4. Pertemuan AR dengan **2 tokoh** (1 pahlawan, 1 legenda) berupa sprite 2D, 2–3 frame (diam dan kena serangan).
-5. Narator AI di backend, berdasarkan tempat nyata dan lembar referensi tokoh.
-6. **Tempa Bekal/Pusaka dengan kamera (CameraX)**: memotret benda nyata di sekitar (kopi, botol, buku, alat tulis, tanaman) → AI Vision mengenali benda dan mengubahnya menjadi item bertema Nusantara dengan bonus dadu (+1/+2) + komentar jenaka.
-7. **Duel Dadu dengan akselerometer**: mengocok ponsel menggerakkan/menggetarkan dadu secara interaktif, lalu saat berhenti server menentukan angka dadu (ditambah bonus dari item kamera). Tombol ketuk jadi cadangan.
-8. Codex dan inventaris yang tersimpan permanen (Room).
-9. Mode simulasi lokasi untuk demo di dalam ruangan.
+### Wajib (harus jalan dan mulus saat demo — M1 & M2 sudah selesai di branch `main`)
+1. Peta MapLibre OSM dengan posisi pemain, katalog titik tervalidasi, dan pencocokan alias (`AliasMatcher`).
+2. Geofence (`ArrivalGate`): interaksi terbuka hanya setelah 2 pembacaan GPS valid dalam radius ≤50 m (akurasi ≤25 m), ditambah simulator lokasi debug.
+3. Pertemuan AR dengan **2 bab surat Surabaya** (1 sejarah: **Bung Tomo**, 1 legenda: **Sura & Baya**) berupa sprite 2D, 2–3 frame, dan maskot Burung Pos.
+4. **Narator & Dialog AI (Text-only di backend)**: membawakan cerita tempat nyata dan mengomentari pilihan pengamatan pemain berdasarkan lembar referensi tokoh (hemat token, tidak mengirim gambar ke LLM).
+5. **Pengamatan Kamera (`CameraX` + On-Device Verification)**:
+   - Jalur *Kata/Aksara*: dicek di HP dengan **ML Kit Text Recognition (OCR)** + ketajaman/kecerahan gambar.
+   - Jalur *Bentuk/Pilar/Arus*: dicek di HP dengan **analisis kepadatan garis tepi (edge density)** + ketajaman/kecerahan gambar.
+   - Foto yang tajam & sesuai jalur memberi **bonus +1 dadu**. Foto otomatis dihapus EXIF-nya, di-compress (`≤50 KB`), dan ditempel **Watermark Bingkai Kartu Pos Tilas**.
+6. **Duel Cap Dadu (`ShakeDetector` akselerometer) + Haptic Stamp + Rarity**:
+   - Mengocok ponsel melempar dadu dari server (+ bonus pengamatan) yang menentukan **Rarity Cap Pos**: 🎲1–2 *Perunggu (Terbalik)*, 🎲3–4 *Perak (Rapi)*, 🎲5–6 *Emas (Sayap Keramat)*.
+   - Pemain menekan-tahan (*long-press*) layar untuk mengecap kartu pos dengan getaran *haptic feedback* dan membalik kartu 2 sisi.
+7. **Album Lokal (Room) & Papan Arsip Bersama (Backend)**:
+   - Kartu pos tersimpan permanen di Room (tahan *force-stop* / offline).
+   - Saat online, kartu pos terkompresi ber-watermark diunggah ke **Papan Arsip Bersama (`GET /places/{placeId}/archive`)** sehingga pemain bisa melihat galeri kartu pos pemain lain di titik tersebut.
 
 ### Tambahan (kalau waktu longgar, urut prioritas)
 1. Tokoh ke-3 dan ke-4.
@@ -45,21 +50,20 @@ Pusaka yang diambil di AR, level dan statistik rumit, papan peringkat, tokoh per
 
 ```mermaid
 flowchart TD
-    A[Buka aplikasi] --> B[Peta: posisi pemain dan titik cerita]
-    B --> C{Dalam radius 30-50 m?}
+    A[Buka aplikasi: Meja Pos] --> B[Peta OSM: posisi pemain & pin surat]
+    B --> C{ArrivalGate: 2 fix <= 50 m?}
     C -- Belum --> B
-    C -- Ya --> D[Pertemuan AR: sprite tokoh di lantai nyata]
-    D --> E[Narasi AI berdasarkan tempat dan tokoh]
-    E --> F["Tempa Bekal/Pusaka (Kamera): foto benda nyata di sekitar"]
-    F --> G["AI Vision mengubah benda jadi item Nusantara + bonus dadu (+1/+2)"]
-    G --> H[Duel Dadu: kocok ponsel secara interaktif]
-    H --> I[Server menentukan angka dadu + menerapkan bonus item]
-    I --> J[Server menghitung hasil akhir]
-    J --> K[Kabut terangkat: Codex dan inventaris tersimpan]
-    K --> B
+    C -- Ya --> D[ARRIVED -> ENVELOPE: Buka amplop di AR & Narasi AI]
+    D --> E["OBSERVE (Kamera): Pilih jalur (Aksara / Bentuk) & foto objek nyata"]
+    E --> F["Verifikasi On-Device (OCR / Edge + Ketajaman): +1 Bonus Dadu & Watermark Tilas"]
+    F --> G["STAMP (Akselerometer): Kocok HP untuk lempar dadu Cap Pos"]
+    G --> H["Server hitung dadu + bonus -> Rarity Cap (Perunggu / Perak / Emas)"]
+    H --> I["CARD: Long-press Haptic Stamp, balik kartu 2 sisi, simpan ke Album Room"]
+    I --> J["Unggah kartu terkompresi (<=50KB) ber-Watermark ke Papan Arsip Bersama"]
+    J --> B
 ```
 
-**Cadangan saat gagal:** ARCore tidak ada → mode kamera 2D; AI mati → narasi/item cadangan; server dadu mati → RNG lokal; demo di dalam kelas → mode simulasi lokasi.
+**Cadangan saat gagal:** ARCore tidak ada → mode kamera 2D; kamera gagal/offline → pilih Sketsa bab; AI mati → narasi lokal dari fixture; server dadu mati (debug) → RNG lokal; demo di dalam kelas → simulator lokasi debug.
 
 ---
 
@@ -69,26 +73,31 @@ flowchart TD
 sequenceDiagram
     participant App as Aplikasi Android
     participant BE as Backend
-    participant AI as Layanan AI
+    participant AI as Layanan AI (Text-Only)
 
-    App->>BE: POST /encounter/start (placeId, heroId)
+    App->>BE: POST /encounter/start (encounterId, placeId)
     BE->>AI: prompt narasi + lembar referensi tokoh
     AI-->>BE: narasi (JSON)
-    BE-->>App: encounterId + narasi
+    BE-->>App: encounterId + chapterId + narasi
 
-    App->>BE: POST /encounter/forge (encounterId, foto benda sekitar)
-    BE->>AI: foto benda + konteks tokoh
-    AI-->>BE: nama item Nusantara + bonus dadu (+1/+2) + komentar
-    BE-->>App: hasil tempa item (bonus dadu aktif)
+    Note over App: Kamera memotret objek -> Verifikasi On-Device (OCR / Edge / Blur)<br/>Kompresi <= 50KB + Tempel Watermark Kartu Pos Tilas
+
+    App->>BE: POST /encounter/observe (encounterId, path, qualityTier, detectedSignal)
+    BE->>AI: buat 1 kalimat catatan arsip dari sinyal objek (Text-Only, hemat token!)
+    AI-->>BE: komentar arsip singkat
+    BE-->>App: pass + diceBonus (+1) + komentar arsip
 
     App->>BE: POST /encounter/roll (encounterId)
-    BE-->>App: angka dadu dasar + bonus item + total
+    BE-->>App: baseRoll + bonus + totalRoll (1..6)
 
-    App->>BE: POST /encounter/resolve (encounterId)
-    BE-->>App: hasil akhir + hadiah
+    App->>BE: POST /encounter/resolve (encounterId, watermarkedCardImage)
+    BE-->>App: kartu final (stampVariant, rarityTier, archiveUrl)
+
+    App->>BE: GET /places/{placeId}/archive
+    BE-->>App: galeri kartu pos ber-watermark dari pemain lain
 ```
 
-Aturan: **AI hanya menarasikan dan mengenali foto benda menjadi item bonus. Angka dadu dan hasil akhir dihitung server.** Kunci API hanya ada di backend, tidak ada di APK.
+Aturan: **AI hanya menghasilkan teks narasi/catatan (tidak menerima gambar sehingga sangat hemat token). Verifikasi foto dilakukan on-device (OCR & analisis ketajaman/tepi gambar). Angka dadu dan hasil akhir dihitung server.** Kunci API hanya ada di backend, tidak ada di APK.
 
 ### Kontrak data awal (dibahas dan dikunci di hari pertama)
 

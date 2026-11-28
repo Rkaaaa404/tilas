@@ -9,9 +9,9 @@
 ## 1. Ringkasan
 **Tilas** adalah gim petualangan berbasis lokasi untuk Android dengan gaya **pixel-art**. Ceritanya: *Sang Lupa* menyebarkan *Halimun* (kabut lupa) yang menghapus ingatan tentang **pahlawan dan legenda daerah Indonesia** dari tempat-tempat yang terkait dengan mereka. Pemain berperan sebagai **Lelana** (pengembara penjaga ingatan) yang berjalan ke tempat-tempat nyata di sekitarnya untuk:
 - bertemu pahlawan dan tokoh legenda berupa **sprite 2D pixel-art yang berdiri di Augmented Reality (AR)**,
-- berbincang dengan mereka lewat cerita yang dinarasikan **AI**,
-- **memindai benda nyata di sekitar dengan kamera** untuk ditempa oleh AI Vision menjadi **Bekal/Pusaka** pembantu duel,
-- **mengocok ponsel untuk melempar dadu** (akselerometer) saat berduel melawan makhluk kabut.
+- berbincang dengan mereka lewat cerita yang dinarasikan **AI (text generation)**,
+- **mengamati dan memotret jejak nyata di lokasi dengan kamera** (diverifikasi secara *on-device* lewat OCR dan analisis ketajaman/kontur gambar agar hemat token AI, lalu dikompresi dan diberi *watermark* Kartu Pos Tilas untuk **Papan Arsip Bersama**),
+- **mengocok ponsel untuk melempar dadu** (akselerometer) dan mengecap kartu pos (*haptic stamp*) dengan tingkat kelangkaan (*rarity*) cap.
 
 Mekanik GPS andalannya: **hampir setiap kota di Indonesia punya jalan dan monumen yang memakai nama pahlawan nasional** (Jalan Diponegoro, Jalan Sudirman, Monumen Pattimura, dan seterusnya). Gim ini mengubah nama-nama itu menjadi titik cerita.
 
@@ -118,10 +118,11 @@ Duel melawan makhluk kabut memakai **dadu yang dilempar dengan mengocok ponsel**
 - **QTE di AR:** saat duel, serangan makhluk kabut dan sigil bercahaya muncul di sekitar tokoh, lalu pemain mengetuknya dalam batas waktu. Skornya menambah bonus pada hasil dadu.
 - **Pusaka di AR:** benda pusaka muncul di tanah dan diambil dengan mendekat lalu mengetuknya.
 
-### 5.5 Kamera + AI Vision — "Tempa Bekal / Pusaka"
-- Sebelum atau saat berduel melawan makhluk kabut, pemain dapat memindai benda nyata di sekitarnya menggunakan kamera (misalnya minuman/kopi, buku, alat tulis, tanaman, atau benda sehari-hari lainnya) untuk "ditempa" menjadi **Bekal atau Pusaka** pembantu duel.
-- **AI vision mengenali objek di foto** dan mengubahnya menjadi item bertema Nusantara lengkap dengan komentar singkat dari maskot/narator serta efek bonus (misalnya kopi/minuman menjadi *Tirta Penawar Halimun* yang memberi bonus +1/+2 pada lemparan dadu, atau buku menjadi *Lontar Cendekia*).
-- Mekanik ini membuat kamera dan AI Vision langsung memengaruhi peluang kemenangan duel sekaligus praktis dimainkan di mana saja (baik saat berjalan di luar maupun saat demo di dalam ruangan).
+### 5.5 Kamera + Verifikasi On-Device & Arsip Bersama — "Jejak Pengamatan Kartu Pos"
+- Di setiap titik cerita, pemain memilih sudut pandang pengamatan (misalnya **Jalur Aksara/Kata** untuk memotret tulisan/prasasti/plang nama, atau **Jalur Bentuk/Pilar/Arus** untuk memotret siluet monumen/bangunan/tepian air).
+- **Verifikasi dilakukan langsung di perangkat (*on-device*, 0 token AI):** aplikasi memeriksa kualitas foto (kecerahan, ketajaman/anti-blur) serta kesesuaian objek menggunakan **On-Device OCR (ML Kit Text Recognition)** untuk jalur aksara dan **analisis kepadatan kontur/tepi (*edge density*)** untuk jalur bentuk. Pendekatan ini instan, gratis, tidak bergantung pada dataset bangunan langka, dan menghemat kuota token AI sepenuhnya untuk narasi & dialog teks.
+- Foto yang tajam dan sesuai jalur memberikan **bonus +1 pada lemparan dadu** (meningkatkan peluang mendapat *Cap Sayap Emas*).
+- Foto yang lulus otomatis dihapus metadata EXIF-nya, dikompresi (`≤50 KB`), dan dibingkai dengan **Watermark Kartu Pos Tilas** (lengkap dengan cap hasil dadu), lalu dapat dibagikan ke **Papan Arsip Bersama** di titik lokasi tersebut agar pemain lain dapat melihat galeri jejak kartu pos yang ditinggalkan Lelana sebelumnya.
 
 ### 5.6 Koleksi & Progres
 - **Codex:** 15–20 tokoh, masing-masing dengan sprite pixel, asal daerah, kisah singkat, sumber, dan **tempat nyata** tempat pemain bertemu dengannya.
