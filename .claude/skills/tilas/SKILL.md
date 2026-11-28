@@ -5,53 +5,51 @@ description: "Project rules and domain for the Tilas location-based AR game (Kot
 
 # Tilas: project rules
 
-The source of truth for the concept is the proposal (`idea-en.md` / `idea-id.md`). Once a GDD exists in `docs/design/` (`game-docs`), it is the source for feature detail. Domain vocabulary lives in `GLOSSARY.md`, created lazily by `domain-modeling`. This skill holds the rules that must not drift. **When a generic skill conflicts with these rules, these rules win.**
+The Single Source of Truth (SSOT) for production scope, 6-phase flow, and team milestones is **[docs/BLUEPRINT.md](../../../docs/BLUEPRINT.md)**. Data schemas, Room tables, and HTTP contracts live in **[docs/data-contract.md](../../../docs/data-contract.md)**. Domain vocabulary and code identifiers live in **[GLOSSARY.md](../../../GLOSSARY.md)**. The academic background and IP analysis live in `idea-id.md` / `idea-en.md`. **When a generic skill conflicts with these rules, these rules win.**
 
 ## The game in one paragraph
 
-*Sang Lupa* (the spirit of forgetting) spreads *Halimun* (forgetting mist) that erases the memory of heroes and legends from real places. The player, a **Lelana** (wanderer, memory keeper), walks to real places (GPS + map). They meet historical heroes and legend figures as **2D pixel-art sprites in AR**, talk with them through a **text-only AI narrator**, **photograph real-world traces at the location (verified on-device via ML Kit OCR and sharpness/edge analysis to save AI tokens, then compressed and watermarked as a Tilas Postcard for the Shared Archive)**, and fight back the mist in a **dice/stamp roll triggered by shaking the phone** (accelerometer) followed by a **haptic stamp press** that awards tiered stamp rarity. Recovered postcards and stamps fill the **Album/Codex**.
+In **Tilas · Kantor Pos Halimun**, *Sang Lupa* (the spirit of forgetting) spreads *Halimun* (forgetting mist) that fades letters carrying the memory of historical heroes and regional legends at real places in Surabaya. The player, a **Lelana** (wanderer-courier), guided by a **Postbird (Burung Pos)** mascot, walks to real places (GPS + MapLibre OSM). Upon arrival (`ArrivalGate`), they open the letter in **AR (2D pixel-art sprites standing on the real floor)** with a **text-only AI narrator**, **photograph real-world traces at the location (`OBSERVE`, verified on-device via ML Kit OCR and sharpness/edge analysis for a +1 dice bonus, then compressed ≤50 KB and framed with the Tilas Postcard Watermark)**, **shake the phone to roll the stamp die (`STAMP` / Tera Cap via accelerometer)**, and **long-press a haptic stamp** to mint a two-sided **Postcard (`CARD`)** with tiered stamp rarity (*Perunggu / Perak / Emas*). Completed postcards are saved locally in the **Album** (Room) and can be shared to the location's **Shared Archive Board (`Papan Arsip Bersama`)**.
 
 ## Fixed rules
 
-1. **The server decides every live outcome.** Dice values, encounter results and stamp rarity are computed on the backend (with an explicit debug-only offline demo exception documented in `docs/adr/0001-debug-demo-and-live-boundary.md`). The app sends intents ("rolled", "observed", "resolved") and renders results. On-device photo quality score (+1 dice bonus when sharp & valid) is an input to the server's formula, never a final dice roll computed by the client. Shake intensity only drives dice animation/haptics (a valid 3-peak shake triggers the roll). **AI is used strictly for text generation (narration & dialogue)** to conserve tokens and never decides outcomes.
+1. **The server decides every live outcome.** Live dice values, encounter resolution, and stamp rarity are computed on the backend (with an explicit debug-only offline demo exception documented in `docs/adr/0001-debug-demo-and-live-boundary.md`). The app sends intents ("started", "observed", "rolled", "resolved") and renders results. On-device photo verification quality (+1 dice bonus when sharp & path-valid) is an input to the server's roll formula, never a final dice roll invented by a live client. Shake intensity only drives dice animation/haptics (a valid 3-peak shake triggers the roll). **AI is used strictly for text generation (narration & archive notes)** to conserve tokens and never decides outcomes.
 2. **No secrets in the app.** The AI API key and any service credentials live only on the backend. Verify with a grep of the built APK before every release build.
-3. **Three sensors drive gameplay:** GPS (geofence unlock via `ArrivalGate`), camera (AR view + observation photo verified on-device for a +1 dice bonus and compressed/watermarked for the shared postcard archive), accelerometer (dice shake trigger via `ShakeDetector`). Each must play an active role in the core loop, not just decorate.
-4. **Geofence:** an interaction unlocks only within ~30–50 m of a point (tune per GPS accuracy; treat `accuracy > radius` as "not yet"). Distance math is a pure function with unit tests.
-5. **Location simulation mode** must exist for indoor demos and must be clearly flagged in debug builds only.
-6. **Fallbacks are part of the feature:** non-AR 2D camera mode with the same sprites, tap-to-roll instead of shake, prepared narration when the AI service fails or is slow.
+3. **Three sensors drive gameplay:** GPS (`ArrivalGate` unlock requiring 2 fresh accurate fixes within ≤50 m), camera (AR view + observation photo verified on-device via OCR/edge/sharpness for a +1 dice bonus and compressed/watermarked for the shared postcard archive), accelerometer (`ShakeDetector` 3-peak trigger for the stamp roll). Each plays an active role in the core loop, not decoration.
+4. **Geofence (`ArrivalGate`):** an interaction unlocks only after 2 distinct fresh readings within ~50 m of a point with accuracy ≤25 m (`LocationRules.kt`). Once `ARRIVED` is persisted in Room, GPS drift or process restart does not relock the letter. Distance and boundary math are pure functions with unit tests.
+5. **Location simulation mode** exists for indoor demos (`geofence-demo.json` / `surabaya-demo.json`) and is strictly isolated to debug builds and `tilas-demo.db` (`docs/adr/0001-debug-demo-and-live-boundary.md`).
+6. **Fallbacks are part of the feature:** non-AR 2D mode with the same sprites, sketch observation fallback when camera is denied or offline, tap-to-roll instead of shake, and bundled local narration when the AI service fails or is slow.
 
-## Point types (OSM → game)
+## Curated places & OSM matching (`SurveyCatalog` & `AliasMatcher`)
 
-| Point type | OSM source (examples) | Content |
+| Chapter kind | Candidate Surabaya / ITS locations | Two observation paths (`OBSERVE`) |
 |---|---|---|
-| **Kisah Pahlawan** (hero story) | `highway=*`, `historic=monument\|memorial`, `tourism=museum` whose `name` contains a known hero name; plus `amenity=university\|library` or `building=university` as archetype fallbacks in campus areas | That hero's story chapter |
-| **Legenda** (legend) | `natural=water\|peak\|beach`, `leisure=park`, `waterway=river`, `landuse=meadow` | Regional legend figure |
-| **Pusaka** (heirloom) | `amenity=marketplace\|cafe\|restaurant`, `shop=*` | Items and loot |
+| **Sejarah (`history`)** — e.g. *Suara yang Tertinggal* (Bung Tomo) | Tugu Pahlawan / Museum 10 Nopember; or ITS campus area (Graha Sepuluh Nopember / Plasa Dr. Angka / Jl. Ir. Soekarno MERR) | **Aksara (Script):** public inscriptions/signs (verified via on-device ML Kit OCR).<br/>**Pilar (Form):** vertical monument silhouettes/pillars (verified via edge-density & sharpness). |
+| **Legenda (`legend`)** — e.g. *Dua Bayang di Satu Kota* (Sura & Baya) | Taman Sejarah Surabaya; or ITS campus area (Danau Rektorat/Fasor ITS / Taman Alumni) | **Arus (Flow):** curved patterns or water/park ripples.<br/>**Tepian (Edge):** boundary lines between two surfaces (water edge/stone). |
 
-- **Hero-name matching:** normalize the OSM `name` (lowercase, strip prefixes and titles such as "Jalan", "Jl.", "Monumen", "Museum", "Taman", "Dr.", "Ir.", "H.", "Prof.", "Jenderal") and match against the hero table, including spelling variants (e.g. "Diponegoro" / "Dipanegara", "Cut Nyak Dien" / "Cut Nyak Dhien") and historical event markers (e.g. "Sepuluh Nopember" → Surabaya hero such as Bung Tomo). This mapping is a pure function and gets table-driven tests.
-- **Campus / archetype fallback & filler points:** in campus areas (such as ITS Sukolilo) where internal roads aren't named after heroes, university buildings/libraries map to scholar/local heroes, and if an area still has too few points, generate filler points so it stays playable, marked as generated.
-- Place data is fetched once and served from our backend, never live from public OSM servers during play.
+- **Alias & hero/place matching (`AliasMatcher`):** normalize the OSM `name` (NFKD, lowercase, strip punctuation and prefixes such as "Jalan", "Jl.", "Monumen") and match against the place aliases. Ambiguous aliases across places are flagged for review by `SurveyCatalog`.
+- **Survey boundary gate (`SurveyBoundary`):** live points in `content/places/surabaya-live.json` are only published after field survey metadata and city boundary containment checks pass. Place data is served from bundled/backend snapshots, never live from public Overpass servers during play.
 
 ## Cultural guardrails
 
-- **Real heroes are portrayed respectfully.** Each has a reference sheet (origin region, era, key facts, a source). The humor comes from the mascot/companion, never from mocking a hero.
+- **Real heroes are portrayed respectfully.** Each chapter has verified sources (`sources[]` in JSON). The humor comes from the Postbird mascot/companion, never from mocking a hero.
 - **Not used:** religious figures (e.g. Wali Songo) and historically contested figures.
-- **Antagonists are abstract** (Sang Lupa, fog creatures). Never colonial nations, ethnic groups or real people as villains.
-- **Legends** follow their regional version and name the region. Folk tales are traditional cultural expressions held by the state (Law 28/2014, Art. 38): we own our art and writing, not the stories.
+- **Antagonists are abstract** (*Sang Lupa*, *Halimun* mist). Never colonial nations, ethnic groups or real people as villains.
+- **Legends** follow their regional version and label the adaptation clearly. Folk tales are traditional cultural expressions held by the state (Law 28/2014, Art. 38): we own our art and writing, not the stories.
 - AI narrator prompts include the reference sheet and these guardrails. Its output is short, light, and never graphic.
 
 ## Architecture
 
 ```
-[Android app: Compose UI, map, GPS, AR, camera, accelerometer, Room]
+[Android app: Compose UI, MapLibre OSM, LocationManager GPS, ARCore/2D, CameraX + On-Device OCR/Edge + Watermark, SensorManager ShakeDetector, Room]
       │ HTTPS (Retrofit)
-[Backend: encounter + dice resolver, OSM place store, AI proxy]
+[Backend (FastAPI): encounter + stamp dice resolver, curated place store, text AI proxy, Shared Postcard Archive]
       │
-[AI service: text + vision, structured JSON]
+[AI service: text generation only (narration & archive comment), structured JSON]
 ```
 
-- Game rules are pure Kotlin/backend functions (`tilas-principles` §3). The UI layer follows `android-dev` (UiState + effects).
-- AR rendering: `ar-pixel-sprites`. Shake input: `sensor-shake`. Permissions (fine location, camera, activity recognition if used): `android-permissions-security`.
+- Game rules (`GameRules`, `ArrivalGate`, `AliasMatcher`, `SurveyBoundary`, `ShakeDetector`, `SurveyCatalog`) are pure Kotlin/backend functions (`tilas-principles` §3). The UI layer follows `android-dev` (UiState + Room Flows).
+- AR rendering: `ar-pixel-sprites`. Shake input: `sensor-shake`. Permissions (fine/coarse location, camera): `android-permissions-security`.
 
 ## Definition of done (every ticket)
 

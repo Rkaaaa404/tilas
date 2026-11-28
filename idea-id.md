@@ -1,10 +1,10 @@
 # Tilas — Proposal Proyek Akhir Pemrograman Mobile
 
-> English version: [idea-en.md](idea-en.md)
+> English version: [idea-en.md](idea-en.md) · Blueprint Produksi (SSOT): [docs/BLUEPRINT.md](docs/BLUEPRINT.md) · Kamus Domain: [GLOSSARY.md](GLOSSARY.md)
 >
 > **Judul topik:** *Tilas: Gim Petualangan Augmented Reality Berbasis Lokasi untuk Mengenalkan Pahlawan dan Legenda Nusantara melalui GPS, Kamera, Akselerometer, dan Narator AI.*
 >
-> Nama sebelumnya *Jelajah Nusantara*. Asal-usul nama dan catatan merek ada di [§13.3](#133-nama-dan-merek).
+> Nama sebelumnya *Jelajah Nusantara*. Asal-usul nama dan catatan merek ada di [§13.3](#133-nama-dan-merek). Implementasi produksi edisi Surabaya memakai kerangka **Tilas · Kantor Pos Halimun** ([docs/BLUEPRINT.md](docs/BLUEPRINT.md)).
 
 ## 1. Ringkasan
 **Tilas** adalah gim petualangan berbasis lokasi untuk Android dengan gaya **pixel-art**. Ceritanya: *Sang Lupa* menyebarkan *Halimun* (kabut lupa) yang menghapus ingatan tentang **pahlawan dan legenda daerah Indonesia** dari tempat-tempat yang terkait dengan mereka. Pemain berperan sebagai **Lelana** (pengembara penjaga ingatan) yang berjalan ke tempat-tempat nyata di sekitarnya untuk:
@@ -75,12 +75,12 @@ Penelitian tentang pendidikan sejarah menemukan bahwa **tidak semua pahlawan nas
 | **Halimun** (antagonis) | Makhluk halimun, anak buah *Sang Lupa* | Sedikit menyeramkan, tanpa unsur sadis atau hantu |
 | **Pendamping** | Maskot (desain menyusul) | Penyegar suasana |
 
-**Alur utama:**
-1. **Buka peta** → titik-titik muncul di tempat nyata di sekitar pemain.
-2. **Berjalan ke titik** → dalam radius ±30–50 meter, interaksi terbuka.
-3. **Pertemuan AR** → tokoh pixel-art berdiri di lantai nyata melalui kamera, diselimuti kabut.
-4. **Dialog AI + Tempa Bekal/Pusaka (kamera + AI Vision) + Duel Dadu (akselerometer) + QTE**.
-5. **Hasil** → kabut terangkat, ingatan tentang tokoh itu pulih dan tersimpan di **Codex**, dan pemain mendapat pusaka.
+**Alur utama (Edisi Produksi *Kantor Pos Halimun* — lihat [docs/BLUEPRINT.md](docs/BLUEPRINT.md)):**
+1. **Buka peta (`MAP`)** → titik-titik surat muncul di tempat nyata di sekitar pemain.
+2. **Berjalan ke titik (`ARRIVED`)** → dalam radius ±50 meter (2 pembacaan GPS akurat melalui `ArrivalGate`), amplop surat terbuka.
+3. **Pertemuan AR (`ENVELOPE`)** → tokoh pixel-art dan maskot Burung Pos berdiri di lantai nyata melalui kamera, disertai pengantar **Narator AI (Text-Only)**.
+4. **Pengamatan Kamera (`OBSERVE`) + Tera Cap (`STAMP`)** → memotret objek nyata sesuai jalur pengamatan (diverifikasi *on-device* lewat OCR/ketajaman untuk bonus +1 dadu, lalu dikompresi & diberi watermark Kartu Pos Tilas) dan mengocok ponsel (akselerometer) untuk mengundi kelangkaan Cap Pos.
+5. **Kartu Pos & Arsip (`CARD`)** → pemain mengecap kartu (*long-press haptic stamp*), menyimpan **Kartu Pos** dua sisi ke dalam **Album**, dan membagikannya ke **Papan Arsip Bersama** lokasi tersebut.
 
 ## 5. Fitur Utama
 
@@ -98,25 +98,27 @@ Titik permainan ditempatkan di **tempat nyata dari data OpenStreetMap**:
 - Interaksi hanya terbuka bila pemain benar-benar berada di dekat titik (*geofence*).
 - Bila suatu area tetap minim data tempat, aplikasi menambahkan titik buatan (*filler*) agar tetap bisa dimainkan.
 
-### 5.2 Narator AI
-- Saat pemain tiba, AI bercerita **berdasarkan tempat nyata tersebut** dan tokoh yang terkait dengannya, secara singkat dan ringan. Contoh: *"Kabut di Jalan Pattimura makin tebal. Dari kejauhan, sosok berikat kepala merah tampak lupa mengapa ia berdiri di sana..."*
-- AI memerankan tokoh berdasarkan **lembar referensi** (asal daerah, masa, fakta penting, sumber). Pemain bisa membujuk, memberi sesaji, atau menantang.
-- **Hasil pertemuan dihitung oleh server** (statistik dan lemparan dadu). AI hanya menarasikan, sehingga tidak bisa "dibujuk" untuk memberi kemenangan.
-- AI mengingat pilihan dan sekutu pemain sehingga cerita berlanjut antar-pertemuan. Bagian ini dikembangkan dari proyek kami sebelumnya, [NarpatiQuest](https://github.com/Rkaaaa404/NarpatiQuest).
+### 5.2 Narator AI (Text-Only, Hemat Token)
+- Saat pemain tiba dan membuka amplop surat, AI bercerita **berdasarkan tempat nyata tersebut** dan tokoh yang terkait dengannya, secara singkat dan ringan. Contoh: *"Kabut di sekitar Tugu Pahlawan makin tebal. Burung pos mematuk kolom penerima surat yang luntur..."*
+- AI memerankan narator/tokoh berdasarkan **lembar referensi** (asal daerah, masa, fakta penting, sumber) serta memberikan catatan arsip singkat dari sinyal pengamatan pemain.
+- **Penggunaan AI difokuskan murni pada generasi teks (narasi & catatan arsip)** tanpa mengirim foto ke LLM Vision agar kuota token sangat hemat dan respons cepat.
+- **Angka dadu dan penyelesaian pertemuan dihitung oleh server** (dengan mode demo offline khusus build debug sesuai [ADR-0001](docs/adr/0001-debug-demo-and-live-boundary.md)). AI hanya menarasikan, sehingga tidak bisa dimanipulasi untuk mengubah hasil.
 
-### 5.3 Akselerometer — "Dadu Takdir"
-Duel melawan makhluk kabut memakai **dadu yang dilempar dengan mengocok ponsel**.
+### 5.3 Akselerometer — "Tera Cap" (Stempel Pos & Dadu Kelangkaan)
+Tahap penyegelan surat (**Tera Cap** / `Phase.STAMP`) memakai **undian dadu 6 sisi yang dipicu dengan mengocok ponsel** untuk menyibak kabut *Halimun* dari amplop:
 
-1. Muncul ajakan *"Kocok dadu!"* dan dadu di layar mulai bergetar.
-2. Aplikasi membaca **akselerometer** (`TYPE_LINEAR_ACCELERATION` / `TYPE_ACCELEROMETER`). Kocokan terhitung bila percepatan melewati ambang minimal 3 kali dalam ±1 detik. Berjalan atau satu kali benturan tidak terhitung.
-3. Saat kocokan berhenti, aplikasi mengirim "dadu dilempar" ke server. **Server menentukan angkanya**, lalu animasi dadu berhenti di angka itu disertai getaran.
-4. Kekuatan kocokan hanya memengaruhi animasi dan suara, tidak memengaruhi hasil.
-5. **Cadangan:** tombol "ketuk untuk melempar" demi aksesibilitas dan untuk perangkat tanpa sensor.
+1. Muncul ajakan *"Kocok untuk Tera Cap!"* saat layar fase cap siap.
+2. Aplikasi membaca **akselerometer** (`TYPE_LINEAR_ACCELERATION` / `TYPE_ACCELEROMETER` dengan filter gravitasi). Kocokan terhitung bila percepatan mencapai minimal **3 puncak `≥ 14 m/s²`** (dipisahkan lembah `< 7 m/s²` dan jarak antarpuncak `≥ 180 ms`) dalam jendela **1,2 detik** (`ShakeDetector.kt`). Berjalan biasa atau satu kali benturan tidak terhitung.
+3. Saat kocokan terdeteksi, sensor langsung dinonaktifkan (*disarm* agar idempoten) dan aplikasi meminta angka dadu (`1..6`, ditambah bonus +1 bila foto pengamatan tajam). Angka ini menentukan **tingkat kelangkaan (*rarity*) Cap Pos**:
+   - **1–2 (Perunggu):** *Cap Terbalik + panah*
+   - **3–4 (Perak):** *Cap Rapi*
+   - **5–6 (Emas):** *Cap Sayap*
+4. Kekuatan kocokan hanya memengaruhi animasi/getaran, tidak memengaruhi angka.
+5. **Cadangan:** tombol *"Lempar dadu"* demi aksesibilitas dan untuk perangkat tanpa sensor.
 
 ### 5.4 AR — "Mata Ingatan"
-- Tokoh tampil sebagai **sprite 2D pixel-art** yang berdiri di lantai nyata melalui ARCore, dengan bayangan di bawahnya agar terlihat benar-benar berdiri di sana (lihat §7.1).
-- **QTE di AR:** saat duel, serangan makhluk kabut dan sigil bercahaya muncul di sekitar tokoh, lalu pemain mengetuknya dalam batas waktu. Skornya menambah bonus pada hasil dadu.
-- **Pusaka di AR:** benda pusaka muncul di tanah dan diambil dengan mendekat lalu mengetuknya.
+- Tokoh dan maskot Burung Pos tampil sebagai **sprite 2D pixel-art** yang berdiri di lantai nyata melalui ARCore/SceneView, dengan bidang bayangan elips di bawahnya agar terlihat benar-benar berdiri di sana (lihat §7.1).
+- Tersedia **mode cadangan 2D** menggunakan aset sprite yang sama persis bila perangkat tidak mendukung ARCore atau bidang lantai sulit terdeteksi.
 
 ### 5.5 Kamera + Verifikasi On-Device & Arsip Bersama — "Jejak Pengamatan Kartu Pos"
 - Di setiap titik cerita, pemain memilih sudut pandang pengamatan (misalnya **Jalur Aksara/Kata** untuk memotret tulisan/prasasti/plang nama, atau **Jalur Bentuk/Pilar/Arus** untuk memotret siluet monumen/bangunan/tepian air).
@@ -124,10 +126,10 @@ Duel melawan makhluk kabut memakai **dadu yang dilempar dengan mengocok ponsel**
 - Foto yang tajam dan sesuai jalur memberikan **bonus +1 pada lemparan dadu** (meningkatkan peluang mendapat *Cap Sayap Emas*).
 - Foto yang lulus otomatis dihapus metadata EXIF-nya, dikompresi (`≤50 KB`), dan dibingkai dengan **Watermark Kartu Pos Tilas** (lengkap dengan cap hasil dadu), lalu dapat dibagikan ke **Papan Arsip Bersama** di titik lokasi tersebut agar pemain lain dapat melihat galeri jejak kartu pos yang ditinggalkan Lelana sebelumnya.
 
-### 5.6 Koleksi & Progres
-- **Codex:** 15–20 tokoh, masing-masing dengan sprite pixel, asal daerah, kisah singkat, sumber, dan **tempat nyata** tempat pemain bertemu dengannya.
-- **Inventaris pusaka:** item yang memengaruhi peluang duel.
-- Level dan statistik pemain.
+### 5.6 Koleksi Kartu Pos, Album & Papan Arsip Bersama
+- **Kartu Pos 2 Sisi & Haptic Stamp:** Pemain menekan-tahan (*long-press*) area prangko untuk mengecap kartu pos dengan getaran *haptic feedback* dan dapat membalik kartu (Sisi Depan: foto ber-watermark/sketsa, lokasi, dan *rarity* cap; Sisi Belakang: pengamatan, fakta sejarah/legenda, dan sumber).
+- **Album Lokal (Room):** Menyimpan koleksi Kartu Pos dan variasi Cap Pos secara permanen di perangkat (tahan *force-stop* / restart).
+- **Papan Arsip Bersama:** Galeri daring per lokasi (`GET /places/{placeId}/archive`) tempat pemain melihat kartu pos terkompresi (`≤ 50 KB`) ber-watermark Tilas milik Lelana lain.
 
 ## 6. Analisis Celah: Karya Sejenis
 
@@ -143,26 +145,27 @@ Duel melawan makhluk kabut memakai **dadu yang dilempar dengan mengocok ponsel**
 ## 7. Arsitektur & Teknologi
 
 ```
-[Aplikasi Android] ──HTTPS──> [Backend] ──> [Layanan AI (teks + vision)]
-  Peta, GPS, AR,                  │
-  kamera, akselerometer,          └──> [Database: tempat OSM, tabel pahlawan, progres pemain]
-  data lokal
+[Aplikasi Android] ──HTTPS──> [Backend (FastAPI)] ──> [Layanan AI (Text-Only LLM)]
+  Peta OSM (MapLibre), GPS,      │
+  AR/2D, CameraX + On-Device     └──> [Database & Papan Arsip Bersama:
+  OCR/Edge + Watermark,                katalog tempat, progres, kartu pos <=50KB]
+  Akselerometer, Room DB
 ```
 
 | Komponen | Teknologi |
 |---|---|
 | Aplikasi mobile | Kotlin + Jetpack Compose (Android native) |
-| AR | ARCore melalui SceneView |
-| Peta | MapLibre / osmdroid dengan peta berbasis OpenStreetMap |
-| Lokasi & geofence | Fused Location Provider |
-| Kamera | Kamera sesi AR / CameraX |
-| Akselerometer | `SensorManager` Android (deteksi kocokan) |
-| Jaringan & data lokal | Retrofit, Room |
-| Backend | FastAPI / Supabase / Firebase Functions |
-| AI | Model bahasa yang mendukung gambar (vision), dengan keluaran JSON terstruktur |
+| AR & Fallback 2D | ARCore melalui SceneView + mode kanvas 2D *nearest-neighbor* |
+| Peta | MapLibre Native dengan peta berbasis OpenStreetMap |
+| Lokasi & geofence | Android `LocationManager` (GPS/network) + `ArrivalGate` |
+| Kamera & Verifikasi Foto | CameraX + On-Device OCR (Google ML Kit Text Recognition) + analisis ketajaman/tepi piksel + kompresi & Watermark Kartu Pos |
+| Akselerometer | `SensorManager` Android (`ShakeDetector` 3 puncak) |
+| Jaringan & data lokal | Retrofit, Room (`TilasDatabase`) |
+| Backend | FastAPI |
+| AI | Model bahasa teks (Text-Only LLM untuk narasi & catatan arsip) dengan keluaran JSON terstruktur |
 | Pixel art | Aseprite / LibreSprite / Piskel (sprite sheet PNG) |
 
-**Catatan keamanan:** kunci API AI disimpan di backend, tidak pernah di dalam aplikasi.
+**Catatan keamanan:** kunci API AI disimpan di backend, tidak pernah di dalam aplikasi. Foto diverifikasi di perangkat (*on-device*) dan foto yang diunggah ke Papan Arsip Bersama sudah dihapus EXIF-nya, dikompresi `≤ 50 KB`, serta diberi watermark Tilas.
 
 ### 7.1 Pixel art di AR: cara kerjanya
 AR tidak harus memakai model 3D. Kami memakai **sprite 2D di dalam adegan 3D**:
@@ -176,23 +179,21 @@ AR tidak harus memakai model 3D. Kami memakai **sprite 2D di dalam adegan 3D**:
 
 **Keunggulan dibanding 3D:** produksi aset jauh lebih cepat, ukuran APK lebih kecil, gaya visual konsisten di peta, UI, dan AR, serta mode cadangan 2D (kamera tanpa ARCore) bisa memakai aset yang sama persis.
 
-## 8. Lingkup Produk Minimum (MVP)
-1. Peta dengan posisi pemain dan titik Kisah Pahlawan/Legenda/Pusaka di tempat nyata, termasuk pencocokan nama pahlawan.
-2. Pertemuan AR dengan 3–5 tokoh pixel-art (minimal 2 pahlawan dan 1 legenda) dan dialog narator AI.
-3. Duel Dadu dengan deteksi kocokan (akselerometer) dan lemparan dari server.
-4. Tempa Bekal/Pusaka melalui kamera yang dinilai AI Vision (memberi bonus duel) serta QTE di AR.
-5. Codex dan inventaris yang tersimpan permanen.
-6. Mode simulasi lokasi untuk demo di dalam ruangan.
+## 8. Lingkup Produk Minimum (MVP — lihat [docs/BLUEPRINT.md](docs/BLUEPRINT.md))
+1. Peta MapLibre OSM dengan posisi pemain, katalog titik Surabaya/ITS (`SurveyCatalog`), dan pencocokan nama/alias (`AliasMatcher`).
+2. Pertemuan AR/2D untuk 2 bab surat Surabaya (**Bung Tomo** & **Sura–Baya**) bersama maskot Burung Pos dan dialog narator AI (Text-Only).
+3. Pengamatan kamera (`CameraX`) yang diverifikasi *on-device* (ML Kit OCR untuk jalur *Aksara*, analisis kontur/tepi untuk jalur *Bentuk*, plus cek ketajaman/kecerahan) yang memberi bonus +1 dadu, lengkap dengan kompresi `≤ 50 KB`, penghapusan EXIF, watermark Kartu Pos Tilas, serta fallback sketsa.
+4. **Tera Cap** dengan deteksi kocokan akselerometer (`ShakeDetector`), undian tingkat kelangkaan (*rarity*) Cap Pos (*Perunggu / Perak / Emas*), dan *long-press haptic stamp*.
+5. **Kartu Pos** 2 sisi yang tersimpan permanen di **Album** lokal (Room) serta galeri **Papan Arsip Bersama** di backend.
+6. Mode simulasi lokasi berlabel Demo (`tilas-demo.db`) untuk pengujian dan demo di dalam ruangan.
 
-**Pengembangan lanjutan (bila waktu cukup):** penambahan tokoh, tokoh khusus per daerah, animasi pusaka di AR, papan peringkat.
+**Pengembangan lanjutan (bila waktu cukup):** penambahan bab surat/tokoh daerah lain, efek animasi tambahan di AR.
 
-## 9. Pembagian Tugas (Tim 3–4 Orang)
+## 9. Pembagian Tugas (Disesuaikan untuk Tim 2 Orang di [docs/BLUEPRINT.md](docs/BLUEPRINT.md))
 | Peran | Tanggung jawab |
 |---|---|
-| Anggota 1 | Peta, GPS, geofence, pengolahan data OSM dan pencocokan nama pahlawan |
-| Anggota 2 | Adegan AR: bidang sprite, animasi flipbook, QTE, pengambilan pusaka |
-| Anggota 3 | Backend: narator AI, penghitung hasil pertemuan dan dadu, penilaian Sesaji, lembar referensi tokoh |
-| Anggota 4 | Duel Dadu (akselerometer), Codex dan inventaris, pixel art, mode demo |
+| **Anggota A** (Android Core, Peta, Sensor, CameraX & Room) | Kerangka Compose, Room DB, peta MapLibre OSM, `LocationManager` & `ArrivalGate`, `AliasMatcher`, `ShakeDetector`, layar `CameraX` + verifikasi *on-device* (OCR/Edge/Blur) + kompresi & Watermark Kartu Pos, UI Papan Arsip Bersama |
+| **Anggota B** (AR/2D Scene, Backend FastAPI, Text AI & Konten) | Adegan ARCore/SceneView (sprite billboard + bayangan) & fallback 2D, kurasi katalog Surabaya/ITS & sumber sejarah/legenda, server FastAPI (`/encounter/*`, `/places/{id}/archive`), integrasi Text-Only AI Narrator, *Haptic Stamp* & komposisi Kartu Pos |
 
 ## 10. Rencana Kerja (±4 Minggu)
 | Minggu | Target |

@@ -1,6 +1,12 @@
 # Tilas: agent guide
 
-Mobile Programming final project: a location-based Android game (Kotlin + Jetpack Compose + ARCore/SceneView) with GPS, camera and accelerometer gameplay, an AI narrator and pixel-art AR sprites. The concept lives in `idea-en.md` / `idea-id.md` (kept in sync). **Always load the `tilas` skill**: its rules override generic skill advice.
+Mobile Programming final project: **Tilas · Kantor Pos Halimun**, a location-based Android adventure game (Kotlin + Jetpack Compose + MapLibre OSM + ARCore/SceneView) with GPS, camera (on-device verification + watermarked postcards) and accelerometer gameplay, a text-only AI narrator and pixel-art AR sprites.
+- **Production Blueprint (SSOT):** [docs/BLUEPRINT.md](docs/BLUEPRINT.md)
+- **Domain Glossary (SSOT):** [GLOSSARY.md](GLOSSARY.md)
+- **Data & API Contract (SSOT):** [docs/data-contract.md](docs/data-contract.md)
+- **Academic Proposals:** [idea-id.md](idea-id.md) / [idea-en.md](idea-en.md) (kept in sync)
+
+**Always load the `tilas` skill**: its rules override generic skill advice.
 
 This folder is its own project inside `D:\main\Documents`. Follow `D:\main\Documents\AGENTS.md` (no Documents-wide git, keep nested repos intact).
 
@@ -66,4 +72,4 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at this folder's root, created laz
 
 Android app code now lives in `android/` (single module for the current milestone). From that directory use `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` (Windows: `.\gradlew.bat`), and `./gradlew connectedDebugAndroidTest` with an emulator/device. Install `app/build/outputs/apk/debug/app-debug.apk` using `adb install -r`.
 
-Current user-directed scope and the debug-only offline exception are recorded in `docs/adr/0001-debug-demo-and-live-boundary.md`. See README and `docs/test-results-m2.md` for actual verification; field GPS/shake/AR claims still require a named physical device.
+Current user-directed scope and the debug-only offline exception are recorded in `docs/adr/0001-debug-demo-and-live-boundary.md`. See `README.md`, `docs/BLUEPRINT.md`, and `docs/test-results.md` for actual verification; field GPS/shake/AR claims still require a named physical device.

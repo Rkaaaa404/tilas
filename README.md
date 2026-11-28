@@ -32,11 +32,19 @@ Linux/macOS: gunakan `sh gradlew`. Tes instrumentasi menghapus database Demo; ja
 py scripts/process_restart_smoke.py --adb C:/path/to/Android/Sdk/platform-tools/adb.exe --serial emulator-5554 --clear-demo-data --output docs/evidence-m2
 ```
 
-Hasil aktual: [M2](docs/test-results-m2.md), [M1 historis](docs/test-results.md). Workflow GitHub membangun APK, unit test dan lint; pengujian perangkat tetap terpisah.
+Hasil aktual: [Laporan Uji M1 & M2](docs/test-results.md). Workflow GitHub membangun APK, unit test dan lint; pengujian perangkat tetap terpisah.
+
+## Dokumen Utama (Single Source of Truth)
+
+- **[docs/BLUEPRINT.md](docs/BLUEPRINT.md)**: Blueprint produksi Edisi Surabaya (2 pengembang, 4 minggu), alur 6 fase (`MAP → ARRIVED → ENVELOPE → OBSERVE → STAMP → CARD`), verifikasi kamera *on-device* + watermark Kartu Pos, **Tera Cap**, dan **Papan Arsip Bersama**.
+- **[GLOSSARY.md](GLOSSARY.md)**: Kamus istilah permainan dan pemetaannya ke kode Kotlin/API.
+- **[docs/data-contract.md](docs/data-contract.md)**: Skema fixture JSON, Room database, dan kontrak endpoint HTTP M3.
+- **[PRODUCT.md](PRODUCT.md)**: Arahan visual, palet warna *Kantor Pos Halimun*, dan prinsip UX.
+- **[idea-id.md](idea-id.md) / [idea-en.md](idea-en.md)**: Proposal akademik proyek akhir dan kajian HKI.
 
 ## Data dan batas implementasi
 
-`android/` aplikasi/tests; `content/` fixture, style OSM dan katalog live; `art/` kredit placeholder; `backend/` kontrak rencana; `docs/` desain, bukti dan survei. Proposal dan skill tim dipertahankan. Blueprint merupakan referensi, bukan bukti semua fitur sudah tersedia.
+`android/` aplikasi/tests; `content/` fixture, style OSM dan katalog live; `art/` kredit placeholder; `backend/` kontrak rencana; `docs/` blueprint, desain, bukti dan survei. Proposal dan skill tim dipertahankan. Blueprint merupakan acuan produksi untuk milestone berjalan.
 
 Room menyimpan fase surat, hasil dadu sekali, dan kartu dalam transaksi dengan unique constraints. Tidak memakai destructive migration. Narasi berasal dari fixture bundled; rilis konten berikutnya perlu menetapkan strategi versi/snapshot narasi kartu lama.
 

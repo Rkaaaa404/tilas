@@ -1,10 +1,10 @@
 # Tilas — Mobile Programming Final Project Proposal
 
-> Versi Bahasa Indonesia: [idea-id.md](idea-id.md)
+> Versi Bahasa Indonesia: [idea-id.md](idea-id.md) · Production Blueprint (SSOT): [docs/BLUEPRINT.md](docs/BLUEPRINT.md) · Domain Glossary: [GLOSSARY.md](GLOSSARY.md)
 >
 > **Topic title:** *Tilas: A Location-Based Augmented Reality Adventure Game that Introduces Indonesian Heroes and Legends through GPS, Camera, Accelerometer and an AI Narrator.*
 >
-> Formerly *Jelajah Nusantara*. Name origins and trademark notes are in [§13.3](#133-name-and-trademark).
+> Formerly *Jelajah Nusantara*. Name origins and trademark notes are in [§13.3](#133-name-and-trademark). The Surabaya production build uses the **Tilas · Kantor Pos Halimun** framing ([docs/BLUEPRINT.md](docs/BLUEPRINT.md)).
 
 ## 1. Summary
 **Tilas** ("Traces") is a location-based adventure game for Android with a **pixel-art** style. The story: *Sang Lupa* (the spirit of forgetting) spreads *Halimun* (the forgetting mist) that erases the memory of **Indonesian heroes and regional legends** from the places tied to them. The player is a **Lelana** (a wanderer who keeps memory) who walks to real places nearby to:
@@ -75,12 +75,12 @@ Research on history education found that **not every national hero appears in sc
 | **Halimun** (antagonists) | Mist creatures, minions of *Sang Lupa* | A little eerie, never gory or ghostly |
 | **Companion** | A mascot (design to be decided) | Comic relief |
 
-**Core loop:**
-1. **Open the map** → points appear on real places nearby.
-2. **Walk to a point** → once within ~30–50 meters, the interaction unlocks.
-3. **AR encounter** → a pixel-art figure stands on the real floor through the camera, surrounded by fog.
-4. **AI dialogue + Forge Supply/Relic (camera + Vision AI) + Dice Duel (accelerometer) + QTEs**.
-5. **Outcome** → the fog lifts, the figure's memory is restored and saved in the **Codex**, and the player earns an heirloom.
+**Core loop (Production Edition *Kantor Pos Halimun* — see [docs/BLUEPRINT.md](docs/BLUEPRINT.md)):**
+1. **Open the map (`MAP`)** → letter points appear on real places nearby.
+2. **Walk to a point (`ARRIVED`)** → once within ~50 meters (2 accurate GPS readings via `ArrivalGate`), the letter envelope unlocks.
+3. **AR encounter (`ENVELOPE`)** → a pixel-art figure and the Postbird mascot stand on the real floor through the camera, accompanied by a **Text-Only AI Narrator**.
+4. **Camera Observation (`OBSERVE`) + Tera Cap (`STAMP`)** → photograph a real-world trace matching the chosen path (verified *on-device* via OCR/sharpness for a +1 dice bonus, then compressed & framed with the Tilas Postcard Watermark) and shake the phone (accelerometer) to roll for stamp rarity.
+5. **Postcard & Archive (`CARD`)** → long-press a **haptic stamp**, save the two-sided **Postcard** into the local **Album**, and share it to the location's **Shared Archive Board (`Papan Arsip Bersama`)**.
 
 ## 5. Main Features
 
@@ -98,25 +98,27 @@ Game points are placed on **real places from OpenStreetMap data**:
 - Interactions unlock only when the player is physically near the point (*geofence*).
 - If an area still has little place data, the app adds generated filler points so it stays playable.
 
-### 5.2 AI Narrator
-- When the player arrives, the AI narrates **based on that real place** and the figure tied to it, kept short and light. Example: *"The fog over Jalan Pattimura grows thick. In the distance, a figure in a red headband looks like he has forgotten why he's standing there..."*
-- The AI plays each figure using a **reference sheet** (region, era, key facts, sources). The player can persuade, make an offering, or challenge.
-- **The server decides each encounter's outcome** (stats and dice rolls), and the AI only narrates, so it can't be "talked into" granting a win.
-- Its memory of the player's choices and allies carries the story across encounters. This part builds on our previous project, [NarpatiQuest](https://github.com/Rkaaaa404/NarpatiQuest).
+### 5.2 AI Narrator (Text-Only, Token-Efficient)
+- When the player arrives and opens a letter envelope, the AI narrates **based on that real place** and the figure tied to it, kept short and light. Example: *"The fog around Tugu Pahlawan grows thick. The postbird pecks at a faded recipient line..."*
+- The AI plays the narrator/figure using a **reference sheet** (region, era, key facts, sources) and writes a one-sentence archive note based on the player's observation signal.
+- **AI usage is strictly focused on text generation (narration & archive notes)** without sending images to a Vision LLM, keeping token consumption minimal and response times fast.
+- **Dice rolls and encounter resolution are computed by the server** (with an explicit debug-only offline demo mode per [ADR-0001](docs/adr/0001-debug-demo-and-live-boundary.md)). The AI only narrates and cannot be talked into altering outcomes.
 
-### 5.3 Accelerometer: "Dadu Takdir" (Dice of Fate)
-Duels against the fog creatures use **dice that the player rolls by shaking the phone**.
+### 5.3 Accelerometer: "Tera Cap" (Postal Stamping & Rarity Roll)
+Sealing a letter (**Tera Cap** / `Phase.STAMP`) uses **a 6-sided die roll triggered by shaking the phone** to clear the *Halimun* mist from the envelope:
 
-1. The *"Kocok dadu!"* (shake the dice) prompt appears and the dice start rattling on screen.
-2. The app reads the **accelerometer** (`TYPE_LINEAR_ACCELERATION` / `TYPE_ACCELEROMETER`). A shake counts when the acceleration goes above a threshold at least 3 times within ~1 second. Walking or a single bump doesn't count.
-3. When the shake stops, the app sends "rolled" to the server. **The server draws the number**, and the dice animation lands on that number with a vibration.
-4. The shake's intensity only affects animation and sound, never the result.
-5. **Fallback:** a "tap to roll" button for accessibility and for devices without the sensor.
+1. The *"Kocok untuk Tera Cap!"* prompt appears when the stamp phase is armed.
+2. The app reads the **accelerometer** (`TYPE_LINEAR_ACCELERATION` / `TYPE_ACCELEROMETER` with a gravity filter). A shake counts when acceleration hits at least **3 peaks `≥ 14 m/s²`** (separated by valleys `< 7 m/s²` and `≥ 180 ms` spacing) within a **1.2-second** sliding window (`ShakeDetector.kt`). Walking or a single bump doesn't count.
+3. Once a shake is detected, the detector disarms (idempotent) and requests the roll (`1..6`, plus a +1 bonus when the camera observation was sharp). The final value determines **Postal Stamp Rarity**:
+   - **1–2 (Bronze):** *Inverted Stamp + arrow (`Terbalik + panah`)*
+   - **3–4 (Silver):** *Neat Stamp (`Rapi`)*
+   - **5–6 (Gold):** *Winged Stamp (`Sayap`)*
+4. Shake intensity only affects animation and haptics, never the number.
+5. **Fallback:** a *"Lempar dadu"* (tap to roll) button for accessibility and devices without the sensor.
 
 ### 5.4 AR: "Mata Ingatan" (Memory Eye)
-- Figures appear as **2D pixel-art sprites** standing on the real floor through ARCore, with a shadow underneath so they look like they're really standing there (see §7.1).
-- **AR QTEs:** in a duel, fog creatures' attacks and glowing sigils appear around the figure, and the player taps them within a time limit. The score adds a bonus to the dice result.
-- **AR heirlooms:** heirloom items appear on the ground and are collected by walking up and tapping them.
+- Figures and the Postbird mascot appear as **2D pixel-art sprites** standing on the real floor through ARCore/SceneView, with a semi-transparent elliptical shadow plane underneath so they look grounded (see §7.1).
+- A **2D fallback mode** using the exact same sprite assets is always available when a device doesn't support ARCore or a floor plane isn't detected.
 
 ### 5.5 Camera + On-Device Verification & Shared Archive: "Postcard Observation Traces"
 - At each story point, the player chooses an observation angle (e.g., **Script/Word Path** to photograph public inscriptions/signs, or **Form/Pillar/Flow Path** to photograph monument silhouettes, architectural lines, or water edges).
@@ -124,10 +126,10 @@ Duels against the fog creatures use **dice that the player rolls by shaking the 
 - A sharp, valid photo grants a **+1 bonus to the dice roll** (raising the chance of earning a gold *Winged Stamp*).
 - Validated photos are stripped of EXIF metadata, compressed (`≤50 KB`), framed with the **Tilas Postcard Watermark** (including the rolled stamp variant), and can be shared to the location's **Shared Archive Board** so other players visiting that spot can browse watermarked postcards left by previous Lelana.
 
-### 5.6 Collection & Progression
-- **Codex:** 15–20 figures, each with a pixel sprite, region of origin, a short story, sources, and the **real places** where the player met them.
-- **Heirloom inventory:** items that change duel odds.
-- Player levels and stats.
+### 5.6 Postcard Collection, Album & Shared Archive Board
+- **Two-Sided Postcards & Haptic Stamp:** Players long-press the stamp area to press the postal stamp with haptic feedback and flip the postcard (Front: watermarked photo/sketch, place name, and stamp rarity; Back: observation note, historical/legend facts, and sources).
+- **Local Album (Room):** Persists collected Postcards and Stamp variants across app restarts and offline sessions.
+- **Shared Archive Board (`Papan Arsip Bersama`):** An online per-location gallery (`GET /places/{placeId}/archive`) where players browse compressed (`≤ 50 KB`) Tilas-watermarked postcards left by previous Lelana.
 
 ## 6. Gap Analysis: Similar Work
 
@@ -143,26 +145,27 @@ Duels against the fog creatures use **dice that the player rolls by shaking the 
 ## 7. Architecture & Technology
 
 ```
-[Android App] ──HTTPS──> [Backend] ──> [AI Service (text + vision)]
-  Map, GPS, AR,              │
-  camera, accelerometer,     └──> [Database: OSM places, hero table, player progress]
-  local data
+[Android App] ──HTTPS──> [Backend (FastAPI)] ──> [AI Service (Text-Only LLM)]
+  MapLibre OSM, GPS,         │
+  AR/2D, CameraX + On-Device └──> [Database & Shared Postcard Archive:
+  OCR/Edge + Watermark,            curated places, progress, <=50KB postcards]
+  Accelerometer, Room DB
 ```
 
 | Component | Technology |
 |---|---|
 | Mobile app | Kotlin + Jetpack Compose (native Android) |
-| AR | ARCore via SceneView |
-| Map | MapLibre / osmdroid with OpenStreetMap-based maps |
-| Location & geofence | Fused Location Provider |
-| Camera | AR session camera / CameraX |
-| Accelerometer | Android `SensorManager` (shake detection) |
-| Networking & local data | Retrofit, Room |
-| Backend | FastAPI / Supabase / Firebase Functions |
-| AI | A language model with image (vision) support and structured JSON output |
+| AR & 2D Fallback | ARCore via SceneView + nearest-neighbor 2D canvas fallback |
+| Map | MapLibre Native with OpenStreetMap-based maps |
+| Location & geofence | Android `LocationManager` (GPS/network) + `ArrivalGate` |
+| Camera & Photo Verification | CameraX + On-Device OCR (Google ML Kit Text Recognition) + pixel sharpness/edge analysis + compression & Postcard Watermark |
+| Accelerometer | Android `SensorManager` (`ShakeDetector` 3-peak hysteresis) |
+| Networking & local data | Retrofit, Room (`TilasDatabase`) |
+| Backend | FastAPI |
+| AI | Text-Only LLM (for narration & short archive notes) with structured JSON output |
 | Pixel art | Aseprite / LibreSprite / Piskel (sprite sheets in PNG) |
 
-**Security note:** the AI API key is stored on the backend and never inside the app.
+**Security note:** the AI API key is stored on the backend and never inside the app. Photos are verified on-device, and postcards shared to the Shared Archive Board are stripped of EXIF metadata, compressed to `≤ 50 KB`, and framed with the Tilas watermark.
 
 ### 7.1 Pixel art in AR: how it works
 AR doesn't require 3D models. We use **2D sprites inside the 3D scene**:
@@ -176,23 +179,21 @@ AR doesn't require 3D models. We use **2D sprites inside the 3D scene**:
 
 **Advantages over 3D:** much faster asset production, smaller APKs, the art style stays consistent across the map, UI and AR, and the 2D fallback mode (camera without ARCore) can use the exact same assets.
 
-## 8. Minimum Viable Product (MVP) Scope
-1. Map with the player's position and Kisah Pahlawan/Legenda/Pusaka points on real places, including hero-name matching.
-2. AR encounters with 3–5 pixel-art figures (at least 2 heroes and 1 legend) and AI narrator dialogue.
-3. Dice Duel with shake detection (accelerometer) and server-side rolls.
-4. Camera Relic/Supply Forging judged by Vision AI (granting duel bonuses) and AR QTEs.
-5. Codex and inventory that persist.
-6. Location simulation mode for indoor demos.
+## 8. Minimum Viable Product (MVP) Scope — see [docs/BLUEPRINT.md](docs/BLUEPRINT.md)
+1. MapLibre OSM map with the player's position, curated Surabaya/ITS catalog (`SurveyCatalog`), and place/hero alias matching (`AliasMatcher`).
+2. AR/2D encounters for 2 Surabaya letter chapters (**Bung Tomo** & **Sura–Baya**) with the Postbird mascot and Text-Only AI narrator dialogue.
+3. Camera observation (`CameraX`) verified *on-device* (ML Kit OCR for the *Script* path, contour/edge-density analysis for the *Form* path, plus sharpness/brightness checks) granting a +1 dice bonus, complete with `≤ 50 KB` compression, EXIF removal, Tilas Postcard Watermark, and sketch fallback.
+4. **Tera Cap** with accelerometer shake detection (`ShakeDetector`), Stamp Rarity roll (*Bronze / Silver / Gold*), and long-press haptic stamping.
+5. Two-sided **Postcards** persisted in the local **Album** (Room) and shared to the backend **Shared Archive Board (`Papan Arsip Bersama`)**.
+6. Debug location simulation mode (`tilas-demo.db`) for indoor testing and classroom demos.
 
-**Further development (if time allows):** more figures, region-specific figures, heirloom animations in AR, a leaderboard.
+**Further development (if time allows):** additional regional letter chapters/figures and extra AR particle animations.
 
-## 9. Team Roles (3–4 People)
+## 9. Team Roles (Scoped for 2 Developers in [docs/BLUEPRINT.md](docs/BLUEPRINT.md))
 | Role | Responsibilities |
 |---|---|
-| Member 1 | Map, GPS, geofence, OSM data processing and hero-name matching |
-| Member 2 | AR scene: sprite planes, flipbook animation, QTEs, heirloom pickup |
-| Member 3 | Backend: AI narrator, encounter and dice resolver, Offering judging, figure reference sheets |
-| Member 4 | Dice Duel (accelerometer), Codex and inventory, pixel art, demo mode |
+| **Member A** (Android Core, Map, Sensors, CameraX & Room) | Compose shell, Room DB, MapLibre OSM, `LocationManager` & `ArrivalGate`, `AliasMatcher`, `ShakeDetector`, `CameraX` screen + on-device verification (OCR/Edge/Blur) + compression & Postcard Watermark, Shared Archive Board UI |
+| **Member B** (AR/2D Scene, FastAPI Backend, Text AI & Content) | ARCore/SceneView scene (sprite billboard + floor shadow) & 2D fallback, Surabaya/ITS catalog curation & historical/legend source audit, FastAPI server (`/encounter/*`, `/places/{id}/archive`), Text-Only AI Narrator integration, Haptic Stamp & Postcard composition |
 
 ## 10. Work Plan (~4 Weeks)
 | Week | Target |

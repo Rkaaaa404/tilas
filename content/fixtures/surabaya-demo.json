@@ -30,7 +30,7 @@
     ]
   },
   "sources": [
-    {"id":"blueprint", "label":"TILAS_BLUEPRINT_CODEX.md · konsep tim; narasi fiksi Demo", "url":null, "status":"provided"},
+    {"id":"blueprint", "label":"docs/BLUEPRINT.md · konsep tim; narasi fiksi Demo", "url":null, "status":"provided"},
     {"id":"surabaya-msntp", "label":"Pemkot Surabaya · kandidat rujukan lokasi, belum diaudit untuk teks final", "url":"https://tiketwisata.surabaya.go.id/destination/msntp-museum-sepuluh-nopember", "status":"pending-review"}
   ]
 }

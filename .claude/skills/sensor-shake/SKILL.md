@@ -1,29 +1,28 @@
 ---
 name: sensor-shake
-description: "Accelerometer shake detection for the dice duel: SensorManager registration and lifecycle, threshold and window tuning, false-positive rejection (walking, pocket, table taps), the tap-to-roll fallback, and the round trip where the server decides the roll. Use when building, tuning or debugging the shake-to-roll mechanic or any other accelerometer input."
+description: "Accelerometer shake detection for the Tera Cap (STAMP) roll: SensorManager registration and lifecycle, threshold and window tuning, false-positive rejection (walking, pocket, table taps), the tap-to-roll fallback, and the round trip where the server decides the roll. Use when building, tuning or debugging the shake-to-roll mechanic or any other accelerometer input."
 ---
 
-# Shake to roll (accelerometer)
+# Shake to roll (accelerometer — Tera Cap / `STAMP`)
 
-The player shakes the phone to roll dice in a duel. The shake is an **intent**, not a random number source: the app reports "rolled" and the **server returns the value** (`tilas` rule 1).
+The player shakes the phone during `Phase.STAMP` (Tera Cap) to part the *Halimun* mist and roll the stamp rarity die. The shake is an **intent**, not a random number source: the app reports "rolled" and the **server returns the value** (`tilas` rule 1; debug offline Demo exception in `docs/adr/0001-debug-demo-and-live-boundary.md`).
 
 ## Pipeline
 
 ```
-SensorEvent (accelerometer) → magnitude → ShakeDetector (pure) → ShakeState → ViewModel → POST /roll → result → dice animation lands on server value
+SensorEvent (accelerometer) → magnitude → ShakeDetector (pure) → one armed trigger → ViewModel → rollStamp / POST /encounter/roll → result → stamp rarity & haptic stamp
 ```
 
-- **`ShakeDetector` is a pure Kotlin class** that takes `(timestampNanos, x, y, z)` and returns state transitions. No Android types, so it's fully unit-testable with recorded or synthetic samples (`tdd`).
-- The Android shell (a lifecycle-aware listener) only registers the sensor and forwards values.
+- **`ShakeDetector` is a pure Kotlin class** (`android/app/src/main/java/id/tilas/demo/ShakeDetector.kt`) that takes `(x, y, z, timeMs)` and returns `true` once when a valid shake completes. No Android types, so it's fully unit-testable with synthetic samples (`SensorRulesTest.kt`).
+- The Android shell (`DeviceSensors.kt`) only registers the sensor while `Phase.STAMP` is armed and forwards values.
 
-## Detection rule (starting values, tune on devices)
+## Detection rule (implemented in `ShakeDetector.kt`, tune on physical devices)
 
-- Sensor: `Sensor.TYPE_LINEAR_ACCELERATION` when available (gravity already removed). Otherwise `TYPE_ACCELEROMETER` with a simple high-pass filter (`gravity = α·gravity + (1−α)·raw`, `linear = raw − gravity`, α ≈ 0.8).
+- Sensor: `Sensor.TYPE_LINEAR_ACCELERATION` when available (`linearSensor = true`, gravity already removed). Otherwise `Sensor.TYPE_ACCELEROMETER` with a high-pass gravity filter (`gravity = 0.8f * gravity + 0.2f * raw`, `linear = raw - gravity`).
 - Magnitude `m = sqrt(x² + y² + z²)` in m/s².
-- A **peak** is `m > threshold` (start at ≈ 12–15 m/s² linear, roughly 2.5 g raw), with at least 100 ms since the last counted peak (debounce).
-- **Shake started:** ≥ 3 peaks within a 1 s sliding window.
-- **Shake ended:** no peak for ≈ 400 ms after start. That moment sends the roll request. Cap the shake at ~3 s so it can't be held forever.
-- **Intensity** (peak count or mean magnitude) may only change animation and sound. It is never sent as a roll modifier.
+- **Peak & valley hysteresis:** a peak counts when `m >= 14.0` m/s², and the detector re-arms for the next peak only after dipping into a valley of `m < 7.0` m/s².
+- **Spacing & sliding window:** peaks must be separated by at least `180 ms`, and `>= 3` peaks within a `1200 ms` (`1.2 s`) sliding window trigger the roll and immediately disarm the detector (`armed = false`) so a single shake never rolls twice.
+- **Intensity** (`peakCount` or magnitude) only drives UI feedback/animation. It is never sent as a roll modifier.
 
 ## False positives to reject
 

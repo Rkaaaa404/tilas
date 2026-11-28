@@ -14,7 +14,7 @@ Tickets for this project live as markdown files in `docs/tickets/`, so the whole
   - `done`: acceptance criteria met and verified
   - `wontfix`
 - Comments and history append at the bottom under `## Comments`.
-- Add an `Owner:` line with the team member's role (Member 1–4 from the proposal's team table) when a ticket is claimed.
+- Add an `Owner:` line with the team member's role (`Anggota A` or `Anggota B` from [../BLUEPRINT.md](../BLUEPRINT.md)) when a ticket is claimed.
 
 ## When a skill says "publish to the issue tracker"
 

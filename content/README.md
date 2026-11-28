@@ -1,14 +1,10 @@
-# Konten M1
+# Konten & Katalog Lokasi (`content/`)
 
-`fixtures/surabaya-demo.json` adalah sumber konten yang sama untuk Android dan kontrak backend. Gradle memasukkan folder `content` sebagai assets; jangan membuat salinan fixture di aplikasi.
+Folder `content/` dimasukkan langsung oleh Gradle (`android/app/build.gradle.kts`) ke dalam `assets` APK Android sekaligus menjadi sumber konten untuk backend. Jangan membuat duplikat file ini di dalam `android/app/src/main/assets/`.
 
-- Mode selalu `demo`; database `tilas-demo.db` dan package `id.tilas.demo` khusus Demo.
-- `lat`, `lon`, `osmId`, `surveyedAt` sengaja null. Posisi pada diagram bukan koordinat geografis.
-- `radiusM=50` hanya rancangan awal, belum dipakai M1.
-- `publishedLive=false`; tidak ada katalog live atau mekanisme penerbitan live pada M1.
-- Narasi hanya fiksi maskot. Rujukan lokasi dari blueprint belum dijadikan dasar klaim sejarah.
-- Dua prompt tersedia dalam satu bab. Satu instalasi M1 menghasilkan satu kartu; koleksi jalur alternatif dan bab kedua adalah pekerjaan lanjutan.
+Lihat **[../docs/data-contract.md](../docs/data-contract.md)** dan **[../docs/BLUEPRINT.md](../docs/BLUEPRINT.md)** untuk spesifikasi skema JSON.
 
-Sebelum M2, buat katalog live terpisah dengan koordinat survei, validasi batas kota, catatan akses, sumber yang diaudit, dan persetujuan tim. Jangan mengubah fixture Demo menjadi titik live.
-
-M2: fixtures/geofence-demo.json berisi koordinat sintetis untuk simulasi berlabel Demo. places/surabaya-live.json tetap kosong sampai survei dan validasi batas kota. maps/osm-raster.json adalah style tile OSM; pusat viewport bukan titik interaksi terverifikasi.
+- `fixtures/surabaya-demo.json`: Konten bab surat Demo (*Suara yang Tertinggal*) dengan `mode = "demo"` dan `publishedLive = false`.
+- `fixtures/geofence-demo.json`: Koordinat sintetis untuk simulator lokasi (`ArrivalGate`) pada mode Demo di build debug.
+- `maps/osm-raster.json`: Konfigurasi style raster OpenStreetMap untuk MapLibre Native.
+- `places/surabaya-live.json`: Katalog titik lokasi `live` Kota Surabaya (termasuk area kampus ITS Sukolilo) yang divalidasi oleh `SurveyCatalog.kt`. Tetap kosong (`"places": []`) hingga koordinat survei lapangan dan poligon batas kota dimasukkan.

@@ -1,8 +1,14 @@
-# Hasil aktual M1 · 27 November 2026
+# Hasil aktual M1 & M2 · 27–28 November 2026
 
 ## Lingkungan
 
-Windows, Java 21.0.11, Gradle 9.6.0, AGP 9.4.1, compile/target SDK 36. Emulator `Medium_Phone_API_36.1`, serial `emulator-5554`, Android 16 / API 36, x86_64. Tidak ada HP fisik terhubung. Repo awal hanya `.git`, tanpa commit, source, build, atau pengujian sebelumnya.
+Windows, Java 21.0.11, Gradle 9.6.0, AGP 9.4.1, compile/target SDK 36. Emulator `Medium_Phone_API_36.1`, serial `emulator-5554`, Android 16 / API 36, x86_64. Tidak ada HP fisik terhubung.
+
+## Tambahan Verifikasi M2 (28 November 2026)
+
+- **Unit Tests (`GameRulesTest` & `SensorRulesTest`):** LULUS (`ArrivalGate` dua pembacaan GPS segar dalam radius ≤50 m dengan akurasi ≤25 m, penolakan lokasi kedaluwarsa/mock/di luar radius; `ShakeDetector` tiga puncak ≥14 m/s² dengan lembah <7 m/s² dalam 1.2 detik dan pencegahan lempar ganda; `AliasMatcher` normalisasi nama jalan/monumen; `SurveyBoundary` & `SurveyCatalog` penolakan titik belum disurvei/di luar batas kota).
+- **Instrumented Tests (`CatalogTest`, `OfflineJourneyTest`, `PersistenceTest`):** LULUS (perjalanan UI Demo dari fase `MAP → ARRIVED → ENVELOPE → OBSERVE → STAMP → CARD`, ketahanan data Room terhadap restart proses, dan penguncian katalog live sebelum survei).
+- **GitHub Actions CI (`.github/workflows/android.yml`):** LULUS (`assembleDebug`, `testDebugUnitTest`, `lintDebug`, `assembleDebugAndroidTest`).
 
 ## Hasil
 
