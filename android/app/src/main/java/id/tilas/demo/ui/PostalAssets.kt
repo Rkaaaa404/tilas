@@ -38,7 +38,7 @@ fun observationResource(kind: String): Int = when(kind) {
     else -> error("Unknown observation artwork: $kind")
 }
 
-@Composable fun Postbird(celebrate: Boolean = false, modifier: Modifier = Modifier) {
+@Composable fun Postbird(modifier: Modifier = Modifier, celebrate: Boolean = false) {
     val context=LocalContext.current
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     val sheet=remember(context) { context.assets.open("sprites/postbird.png").use { BitmapFactory.decodeStream(it).asImageBitmap() } }

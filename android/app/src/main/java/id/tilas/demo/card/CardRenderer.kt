@@ -76,7 +76,7 @@ fun renderCard(evidence: CardEvidence, placeName: String, path: String, stampVar
         paint.textSize = 9f
         canvas.drawText("${path.uppercase()} / $stampVariant", 12f, 174f, paint)
         paint.textSize = 8f
-        canvas.drawText("TILAS · KANTOR POS HALIMUN", 12f, 190f, paint)
+        canvas.drawText("TILAS Â· KANTOR POS HALIMUN", 12f, 190f, paint)
         drawPostalStamp(canvas,android.graphics.RectF(252f,142f,300f,190f),path,stampVariant)
         for (quality in listOf(90, 75, 60, 40)) {
             val bytes = ByteArrayOutputStream().use { stream ->

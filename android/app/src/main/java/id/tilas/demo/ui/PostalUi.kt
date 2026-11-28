@@ -51,7 +51,7 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
 
 @Composable fun PostalShell(page: String, phase: String?, count: Int, onPage: (String) -> Unit, cardBack: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Scaffold(containerColor = PostalCream, topBar = {
-        Column(Modifier.statusBarsPadding()) {
+        Column(Modifier.statusBarsPadding().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("tilas", fontFamily = DisplayFace, fontSize = 32.sp, color = PostalInk)
                 Spacer(Modifier.weight(1f))
@@ -184,7 +184,7 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
     PostalHeading(if(back) "Cerita di baliknya." else "Surat telah sampai.")
     LetterPaper {
         if(!back) {
-            PostcardArtwork(card.path,card.stampVariant,"Surabaya � Demo")
+            PostcardArtwork(card.path,card.stampVariant,"Surabaya · Demo")
             Text(c.title,style=MaterialTheme.typography.titleMedium)
             PostalStamp(card.path,card.stampVariant)
             Text("Dadu $roll · lokal · jejak sketsa",style=MaterialTheme.typography.bodySmall)
@@ -210,7 +210,7 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
         Text("Selesaikan satu surat untuk menyimpan kartu pertamamu di sini.")
         PostalAction("Kembali ke surat",!busy,onReturn)
     } else cards.forEach { card -> LetterPaper {
-        PostcardArtwork(card.path,card.stampVariant,"Surabaya � Demo")
+        PostcardArtwork(card.path,card.stampVariant,"Surabaya · Demo")
         Text(c.title,style=MaterialTheme.typography.titleLarge)
         Text("${c.prompt(card.path).stamp} · ${card.stampVariant} · Demo",color=PostalGreen)
         PostalAction("Baca kartu",!busy,onRead)

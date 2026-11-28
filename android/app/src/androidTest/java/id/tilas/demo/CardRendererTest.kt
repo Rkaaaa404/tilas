@@ -38,7 +38,7 @@ class CardRendererTest {
         for(path in listOf("aksara","pilar","arus","tepian")) {
             val source=BitmapFactory.decodeResource(context.resources,id.tilas.demo.ui.observationResource(path))
             for(variant in listOf("Terbalik + panah","Rapi","Sayap")) {
-                val bytes=renderCard(CardEvidence.IllustratedSketch(source),"Surabaya · Demo",path,variant)
+                val bytes=renderCard(CardEvidence.IllustratedSketch(source),"Surabaya Â· Demo",path,variant)
                 assertTrue(bytes.size <= 51200)
                 assertFalse(bytes.toString(Charsets.ISO_8859_1).contains("Exif\u0000\u0000"))
                 val decoded=BitmapFactory.decodeByteArray(bytes,0,bytes.size)

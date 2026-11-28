@@ -25,3 +25,8 @@ def test_observation_family_is_complete_and_density_independent():
         image=Image.open(ROOT/f'android/app/src/main/res/drawable-nodpi/observation_{name}.png')
         assert image.size==(640,320)
         assert image.mode=='RGB'
+
+def test_android_sources_are_utf8_without_replacement_glyphs():
+    for path in (ROOT/'android/app/src').rglob('*.kt'):
+        text=path.read_text(encoding='utf-8')
+        assert '\ufffd' not in text, str(path)
