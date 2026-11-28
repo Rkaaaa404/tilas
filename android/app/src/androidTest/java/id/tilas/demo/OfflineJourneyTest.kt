@@ -24,6 +24,8 @@ class OfflineJourneyTest {
     }
     @Test fun completeLetterAndReadAfterActivityRecreation() {
         click("Ambil surat pertama")
+        // Compose idle does not wait for Room's background transaction and Flow emission.
+        ui.waitUntil(10000) { ui.onAllNodesWithText("Buka surat").fetchSemanticsNodes().size == 1 }
         ui.onNodeWithText("Buka surat").assertIsNotEnabled()
         click("Bacaan di luar (Demo)")
         click("Bacaan di dalam (Demo)")
@@ -32,6 +34,9 @@ class OfflineJourneyTest {
         click("Bacaan di dalam (Demo)")
         ui.onNodeWithText("Buka surat").assertIsNotEnabled()
         click("Bacaan di dalam (Demo)")
+        ui.waitUntil(10000) {
+            ui.onAllNodesWithText("Kedatangan Demo tersimpan • surat tetap terbuka meski keluar radius").fetchSemanticsNodes().size == 1
+        }
         click("Bacaan di luar (Demo)")
         ui.onNodeWithText("Buka surat").assertIsEnabled()
         click("Buka surat")
