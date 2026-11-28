@@ -77,4 +77,19 @@ class OfflineJourneyTest {
         click("Kembali ke Demo")
         ui.onNodeWithText("Ambil surat pertama").assertExists()
     }
+    @Test fun landscapeHeaderStaysInsideSystemInsets() {
+        ui.runOnIdle { ui.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+        try {
+            ui.waitUntil(10000) { ui.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE }
+            ui.waitForIdle()
+            val decor = ui.activity.window.decorView
+            val insets = requireNotNull(androidx.core.view.ViewCompat.getRootWindowInsets(decor))
+                .getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            val label = ui.onNodeWithText("Demo · Surabaya").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            org.junit.Assert.assertTrue("Header overlaps system navigation", label.right <= decor.width - insets.right + 1)
+            snapshot("05-landscape-header")
+        } finally {
+            ui.runOnIdle { ui.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+        }
+    }
 }
