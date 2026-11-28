@@ -1,0 +1,87 @@
+package id.tilas.demo.ui
+
+import android.animation.ValueAnimator
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import id.tilas.demo.R
+import id.tilas.demo.card.CardEvidence
+import id.tilas.demo.card.drawPostalStamp
+import id.tilas.demo.card.renderCard
+import kotlinx.coroutines.delay
+import org.json.JSONObject
+
+fun observationResource(kind: String): Int = when(kind) {
+    "sign", "aksara" -> R.drawable.observation_sign
+    "pillar", "pilar" -> R.drawable.observation_pillar
+    "flow", "arus" -> R.drawable.observation_flow
+    "edge", "tepian" -> R.drawable.observation_edge
+    else -> error("Unknown observation artwork: $kind")
+}
+
+@Composable fun Postbird(celebrate: Boolean = false, modifier: Modifier = Modifier) {
+    val context=LocalContext.current
+    val lifecycle=LocalLifecycleOwner.current.lifecycle
+    val sheet=remember(context) { context.assets.open("sprites/postbird.png").use { BitmapFactory.decodeStream(it).asImageBitmap() } }
+    val manifest=remember(context) { context.assets.open("sprites/postbird.json").bufferedReader().use { JSONObject(it.readText()) } }
+    val animation=manifest.getJSONObject("animations").getJSONObject(if(celebrate) "celebrate" else "idle")
+    val frames=animation.getJSONArray("frames")
+    var frame by remember(celebrate) { mutableIntStateOf(if(celebrate) 2 else 0) }
+    LaunchedEffect(celebrate, lifecycle) {
+        if (ValueAnimator.areAnimatorsEnabled()) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            do {
+                for(i in 0 until frames.length()) { frame=frames.getInt(i); delay(1000L / animation.getInt("fps")) }
+            } while(animation.getBoolean("loop"))
+        }
+    }
+    Canvas(modifier.size(64.dp).semantics { contentDescription="Burung Pos, pendamping surat" }) {
+        val fw=manifest.getInt("frameWidth"); val fh=manifest.getInt("frameHeight")
+        val scale=(minOf(size.width/fw,size.height/fh)).toInt().coerceAtLeast(1)
+        drawImage(sheet,srcOffset=IntOffset(frame*fw,0),srcSize=IntSize(fw,fh),
+            dstOffset=IntOffset((size.width.toInt()-fw*scale)/2,(size.height.toInt()-fh*scale)/2),
+            dstSize=IntSize(fw*scale,fh*scale),filterQuality=FilterQuality.None)
+    }
+}
+
+@Composable fun PostalStamp(path: String, variant: String) {
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        Canvas(Modifier.size(64.dp)) {
+            drawIntoCanvas { drawPostalStamp(it.nativeCanvas,android.graphics.RectF(0f,0f,size.width,size.height),path,variant) }
+        }
+        Column {
+            Text(path.replaceFirstChar { it.uppercase() },style=MaterialTheme.typography.titleMedium)
+            Text(variant,style=MaterialTheme.typography.bodySmall,color=PostalGreen)
+        }
+    }
+}
+
+@Composable fun PostcardArtwork(path: String, variant: String, placeName: String) {
+    val context=LocalContext.current
+    val bitmap=remember(path,variant,placeName,context) {
+        val source=BitmapFactory.decodeResource(context.resources,observationResource(path))
+        try {
+            val bytes=renderCard(CardEvidence.IllustratedSketch(source),placeName,path,variant)
+            BitmapFactory.decodeByteArray(bytes,0,bytes.size).asImageBitmap()
+        } finally { source.recycle() }
+    }
+    Image(bitmap, "Kartu pos Demo $placeName, jejak $path, cap $variant", Modifier.fillMaxWidth().aspectRatio(1.6f),filterQuality=FilterQuality.None)
+}

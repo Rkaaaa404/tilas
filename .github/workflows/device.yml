@@ -44,4 +44,4 @@ jobs:
         if: always()
         with:
           name: device-evidence
-          path: docs/evidence-b/
+          path: docs/evidence-art/

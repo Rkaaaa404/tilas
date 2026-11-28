@@ -6,3 +6,6 @@ placeholder-launcher-envelope,Tim proyek melalui Codex,VectorDrawable ic_tilas.x
 postal_courtyard,OpenAI imagegen built-in,Original generated concept illustration,AI-generated,2026-11-28; imagined courtyard; no geographic claim
 Fraunces,Undercase Type,https://github.com/google/fonts/tree/main/ofl/fraunces,SIL Open Font License 1.1,License in art/Fraunces-OFL.txt
 
+postbird,OpenAI imagegen built-in,art/source/postbird-generated.png,AI-generated original,normalized 32px sheet; manifest in content/sprites
+observation-family,OpenAI imagegen built-in,art/source/observations-generated.png,AI-generated original,four fictional Demo illustrations
+postal-stamp-family,Tim proyek melalui Codex,card/PostalStampArt.kt,Project-owned,four motifs times three variants; shared UI and JPEG

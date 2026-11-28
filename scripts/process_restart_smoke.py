@@ -16,6 +16,7 @@ p.add_argument('--adb', default='adb')
 p.add_argument('--serial', required=True)
 p.add_argument('--clear-demo-data', action='store_true', required=True)
 p.add_argument('--output', default='docs/evidence')
+p.add_argument('--large-landscape', action='store_true')
 args = p.parse_args()
 out = Path(args.output)
 out.mkdir(parents=True, exist_ok=True)
@@ -40,8 +41,9 @@ def find(text, click=False):
                         time.sleep(1)
                     return root
         if attempt > 1:
-            size = list(map(int, re.findall(r'\d+', adb('shell', 'wm', 'size'))))[-2:]
-            w, h = size
+            bounds = [list(map(int,re.findall(r'\d+', n.get('bounds','')))) for n in root.iter('node')]
+            w = max(b[2] for b in bounds if len(b)==4)
+            h = max(b[3] for b in bounds if len(b)==4)
             adb('shell', 'input', 'swipe', str(w // 2), str(h * 3 // 4), str(w // 2), str(h // 3), '300')
         time.sleep(1)
     raise AssertionError(f'Cannot find {text!r}')
@@ -61,27 +63,38 @@ def snapshot(name):
     adb('pull', '/sdcard/tilas-screen.png', str(out / (name + '.png')))
     return [n.get('text') for n in root.iter('node') if n.get('text')]
 
-assert adb('shell', 'pm', 'clear', package) == 'Success'
-launch()
-for label in ['Ambil surat pertama', 'Kontrol Demo', 'Bacaan di luar (Demo)', 'Bacaan di dalam (Demo)', 'Bacaan di dalam (Demo)', 'Buka surat', 'Simpan kata · Cap Aksara', 'Gunakan sketsa ini', 'Lempar dadu']:
-    find(label, click=True)
-find('Cap & kirim surat')
-before = snapshot('01-roll-before-stop')
-roll = next(t for t in before if re.fullmatch('[1-6]', t))
-restart()
-find('Cap & kirim surat')
-after = snapshot('02-roll-after-stop')
-assert roll in after, (before, after)
-find('Cap & kirim surat', click=True)
-find('Surat telah sampai.')
-snapshot('03-completed-card')
-restart()
-find('Surat telah sampai.')
-find('Album (1)', click=True)
-find('Baca kartu', click=True)
-find('Balik kartu', click=True)
-find('Pada sketsa Demo, saya menemukan kata SURABAYA pada sebuah papan.')
-snapshot('04-card-after-process-restart')
-result = {'result': 'PASS', 'device': args.serial, 'android': adb('shell', 'getprop', 'ro.build.version.release'), 'rollBeforeAndAfter': int(roll), 'checks': ['clean data to card', 'force-stop after roll preserves result', 'force-stop after resolve preserves card', 'album has exactly one card', 'back of card preserves chosen observation']}
-(out / 'process-restart-result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
-print(json.dumps(result, indent=2))
+if args.large_landscape:
+    adb('shell','settings','put','system','font_scale','1.5')
+    adb('shell','settings','put','system','accelerometer_rotation','0')
+    adb('shell','settings','put','system','user_rotation','1')
+try:
+    assert adb('shell', 'pm', 'clear', package) == 'Success'
+    launch()
+    snapshot('00-welcome')
+    for label in ['Ambil surat pertama', 'Kontrol Demo', 'Bacaan di luar (Demo)', 'Bacaan di dalam (Demo)', 'Bacaan di dalam (Demo)', 'Buka surat', 'Simpan kata · Cap Aksara', 'Gunakan sketsa ini', 'Lempar dadu']:
+        find(label, click=True)
+    find('Cap & kirim surat')
+    before = snapshot('01-roll-before-stop')
+    roll = next(t for t in before if re.fullmatch('[1-6]', t))
+    restart()
+    find('Cap & kirim surat')
+    after = snapshot('02-roll-after-stop')
+    assert roll in after, (before, after)
+    find('Cap & kirim surat', click=True)
+    find('Surat telah sampai.')
+    snapshot('03-completed-card')
+    restart()
+    find('Surat telah sampai.')
+    find('Album (1)', click=True)
+    find('Baca kartu', click=True)
+    find('Balik kartu', click=True)
+    find('Pada sketsa Demo, saya menemukan kata SURABAYA pada sebuah papan.')
+    snapshot('04-card-after-process-restart')
+    result = {'result': 'PASS', 'device': args.serial, 'largeLandscape': args.large_landscape, 'android': adb('shell', 'getprop', 'ro.build.version.release'), 'rollBeforeAndAfter': int(roll), 'checks': ['clean data to card', 'force-stop after roll preserves result', 'force-stop after resolve preserves card', 'album has exactly one card', 'back of card preserves chosen observation']}
+    (out / 'process-restart-result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps(result, indent=2))
+finally:
+    if args.large_landscape:
+        adb('shell','settings','put','system','font_scale','1.0')
+        adb('shell','settings','put','system','user_rotation','0')
+        adb('shell','settings','put','system','accelerometer_rotation','1')

@@ -17,10 +17,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.Font
@@ -34,7 +36,7 @@ import id.tilas.demo.R
 val PostalInk = Color(0xFF20333D)
 val PostalCream = Color(0xFFF4E8CE)
 val PostalRed = Color(0xFFA23A35)
-val PostalGreen = Color(0xFF49766B)
+val PostalGreen = Color(0xFF376357)
 private val Paper = Color(0xFFFFFAEE)
 private val DisplayFace = FontFamily(Font(R.font.fraunces))
 
@@ -141,14 +143,16 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
         }
     }
     PostalAction(if(e==null) "Ambil surat pertama" else if(e.phase in listOf("MAP","ARRIVED")) "Buka surat" else if(e.phase=="CARD") "Lihat kartu tersimpan" else "Lanjutkan surat", !busy && e?.phase!="MAP", onOpen)
-    Text("Diagram & sketsa Demo. Titik nyata menunggu survei; bukan petunjuk navigasi.", style=MaterialTheme.typography.bodySmall)
+    Text("Ilustrasi & sketsa Demo. Titik nyata menunggu survei; bukan petunjuk navigasi.", style=MaterialTheme.typography.bodySmall)
 }
 @Composable fun Envelope(c: DemoContent, busy: Boolean, choose:(String)->Unit) {
     PostalHeading(c.title)
     LetterPaper {
         Text("Untuk Surabaya", fontFamily=DisplayFace, fontSize=24.sp, color=PostalRed)
         Text(c.narration, style=MaterialTheme.typography.bodyLarge)
-        Text("Dari meja Burung Pos", style=MaterialTheme.typography.labelMedium, color=PostalGreen)
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            Postbird(); Text("Dari meja Burung Pos", style=MaterialTheme.typography.labelMedium, color=PostalGreen)
+        }
     }
     Text("Jejak apa yang ingin kamu simpan?", style=MaterialTheme.typography.titleMedium)
     c.prompts.forEach { p -> PostalAction("${p.label} · Cap ${p.stamp}", !busy) { choose(p.id) } }
@@ -167,6 +171,7 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
     LetterPaper {
         Box(Modifier.fillMaxWidth().padding(vertical=22.dp),contentAlignment=Alignment.Center) {
             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                Postbird(celebrate=e.roll!=null)
                 Text(e.roll?.toString() ?: "?",fontFamily=DisplayFace,fontSize=80.sp,color=PostalRed)
                 Text(e.roll?.let{GameRules.variant(it)} ?: "Menunggu tera cap",style=MaterialTheme.typography.titleMedium)
             }
@@ -179,10 +184,9 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
     PostalHeading(if(back) "Cerita di baliknya." else "Surat telah sampai.")
     LetterPaper {
         if(!back) {
-            PostalSketch(c.prompt(card.path).sketch)
-            Text("Surabaya",fontFamily=DisplayFace,fontSize=32.sp)
+            PostcardArtwork(card.path,card.stampVariant,"Surabaya � Demo")
             Text(c.title,style=MaterialTheme.typography.titleMedium)
-            Stamp(c.prompt(card.path).stamp,card.stampVariant)
+            PostalStamp(card.path,card.stampVariant)
             Text("Dadu $roll · lokal · jejak sketsa",style=MaterialTheme.typography.bodySmall)
         } else {
             Text(c.title,style=MaterialTheme.typography.titleLarge)
@@ -206,7 +210,7 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
         Text("Selesaikan satu surat untuk menyimpan kartu pertamamu di sini.")
         PostalAction("Kembali ke surat",!busy,onReturn)
     } else cards.forEach { card -> LetterPaper {
-        PostalSketch(c.prompt(card.path).sketch)
+        PostcardArtwork(card.path,card.stampVariant,"Surabaya � Demo")
         Text(c.title,style=MaterialTheme.typography.titleLarge)
         Text("${c.prompt(card.path).stamp} · ${card.stampVariant} · Demo",color=PostalGreen)
         PostalAction("Baca kartu",!busy,onRead)
@@ -214,20 +218,10 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
     Text("Koleksi tersimpan lokal. Menghapus data aplikasi akan menghapus album.",style=MaterialTheme.typography.bodySmall)
 }
 @Composable fun PostalSketch(kind:String) {
-    Canvas(Modifier.fillMaxWidth().height(155.dp).background(Color(0xFFE6E6CE),RoundedCornerShape(4.dp)).semantics { contentDescription="Sketsa Demo, bukan foto lokasi" }) {
-        val w=size.width; val h=size.height; val u=w/100
-        fun block(x:Float,y:Float,ww:Float,hh:Float,c:Color)=drawRect(c,Offset(x*u,y*h/100),Size(ww*u,hh*h/100))
-        block(0f,84f,100f,16f,PostalGreen); block(0f,82f,100f,2f,PostalInk)
-        block(9f,26f,15f,3f,Paper); block(12f,23f,8f,3f,Paper); block(72f,19f,18f,3f,Paper)
-        if(kind=="sign") {
-            block(24f,27f,52f,34f,PostalInk);block(26f,29f,48f,30f,Paper)
-            block(32f,61f,3f,23f,PostalInk);block(65f,61f,3f,23f,PostalInk)
-            repeat(7){block(30f+it*6,38f,3f,12f,PostalRed)}
-        } else {
-            block(32f,77f,36f,7f,PostalInk);block(38f,71f,24f,6f,PostalInk)
-            for(i in 0..12){val width=4f+i*.65f;block(50-width/2,10f+i*4.7f,width,5f,PostalInk)}
-            block(49f,30f,1f,39f,Paper)
-        }
-        for(x in listOf(8f,85f)){block(x+3,66f,2f,16f,PostalInk);block(x,56f,9f,12f,PostalGreen);block(x+2,52f,5f,5f,PostalGreen)}
+    Box(Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(4.dp))) {
+        Image(ImageBitmap.imageResource(observationResource(kind)), "Sketsa Demo, bukan foto lokasi",
+            Modifier.fillMaxSize(), contentScale=ContentScale.Fit, filterQuality=FilterQuality.None)
+        if(kind=="sign") Text("SURABAYA",Modifier.align(Alignment.Center),fontFamily=DisplayFace,
+            fontSize=20.sp,color=PostalInk)
     }
 }
