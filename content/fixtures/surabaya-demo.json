@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "mode": "demo",
+  "place": {
+    "id": "demo-tugu-pahlawan",
+    "name": "Tugu Pahlawan · Surabaya",
+    "osmId": null,
+    "aliases": ["Tugu Pahlawan", "Monumen Tugu Pahlawan"],
+    "lat": null,
+    "lon": null,
+    "radiusM": 50,
+    "surveyedAt": null,
+    "publishedLive": false,
+    "chapterId": "suara-tertinggal",
+    "relation": "Kandidat lokasi bertema ingatan perjuangan Surabaya; belum diverifikasi lapangan.",
+    "accessNote": "Demo ilustratif. Titik aman, jam akses, dan objek pengamatan belum disurvei. Bukan petunjuk navigasi."
+  },
+  "chapter": {
+    "id": "suara-tertinggal",
+    "kind": "history",
+    "title": "Suara yang Tertinggal",
+    "figure": "Bung Tomo (rencana kurasi; belum ditampilkan)",
+    "sourceIds": ["blueprint", "surabaya-msntp"],
+    "localNarration": "Burung pos mematuk kolom penerima yang luntur. Alamatnya Surabaya. Yang hilang justru pesan yang mau kita titipkan. Pilih satu jejak untuk mengisi surat ini.",
+    "story": "Fiksi Demo: Lelana menyimpan satu jejak kecil agar pesan yang luntur dapat dibaca lagi. Teks sejarah dan biografi belum diterbitkan; menunggu verifikasi sumber.",
+    "sprite": "placeholder-postbird",
+    "prompts": [
+      {"id":"aksara", "label":"Simpan kata", "stamp":"Aksara", "instruction":"Perhatikan tulisan publik pada penanda. Dalam Demo, gunakan sketsa papan bertuliskan SURABAYA.", "observation":"Pada sketsa Demo, saya menemukan kata SURABAYA pada sebuah papan.", "sketch":"sign"},
+      {"id":"pilar", "label":"Simpan bentuk", "stamp":"Pilar", "instruction":"Perhatikan garis tegak. Dalam Demo, gunakan sketsa siluet monumen.", "observation":"Pada sketsa Demo, saya menemukan garis tegak pada siluet monumen.", "sketch":"pillar"}
+    ]
+  },
+  "sources": [
+    {"id":"blueprint", "label":"TILAS_BLUEPRINT_CODEX.md · konsep tim; narasi fiksi Demo", "url":null, "status":"provided"},
+    {"id":"surabaya-msntp", "label":"Pemkot Surabaya · kandidat rujukan lokasi, belum diaudit untuk teks final", "url":"https://tiketwisata.surabaya.go.id/destination/msntp-museum-sepuluh-nopember", "status":"pending-review"}
+  ]
+}

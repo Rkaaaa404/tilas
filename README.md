@@ -1,0 +1,43 @@
+# Tilas · Kantor Pos Halimun
+
+Aplikasi Android Kotlin/Compose dengan satu surat **Demo · Surabaya** yang dapat diselesaikan offline dan disimpan di Room. Fondasi M2 menambahkan peta OpenStreetMap melalui MapLibre, lokasi foreground, validasi kedatangan, dan kocokan untuk dadu dengan tombol alternatif. Repo tim: https://github.com/Rkaaaa404/tilas.
+
+AR, kamera, backend/AI, aset final, dan bab kedua belum diimplementasikan. Katalog live masih kosong sampai survei. Hasil lokal hanya tersedia pada build debug; lihat [keputusan arsitektur](docs/adr/0001-debug-demo-and-live-boundary.md).
+
+## Mencoba di HP
+
+1. Gunakan Android 8.0/API 26 atau lebih baru. Build APK debug, atau unduh artifact APK dari workflow GitHub yang berhasil. APK lokal berada di `android/app/build/outputs/apk/debug/app-debug.apk`.
+2. Salin dan instal APK di HP, atau gunakan `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` melalui USB debugging.
+3. Buka **Tilas · Demo → Ambil surat pertama**. Coba **Bacaan di luar (Demo)**, lalu **Bacaan di dalam (Demo)** dua kali sampai **Buka surat** aktif. Ini koordinat sintetis berlabel Demo, bukan bukti kunjungan lapangan.
+4. Buka surat, pilih kata/bentuk, gunakan sketsa. Goyangkan HP tiga kali atau ketuk **Lempar dadu**, lalu **Cap & kirim surat**. Baca kedua sisi kartu dan **Album (1)**.
+5. Paksa berhenti aplikasi lewat Pengaturan Android, lalu buka lagi. Kartu dan hasil dadu harus tetap tersimpan. Jangan hapus data atau uninstall bila ingin mempertahankan koleksi.
+6. Untuk peta nyata, buka **Peta & GPS nyata**, pilih **Aktifkan lokasi**, lalu **Muat peta OSM (internet)**. Demo tetap bisa dimainkan tanpa izin lokasi. Belum ada titik live yang diterbitkan.
+
+Penyelesaian bersifat idempoten: satu encounter menghasilkan satu kartu. Mencoba jalur alternatif dari awal memerlukan perangkat lain atau penghapusan data Demo secara sengaja.
+
+## Build dan pengujian
+
+Prasyarat: JDK 21, Android SDK Platform 36 dan Build Tools 36.0.0. Atur ANDROID_HOME atau `android/local.properties` dengan sdk.dir. Dependensi pertama memerlukan internet.
+
+```powershell
+cd android
+.\gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest
+# Emulator atau HP pengujian terhubung:
+.\gradlew.bat connectedDebugAndroidTest
+```
+
+Linux/macOS: gunakan `sh gradlew`. Tes instrumentasi menghapus database Demo; jalankan pada perangkat pengujian. Pemeriksaan force-stop terpisah, dari root repo setelah APK terinstal:
+
+```powershell
+py scripts/process_restart_smoke.py --adb C:/path/to/Android/Sdk/platform-tools/adb.exe --serial emulator-5554 --clear-demo-data --output docs/evidence-m2
+```
+
+Hasil aktual: [M2](docs/test-results-m2.md), [M1 historis](docs/test-results.md). Workflow GitHub membangun APK, unit test dan lint; pengujian perangkat tetap terpisah.
+
+## Data dan batas implementasi
+
+`android/` aplikasi/tests; `content/` fixture, style OSM dan katalog live; `art/` kredit placeholder; `backend/` kontrak rencana; `docs/` desain, bukti dan survei. Proposal dan skill tim dipertahankan. Blueprint merupakan referensi, bukan bukti semua fitur sudah tersedia.
+
+Room menyimpan fase surat, hasil dadu sekali, dan kartu dalam transaksi dengan unique constraints. Tidak memakai destructive migration. Narasi berasal dari fixture bundled; rilis konten berikutnya perlu menetapkan strategi versi/snapshot narasi kartu lama.
+
+MapLibre dan OSM tidak memerlukan API key. Tile publik tetap mengikuti atribusi, cache, dan batas penggunaan; bukan layanan tanpa batas. Lihat [stack gratis](docs/free-stack.md), [survei lapangan](docs/field-survey.md), dan [validasi perangkat](docs/tickets/m2/02-field-validation.md). Ilustrasi masih placeholder geometris dan teks adalah fiksi Demo, bukan fakta sejarah terverifikasi.

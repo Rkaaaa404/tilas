@@ -64,4 +64,6 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at this folder's root, created laz
 
 ## Commands
 
-No app code exists yet. When the Android project is created, record its build, test and install commands here (e.g. `./gradlew assembleDebug`, `./gradlew test`, `./gradlew installDebug`).
+Android app code now lives in `android/` (single module for the current milestone). From that directory use `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` (Windows: `.\gradlew.bat`), and `./gradlew connectedDebugAndroidTest` with an emulator/device. Install `app/build/outputs/apk/debug/app-debug.apk` using `adb install -r`.
+
+Current user-directed scope and the debug-only offline exception are recorded in `docs/adr/0001-debug-demo-and-live-boundary.md`. See README and `docs/test-results-m2.md` for actual verification; field GPS/shake/AR claims still require a named physical device.

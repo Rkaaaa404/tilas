@@ -1,0 +1,87 @@
+"""Destructive only to Tilas Demo data on the selected test device; explicit opt-in required.
+
+python scripts/process_restart_smoke.py --adb PATH --serial emulator-5554 --clear-demo-data
+Run AFTER connectedDebugAndroidTest, with the debug APK installed.
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+p = argparse.ArgumentParser()
+p.add_argument('--adb', default='adb')
+p.add_argument('--serial', required=True)
+p.add_argument('--clear-demo-data', action='store_true', required=True)
+p.add_argument('--output', default='docs/evidence')
+args = p.parse_args()
+out = Path(args.output)
+out.mkdir(parents=True, exist_ok=True)
+package = 'id.tilas.demo'
+
+def adb(*cmd):
+    return subprocess.check_output([args.adb, '-s', args.serial, *cmd], text=True, encoding='utf-8', errors='replace', timeout=60).strip()
+
+def hierarchy():
+    adb('shell', 'uiautomator', 'dump', '/sdcard/tilas-window.xml')
+    return ET.fromstring(adb('shell', 'cat', '/sdcard/tilas-window.xml'))
+
+def find(text, click=False):
+    for attempt in range(12):
+        root = hierarchy()
+        for node in root.iter('node'):
+            if node.get('text') == text:
+                bounds = list(map(int, re.findall(r'\d+', node.get('bounds', ''))))
+                if len(bounds) == 4 and bounds[3] > bounds[1] and node.get('enabled') == 'true':
+                    if click:
+                        adb('shell', 'input', 'tap', str((bounds[0] + bounds[2]) // 2), str((bounds[1] + bounds[3]) // 2))
+                        time.sleep(1)
+                    return root
+        if attempt > 1:
+            size = list(map(int, re.findall(r'\d+', adb('shell', 'wm', 'size'))))[-2:]
+            w, h = size
+            adb('shell', 'input', 'swipe', str(w // 2), str(h * 3 // 4), str(w // 2), str(h // 3), '300')
+        time.sleep(1)
+    raise AssertionError(f'Cannot find {text!r}')
+
+def launch():
+    adb('shell', 'am', 'start', '-W', '-n', package + '/.MainActivity')
+    time.sleep(2)
+
+def restart():
+    adb('shell', 'am', 'force-stop', package)
+    launch()
+
+def snapshot(name):
+    root = hierarchy()
+    ET.ElementTree(root).write(out / (name + '.xml'), encoding='utf-8')
+    adb('shell', 'screencap', '-p', '/sdcard/tilas-screen.png')
+    adb('pull', '/sdcard/tilas-screen.png', str(out / (name + '.png')))
+    return [n.get('text') for n in root.iter('node') if n.get('text')]
+
+assert adb('shell', 'pm', 'clear', package) == 'Success'
+launch()
+for label in ['Ambil surat pertama', 'Bacaan di luar (Demo)', 'Bacaan di dalam (Demo)', 'Bacaan di dalam (Demo)', 'Buka surat', 'Simpan kata · Cap Aksara', 'Gunakan sketsa ini', 'Lempar dadu']:
+    find(label, click=True)
+find('Cap & kirim surat')
+before = snapshot('01-roll-before-stop')
+roll = next(t for t in before if re.fullmatch('[1-6]', t))
+restart()
+find('Cap & kirim surat')
+after = snapshot('02-roll-after-stop')
+assert roll in after, (before, after)
+find('Cap & kirim surat', click=True)
+find('Surat telah sampai.')
+snapshot('03-completed-card')
+restart()
+find('Surat telah sampai.')
+find('Album (1)', click=True)
+find('Baca kartu', click=True)
+find('Balik kartu', click=True)
+find('Pada sketsa Demo, saya menemukan kata SURABAYA pada sebuah papan.')
+snapshot('04-card-after-process-restart')
+result = {'result': 'PASS', 'device': args.serial, 'android': adb('shell', 'getprop', 'ro.build.version.release'), 'rollBeforeAndAfter': int(roll), 'checks': ['clean data to card', 'force-stop after roll preserves result', 'force-stop after resolve preserves card', 'album has exactly one card', 'back of card preserves chosen observation']}
+(out / 'process-restart-result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+print(json.dumps(result, indent=2))

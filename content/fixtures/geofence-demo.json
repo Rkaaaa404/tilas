@@ -1,0 +1,9 @@
+{
+  "mode": "demo",
+  "label": "Koordinat sintetis Surabaya untuk uji radius; bukan koordinat Tugu Pahlawan atau titik survei",
+  "center": {"lat": -7.25, "lon": 112.75},
+  "radiusM": 50,
+  "outside": {"lat": -7.251, "lon": 112.75, "accuracyM": 8},
+  "inside": {"lat": -7.25003, "lon": 112.75, "accuracyM": 8},
+  "poor": {"lat": -7.25003, "lon": 112.75, "accuracyM": 80}
+}
