@@ -26,6 +26,7 @@ class OfflineJourneyTest {
         ui.waitForIdle()
     }
     private fun snapshot(name: String) {
+        ui.waitUntil(10000) { ui.onAllNodesWithText("Menyiapkan kartu…").fetchSemanticsNodes().isEmpty() }
         ui.waitForIdle()
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = java.io.File(context.getExternalFilesDir(null), "$name.png")
@@ -85,6 +86,7 @@ class OfflineJourneyTest {
         click("Buka surat")
         click("Simpan kata · Cap Aksara")
         ui.activityRule.scenario.recreate()
+        ui.waitUntil(10000) { ui.onAllNodesWithText("SURABAYA").fetchSemanticsNodes().size == 1 }
         ui.onNodeWithText("SURABAYA").assertExists()
         click("Gunakan sketsa ini")
         click("Lempar dadu")
