@@ -8,6 +8,7 @@ import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import androidx.test.core.app.ApplicationProvider
 import android.content.Context
+import androidx.compose.ui.graphics.asAndroidBitmap
 
 class OfflineJourneyTest {
     private val ui = createAndroidComposeRule<MainActivity>()
@@ -30,8 +31,9 @@ class OfflineJourneyTest {
         ui.waitForIdle()
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = java.io.File(context.getExternalFilesDir(null), "$name.png")
-        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot().let { bitmap ->
-            file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }; bitmap.recycle()
+        // Capture the synchronized Compose root instead of the previous compositor frame.
+        ui.onRoot().captureToImage().asAndroidBitmap().let { bitmap ->
+            file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
     @Test fun completeLetterAndReadAfterActivityRecreation() {
@@ -58,6 +60,7 @@ class OfflineJourneyTest {
         click("Simpan kata · Cap Aksara")
         click("Ganti: Simpan bentuk")
         click("Gunakan sketsa ini")
+        ui.waitUntil(10000) { ui.onAllNodesWithText("Lempar dadu").fetchSemanticsNodes().size == 1 }
         snapshot("03-stamp")
         ui.onAllNodesWithContentDescription("Halimun, kabut yang menunggu tera cap").assertCountEquals(2)
         click("Lempar dadu")

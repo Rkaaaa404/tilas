@@ -82,6 +82,12 @@ def test_ollama_rejects_incomplete_or_oversize_reply(envelope):
     assert asyncio.run(Narrator(provider).text({},'fallback'))=='fallback'
 
 
+@pytest.mark.parametrize('url', ['https://example.com','http://user:password@localhost:11434','file:///tmp/model'])
+def test_provider_rejects_nonlocal_or_credential_urls(url):
+    with pytest.raises(ValueError):
+        OllamaProvider('local-test',url)
+
+
 def test_slow_observation_cannot_overwrite_a_roll_that_finished_while_waiting(tmp_path):
     async def scenario():
         waiting=asyncio.Event(); release=asyncio.Event()
