@@ -10,3 +10,5 @@ Urutan mulai sesuai tiket tim:
 3. Lanjut renderer kartu, narator teks, arsip dan Retrofit sesuai dependensi tiket. Hasil live tetap server-authoritative; AI hanya teks, verifikasi foto di perangkat.
 
 Bukti pengujian fondasi sebelum pull disimpan di docs/test-results-m2.md. Status milestone dalam blueprint bukan pengganti bukti HP fisik. Katalog live tetap kosong sampai survei; tidak ada klaim kamera/AR atau aset final sudah siap.
+
+Update 29 November: pengguna telah mengonfirmasi pembekuan bersama pada 28 November. S1/fake, S2/postbird sheet+manifest, S3/renderer, S4/fixture v2 telah diwujudkan. Lihat asset-alignment.md dan laporan pengujian terbaru untuk batas integrasi.

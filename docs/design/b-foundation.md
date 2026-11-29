@@ -17,3 +17,5 @@ Persetujuan pengguna: "Sudah; gunakan kontrak yang ada". Kepemilikan tetap Ardha
 - S2: sheet sprite/manifest AR masih belum dikirim. Ilustrasi landing bukan sprite AR.
 
 Konvensi nilai input baru untuk implementasi B (field tetap sesuai kontrak): qualityTier=sketch|standard|sharp; detectedSignal=aksara|pilar|arus|tepian|none. Server hanya memberi bonus untuk sharp dan signal sama dengan path. A perlu memakai konvensi ini saat menyambungkan verifier.
+
+Update 29 November: S2 sekarang tersedia melalui content/sprites/postbird.json dan PNG 96×32 (3 frame). Tampilan Demo memakai keluarga ilustrasi dan cap bersama; lihat asset-alignment.md. Status sebelumnya di atas adalah catatan historis.

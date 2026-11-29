@@ -1,0 +1,85 @@
+{
+  "ok": true,
+  "assets": [
+    {
+      "path": "android/app/src/main/res/drawable-nodpi/observation_sign.png",
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 640,
+      "height": 320,
+      "bytes": 381379,
+      "color_count": ">65535",
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        640,
+        320
+      ],
+      "problems": []
+    },
+    {
+      "path": "android/app/src/main/res/drawable-nodpi/observation_pillar.png",
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 640,
+      "height": 320,
+      "bytes": 394584,
+      "color_count": ">65535",
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        640,
+        320
+      ],
+      "problems": []
+    },
+    {
+      "path": "android/app/src/main/res/drawable-nodpi/observation_flow.png",
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 640,
+      "height": 320,
+      "bytes": 418281,
+      "color_count": ">65535",
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        640,
+        320
+      ],
+      "problems": []
+    },
+    {
+      "path": "android/app/src/main/res/drawable-nodpi/observation_edge.png",
+      "format": "PNG",
+      "mode": "RGB",
+      "width": 640,
+      "height": 320,
+      "bytes": 409148,
+      "color_count": ">65535",
+      "has_alpha": false,
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "content_bounds": [
+        0,
+        0,
+        640,
+        320
+      ],
+      "problems": []
+    }
+  ]
+}

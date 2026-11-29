@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "assets": [
+    {
+      "path": "content/sprites/postbird.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "width": 96,
+      "height": 32,
+      "bytes": 2915,
+      "color_count": 32,
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1918,
+      "content_bounds": [
+        1,
+        3,
+        93,
+        30
+      ],
+      "problems": []
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Aplikasi Android Kotlin/Compose dengan satu surat **Demo · Surabaya** yang dapat diselesaikan offline dan disimpan di Room. Fondasi M2 menambahkan peta OpenStreetMap melalui MapLibre, lokasi foreground, validasi kedatangan, dan kocokan untuk dadu dengan tombol alternatif. Repo tim: https://github.com/Rkaaaa404/tilas.
 
-Fondasi B menyediakan backend Demo SQLite, interface/fake API, renderer JPEG kartu, dan fixture dua bab v2. Android belum terhubung ke backend/v2. AR, kamera, AI eksternal, sprite final, dan arsip bersama belum diimplementasikan. Katalog live masih kosong sampai survei. Hasil lokal hanya tersedia pada build debug; lihat [keputusan arsitektur](docs/adr/0001-debug-demo-and-live-boundary.md).
+Fondasi B menyediakan backend Demo SQLite, interface/fake API, renderer JPEG kartu, dan fixture dua bab v2. Android belum terhubung ke backend/v2. Burung Pos tiga pose, empat ilustrasi pengamatan, dan 12 kombinasi cap sudah tersedia. AR, kamera, AI eksternal, sprite tokoh sejarah/legenda, dan arsip bersama belum diimplementasikan. Katalog live masih kosong sampai survei. Hasil lokal hanya tersedia pada build debug; lihat [keputusan arsitektur](docs/adr/0001-debug-demo-and-live-boundary.md).
 
 ## Mencoba di HP
 
@@ -49,3 +49,5 @@ Hasil aktual: [Laporan Uji M1 & M2](docs/test-results.md). Workflow GitHub memba
 Room menyimpan fase surat, hasil dadu sekali, dan kartu dalam transaksi dengan unique constraints. Tidak memakai destructive migration. Narasi berasal dari fixture bundled; rilis konten berikutnya perlu menetapkan strategi versi/snapshot narasi kartu lama.
 
 MapLibre dan OSM tidak memerlukan API key. Tile publik tetap mengikuti atribusi, cache, dan batas penggunaan; bukan layanan tanpa batas. Lihat [stack gratis](docs/free-stack.md), [survei lapangan](docs/field-survey.md), dan [validasi perangkat](docs/tickets/m2/02-field-validation.md). Landing memakai ilustrasi orisinal dan font Fraunces berlisensi OFL. Sketsa lokasi tetap geometris; teks fiksi Demo bukan fakta sejarah terverifikasi. Kredit ada di art/.
+
+Aset mengikuti ilustrasi kantor pos: [preview keluarga aset](art/observations-preview.png), [sprite Burung Pos](art/postbird-preview.png), [manifest S2](content/sprites/postbird.json), dan [catatan produksi/prompt](art/asset-prompts.md). Hasil validasi terbaru: [laporan aset](docs/test-results-art.md).

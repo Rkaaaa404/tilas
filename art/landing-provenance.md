@@ -1,6 +1,6 @@
 # Landing illustration provenance
 
-Asset: android/app/src/main/res/drawable/postal_courtyard.png
+Asset: android/app/src/main/res/drawable-nodpi/postal_courtyard.png
 Created: 2026-11-28 with the built-in OpenAI imagegen tool.
 Original generated output: 1536×1024 PNG, copied unchanged into Android resources.
 

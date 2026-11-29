@@ -29,6 +29,7 @@ Project skills live in `.claude/skills/` (provenance and local changes: `.claude
 | | `tdd` + `testing-setup` | Test-first for pure game logic; Android test tooling. |
 | | `ponytail` (always on) + `tilas-principles` | Smallest complete change; prove it works, fix root causes, boundary discipline, experience first. |
 | **Review** | `ponytail-review` | The project's code review (correct → safe → load → tested → fast → lean). |
+| | `opengame-playability` | OpenGame-inspired asset wiring, runtime visual checks, and complete Demo/restart acceptance; local adaptation for Android. |
 | | `impeccable` (`critique`, `audit`, `polish`) | UI quality pass on device screenshots. |
 | | `compose` (`references/performance.md`) | Jank and recomposition problems. |
 | **Debug** | `diagnosing-bugs` + `android-debugging` | Feedback loop first; Logcat, ANR, profiler. |
