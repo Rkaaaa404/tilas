@@ -26,6 +26,31 @@ def test_complete_retry_and_reopen(tmp_path):
 import pytest
 from concurrent.futures import ThreadPoolExecutor
 
+
+@pytest.mark.parametrize('place,path', [
+    ('demo-tugu-pahlawan','aksara'), ('demo-tugu-pahlawan','pilar'),
+    ('demo-taman-sejarah','arus'), ('demo-taman-sejarah','tepian'),
+])
+@pytest.mark.parametrize('value,variant,rarity', [(1,'Terbalik + panah','Perunggu'),(3,'Rapi','Perak'),(6,'Sayap','Emas')])
+def test_each_demo_path_resolves_all_stamp_variants(tmp_path,place,path,value,variant,rarity):
+    db=tmp_path/'variants.db'
+    h={'X-Device-Id':str(uuid4())}; eid=str(uuid4())
+    with TestClient(create_app(db_path=db,mode='demo',dice=lambda:value)) as c:
+        start=c.post('/encounter/start',json={'encounterId':eid,'placeId':place},headers=h)
+        assert start.status_code==200
+        observed=c.post('/encounter/observe',json={'encounterId':eid,'path':path,'qualityTier':'sketch','detectedSignal':'none'},headers=h)
+        assert observed.status_code==200
+        assert observed.json()['diceBonus']==0
+        assert c.post('/encounter/roll',json={'encounterId':eid},headers=h).json()['roll']==value
+        result=c.post('/encounter/resolve',data={'encounterId':eid,'shareToArchive':'false'},headers=h)
+        assert result.status_code==200
+        card=result.json()['card']
+        assert (card['path'],card['stampVariant'],card['rarityTier'])==(path,variant,rarity)
+        assert card['chapterId']==start.json()['chapterId']
+        assert card['evidenceKind']=='sketch'
+    with TestClient(create_app(db_path=db,mode='demo',dice=lambda:2)) as reopened:
+        assert reopened.post('/encounter/resolve',data={'encounterId':eid,'shareToArchive':'false'},headers=h).json()==result.json()
+
 @pytest.mark.parametrize('tier,signal,bonus', [('sketch','aksara',0),('standard','aksara',0),('sharp','none',0),('sharp','pilar',0),('sharp','aksara',1)])
 def test_bonus_and_locked_observation(tmp_path,tier,signal,bonus):
     with TestClient(create_app(db_path=tmp_path/'test.db',mode='demo',dice=lambda:1)) as c:
