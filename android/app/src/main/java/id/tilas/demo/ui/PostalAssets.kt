@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -28,6 +29,8 @@ import id.tilas.demo.card.CardEvidence
 import id.tilas.demo.card.drawPostalStamp
 import id.tilas.demo.card.renderCard
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 fun observationResource(kind: String): Int = when(kind) {
@@ -76,12 +79,21 @@ fun observationResource(kind: String): Int = when(kind) {
 
 @Composable fun PostcardArtwork(path: String, variant: String, placeName: String) {
     val context=LocalContext.current
-    val bitmap=remember(path,variant,placeName,context) {
-        val source=BitmapFactory.decodeResource(context.resources,observationResource(path))
-        try {
-            val bytes=renderCard(CardEvidence.IllustratedSketch(source),placeName,path,variant)
-            BitmapFactory.decodeByteArray(bytes,0,bytes.size).asImageBitmap()
-        } finally { source.recycle() }
+    // Reset the loading state with the identity so a previous card is never labelled as the next one.
+    key(path, variant, placeName, context) {
+        val bitmap by produceState<ImageBitmap?>(null) {
+            value = withContext(Dispatchers.Default) {
+                val source=BitmapFactory.decodeResource(context.resources,observationResource(path))
+                try {
+                    val bytes=renderCard(CardEvidence.IllustratedSketch(source),placeName,path,variant)
+                    BitmapFactory.decodeByteArray(bytes,0,bytes.size).asImageBitmap()
+                } finally { source.recycle() }
+            }
+        }
+        Box(Modifier.fillMaxWidth().aspectRatio(1.6f), contentAlignment=Alignment.Center) {
+            val ready = bitmap
+            if (ready == null) Text("Menyiapkan kartu…", style=MaterialTheme.typography.bodySmall)
+            else Image(ready, "Kartu pos Demo $placeName, jejak $path, cap $variant", Modifier.fillMaxSize(),filterQuality=FilterQuality.None)
+        }
     }
-    Image(bitmap, "Kartu pos Demo $placeName, jejak $path, cap $variant", Modifier.fillMaxWidth().aspectRatio(1.6f),filterQuality=FilterQuality.None)
 }

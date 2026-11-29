@@ -2,7 +2,7 @@ name: Device acceptance
 on:
   workflow_dispatch:
   push:
-    branches: ['codex/b-backend-content-visual']
+    branches: ['codex/b-backend-content-visual', 'codex/b-playability-validation']
 permissions:
   contents: read
 concurrency:

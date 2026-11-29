@@ -77,6 +77,28 @@ class OfflineJourneyTest {
         click("Kembali ke Demo")
         ui.onNodeWithText("Ambil surat pertama").assertExists()
     }
+    @Test fun aksaraChoiceSurvivesRecreationAndAlbumRoundTrip() {
+        click("Ambil surat pertama")
+        click("Kontrol Demo")
+        click("Bacaan di dalam (Demo)")
+        click("Bacaan di dalam (Demo)")
+        click("Buka surat")
+        click("Simpan kata · Cap Aksara")
+        ui.activityRule.scenario.recreate()
+        ui.onNodeWithText("SURABAYA").assertExists()
+        click("Gunakan sketsa ini")
+        click("Lempar dadu")
+        click("Cap & kirim surat")
+        click("Album (1)")
+        click("Baca kartu")
+        click("Balik kartu")
+        ui.onNodeWithText("Pada sketsa Demo, saya menemukan kata SURABAYA pada sebuah papan.").assertExists()
+        click("Lihat depan")
+        ui.waitUntil(10000) {
+            ui.onAllNodes(hasContentDescription("Kartu pos Demo Surabaya · Demo, jejak aksara, cap", substring=true)).fetchSemanticsNodes().size == 1
+        }
+        snapshot("06-aksara-restored")
+    }
     @Test fun landscapeHeaderStaysInsideSystemInsets() {
         ui.runOnIdle { ui.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
         try {
