@@ -19,14 +19,28 @@ class OfflineJourneyTest {
     @get:Rule val rules: RuleChain = RuleChain.outerRule(cleanDatabase).around(ui)
     private fun click(text: String) {
         ui.waitUntil(10000) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithText(text).performScrollTo().performClick()
+        val node = ui.onNodeWithText(text)
+        if (!node.isDisplayed()) node.performScrollTo()
+        ui.waitUntil(10000) { ui.onAllNodes(hasText(text) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        node.performClick()
         ui.waitForIdle()
     }
+    private fun snapshot(name: String) {
+        ui.waitForIdle()
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val file = java.io.File(context.getExternalFilesDir(null), "$name.png")
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot().let { bitmap ->
+            file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }; bitmap.recycle()
+        }
+    }
     @Test fun completeLetterAndReadAfterActivityRecreation() {
+        snapshot("01-welcome")
         click("Ambil surat pertama")
         // Compose idle does not wait for Room's background transaction and Flow emission.
         ui.waitUntil(10000) { ui.onAllNodesWithText("Buka surat").fetchSemanticsNodes().size == 1 }
         ui.onNodeWithText("Buka surat").assertIsNotEnabled()
+        click("Kontrol Demo")
+        snapshot("02-arrival")
         click("Bacaan di luar (Demo)")
         click("Bacaan di dalam (Demo)")
         ui.onNodeWithText("Buka surat").assertIsNotEnabled()
@@ -43,8 +57,11 @@ class OfflineJourneyTest {
         click("Simpan kata · Cap Aksara")
         click("Ganti: Simpan bentuk")
         click("Gunakan sketsa ini")
+        snapshot("03-stamp")
         click("Lempar dadu")
         click("Cap & kirim surat")
+        ui.waitUntil(10000) { ui.onAllNodesWithText("Surat telah sampai.").fetchSemanticsNodes().size == 1 }
+        snapshot("04-postcard")
         click("Balik kartu")
         ui.onNodeWithText("Pada sketsa Demo, saya menemukan garis tegak pada siluet monumen.").assertExists()
         ui.activityRule.scenario.recreate()
@@ -54,10 +71,25 @@ class OfflineJourneyTest {
         ui.onNodeWithText("Pada sketsa Demo, saya menemukan garis tegak pada siluet monumen.").assertExists()
     }
     @Test fun locationWithoutPermissionStillOffersDemo() {
-        click("Peta & GPS nyata")
+        ui.onNodeWithContentDescription("Peta & GPS nyata").performClick()
         ui.onNodeWithText("Aktifkan lokasi").assertExists()
         ui.onNodeWithText("0 titik diterbitkan. Koordinat, akses, batas kota, dan sumber masih menunggu survei. Gunakan Peta Demo untuk bermain.").assertExists()
         click("Kembali ke Demo")
         ui.onNodeWithText("Ambil surat pertama").assertExists()
+    }
+    @Test fun landscapeHeaderStaysInsideSystemInsets() {
+        ui.runOnIdle { ui.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+        try {
+            ui.waitUntil(10000) { ui.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE }
+            ui.waitForIdle()
+            val decor = ui.activity.window.decorView
+            val insets = requireNotNull(androidx.core.view.ViewCompat.getRootWindowInsets(decor))
+                .getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            val label = ui.onNodeWithText("Demo · Surabaya").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            org.junit.Assert.assertTrue("Header overlaps system navigation", label.right <= decor.width - insets.right + 1)
+            snapshot("05-landscape-header")
+        } finally {
+            ui.runOnIdle { ui.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+        }
     }
 }

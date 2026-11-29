@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "reference": "android/app/src/main/res/drawable-nodpi/postal_courtyard.png",
+  "assets": [
+    {
+      "id": "postbird",
+      "path": "content/sprites/postbird.png",
+      "width": 96,
+      "height": 32,
+      "source": "art/source/postbird-generated.png",
+      "license": "AI-generated original",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "observation-sign",
+      "path": "android/app/src/main/res/drawable-nodpi/observation_sign.png",
+      "width": 640,
+      "height": 320,
+      "source": "art/source/observations-generated.png",
+      "license": "AI-generated original",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "observation-pillar",
+      "path": "android/app/src/main/res/drawable-nodpi/observation_pillar.png",
+      "width": 640,
+      "height": 320,
+      "source": "art/source/observations-generated.png",
+      "license": "AI-generated original",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "observation-flow",
+      "path": "android/app/src/main/res/drawable-nodpi/observation_flow.png",
+      "width": 640,
+      "height": 320,
+      "source": "art/source/observations-generated.png",
+      "license": "AI-generated original",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "observation-edge",
+      "path": "android/app/src/main/res/drawable-nodpi/observation_edge.png",
+      "width": 640,
+      "height": 320,
+      "source": "art/source/observations-generated.png",
+      "license": "AI-generated original",
+      "technical_checks_passed": true
+    }
+  ]
+}

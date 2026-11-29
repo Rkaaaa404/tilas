@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "postbird",
+  "sheet": "postbird.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "columns": 3,
+  "frameCount": 3,
+  "baselineY": 30,
+  "pivot": [
+    16,
+    30
+  ],
+  "filter": "nearest",
+  "mipmaps": false,
+  "alpha": "cutout",
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "celebrate": {
+      "frames": [
+        0,
+        2,
+        2,
+        0
+      ],
+      "fps": 4,
+      "loop": false
+    }
+  },
+  "source": "art/source/postbird-generated.png",
+  "license": "AI-generated original; project asset",
+  "technical_checks_passed": true
+}

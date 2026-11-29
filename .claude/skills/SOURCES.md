@@ -20,6 +20,10 @@ All third-party skills were copied as plain files (no installer run), read befor
 | `compose`, `android-dev`, `kotlin-coroutines`, `kotlin-flows`, `android-retrofit`, `android-data-layer`, `android-debugging` | [rcosteira79/android-skills](https://github.com/rcosteira79/android-skills) `plugins/android-skills/skills/…` | `fa39ae26` | MIT | `android-skills:` plugin prefix removed; `android-dev` routing table rewritten for installed skills; references to removed skills point to `compose`'s performance guide; `android-ux` → `impeccable`; `android-source-search`, `kmp-ktor`, `coil-compose`, `koin` references removed |
 | `tilas`, `ar-pixel-sprites`, `sensor-shake` | written for this project | — | — | — |
 
+## OpenGame addition (2026-11-29)
+
+`opengame-playability` is locally authored guidance inspired by [leigest519/OpenGame](https://github.com/leigest519/OpenGame/tree/c9bea37786af524bf3bbe802f2b67d23816fa5c0), pinned to `c9bea37786af524bf3bbe802f2b67d23816fa5c0`. Reviewed README Game Skill/OpenGame-Bench and the asset/debug protocols. No upstream source, templates or executable code copied. The repository has no installable SKILL.md; this is explicitly an Android-compatible adaptation, not an official upstream skill. A user-level Codex copy was installed as well. Existing Tilas precedence remains unchanged.
+
 ## Removed in the second trim (overlap or premature)
 
 Upstream and commit as above; re-copy from there if needed later.

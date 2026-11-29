@@ -1,13 +1,20 @@
-# Backend (Rencana Implementasi M3)
+# Backend Demo · fondasi B
 
-Pada M1 dan M2, aplikasi berjalan offline menggunakan fixture lokal (`../content/fixtures/surabaya-demo.json` dan `geofence-demo.json`).
-Spesifikasi lengkap kontrak data dan endpoint HTTP M3 berada di **[../docs/data-contract.md](../docs/data-contract.md)** dan **[../docs/BLUEPRINT.md](../docs/BLUEPRINT.md)**.
+Jalankan dari root repo (Python 3.13):
 
-Lingkup implementasi FastAPI pada M3:
-- `POST /encounter/start`: memulai sesi surat dan menghasilkan narasi pengantar via **Text-Only AI** (berdasarkan lembar referensi tokoh & lokasi).
-- `POST /encounter/observe`: menerima hasil verifikasi foto *on-device* (`qualityTier`, `detectedSignal`) dan mengembalikan 1 kalimat catatan arsip via **Text-Only AI** (tanpa mengirim file gambar ke LLM untuk menghemat token) beserta bonus dadu (`+1` bila tajam & sesuai jalur).
-- `POST /encounter/roll`: mengundi angka dadu **Tera Cap** (`1..6`) di server secara idempoten ditambah bonus pengamatan.
-- `POST /encounter/resolve`: menyelesaikan surat menjadi Kartu Pos dan opsional menerima gambar kartu pos terkompresi (`≤ 50 KB`) ber-watermark Tilas (tanpa EXIF) untuk disimpan ke Papan Arsip Bersama.
-- `GET /places/{placeId}/archive`: menampilkan galeri kartu pos ber-watermark dari pemain lain di titik lokasi tersebut.
+```powershell
+py -m pip install -r backend/requirements.txt
+py -m pytest -c backend/pytest.ini backend/tests -q
+cd backend
+py -m uvicorn tilas.app:create_app --factory --host 127.0.0.1 --port 8000
+```
 
-**Aturan keamanan:** Kunci API AI hanya boleh berada di environment server backend, tidak boleh masuk ke dalam APK atau commit Git.
+Buka http://127.0.0.1:8000/docs untuk mencoba empat endpoint encounter.
+`X-Device-Id` dan `encounterId` harus UUID. Mulai dengan `demo-tugu-pahlawan`, lalu observe → roll → resolve (`shareToArchive=false`).
+SQLite menyimpan hasil lintas restart; set `TILAS_DB` untuk lokasi file dan `TILAS_MODE=demo|live`. Mode live menolak semua titik karena katalog belum disurvei. Jangan memakai file database Demo untuk deployment lain.
+
+Tersedia: start/observe/roll/resolve idempoten, transaksi SQLite, isolasi perangkat, validasi urutan, bonus 0/1, hasil maksimal 6, fallback narasi lokal, batas unggahan 50 KB. Tidak ada API berbayar atau kunci di APK.
+
+Belum tersedia: Retrofit Android, deployment publik HTTPS, AI eksternal, archive/upload/moderasi, rate limiting produksi. `shareToArchive=true` menghasilkan 409 `archive_unavailable`. Android Demo tetap memakai Room offline; server ini belum dihubungkan ke permainan. Ini fondasi integrasi, bukan backend live siap rilis.
+
+Konvensi input awal B: `qualityTier=sketch|standard|sharp`, `detectedSignal=aksara|pilar|arus|tepian|none`. Bonus hanya untuk sharp dengan signal sesuai path. A harus memakai nilai tersebut pada adapter verifikasi. Hasil verifikasi dari HP bukan bukti anti-curang.
