@@ -32,6 +32,13 @@ Arus/Tepian merupakan variasi aset dan backend yang tervalidasi, belum bab playa
 - Pemeriksaan visual juga menemukan header terlalu rapat pada font 150%. Label kini mendapat ruang terukur dan dapat membungkus; regression test memakai lebar 360 dp dan font 150%.
 - Tambahan 12 kasus backend tersimpan pada commit `61a7313`; tidak mengubah kode APK yang diuji pada e0e16d2.
 
+### Hasil final — source 67601fe
+
+- [Android build](https://github.com/Rkaaaa404/tilas/actions/runs/46221025577) dan [backend 24 tes](https://github.com/Rkaaaa404/tilas/actions/runs/46221025589) lulus.
+- [Device acceptance](https://github.com/Rkaaaa404/tilas/actions/runs/46221025574): **18 instrumentation tests lulus**, termasuk regresi header pada font besar.
+- Portrait PASS (dadu 2 sebelum/sesudah restart); landscape font 150% PASS (dadu 3). Setiap screenshot landscape harus memiliki lebar lebih besar dari tinggi; tes gagal bila orientasi kembali ke portrait. Album tetap tepat satu kartu dan catatan Aksara tetap terbaca.
+- Screenshot final diperiksa: landscape 1920×1080 tetap mendatar sesudah restart, header tidak berdesakan, dan kartu Aksara sesuai catatan tersimpan. Bukti ringkas: `docs/evidence-playability-verified/` (log, hasil JSON, portrait Aksara dan landscape). Isi panjang tetap digulir; screenshot bukan klaim seluruh cerita muat dalam satu layar.
+
 ## Mencoba di HP
 
 Instal APK debug sebagai update dengan signing key yang sama; jangan uninstall atau clear data bila ingin mempertahankan Album. Untuk instalasi baru: Ambil surat pertama → Kontrol Demo → dua Bacaan di dalam → Buka surat → pilih Simpan kata atau Simpan bentuk → Gunakan sketsa → Lempar dadu → Cap & kirim → Album → Baca kartu → Balik kartu. Tutup paksa dan buka ulang untuk memastikan kartu tetap tersedia. Instalasi yang sudah menyelesaikan surat tetap menyimpan surat itu; belum ada fitur reset atau multi-surat.
