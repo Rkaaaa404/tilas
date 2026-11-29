@@ -28,7 +28,8 @@ Arus/Tepian merupakan variasi aset dan backend yang tervalidasi, belum bab playa
 - Local Gradle assembleDebug, testDebugUnitTest, lintDebug, assembleDebugAndroidTest: berhasil; 18 unit test; lint 0 error / 16 warning.
 - Backend/konten/aset: 24 tes lokal lulus, termasuk 12 kasus jalur/cap dan persistensi baru. Dua warning deprecation dari dependency lokal, tanpa kegagalan.
 - [CI Android e0e16d2](https://github.com/Rkaaaa404/tilas/actions/runs/46218070487) berhasil.
-- [Device acceptance e0e16d2](https://github.com/Rkaaaa404/tilas/actions/runs/46218070538): **17 instrumentation tests lulus**; termasuk 12 fingerprint kartu dan perjalanan Aksara baru. Kedua smoke portrait/landscape font 150% PASS. Log run memuat `OK (17 tests)` dan dua hasil `PASS`.
+- [Device acceptance e0e16d2](https://github.com/Rkaaaa404/tilas/actions/runs/46218070538): **17 instrumentation tests lulus**; termasuk 12 fingerprint kartu dan perjalanan Aksara baru. Kedua smoke melaporkan PASS, tetapi pemeriksaan screenshot menemukan mode yang meminta landscape ternyata portrait sesudah restart. Bukti itu hanya membuktikan restart dan font 150%, bukan landscape. Script kini mengunci orientasi lewat WindowManager dan menguji lebar PNG > tingginya pada setiap snapshot; hasil final dicatat di bawah.
+- Pemeriksaan visual juga menemukan header terlalu rapat pada font 150%. Label kini mendapat ruang terukur dan dapat membungkus; regression test memakai lebar 360 dp dan font 150%.
 - Tambahan 12 kasus backend tersimpan pada commit `61a7313`; tidak mengubah kode APK yang diuji pada e0e16d2.
 
 ## Mencoba di HP

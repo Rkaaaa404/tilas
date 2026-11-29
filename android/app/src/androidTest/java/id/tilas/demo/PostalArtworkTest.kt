@@ -1,11 +1,19 @@
 package id.tilas.demo
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import id.tilas.demo.ui.PostalTheme
 import id.tilas.demo.ui.PostcardArtwork
+import id.tilas.demo.ui.PostalShell
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -13,6 +21,22 @@ import org.junit.Test
 
 class PostalArtworkTest {
     @get:Rule val ui = createComposeRule()
+
+    @Test fun largeTextKeepsHeaderLabelsSeparatedOnNarrowScreen() {
+        var minimumGap = 0f
+        ui.setContent {
+            val density = LocalDensity.current.density
+            minimumGap = 12 * density
+            CompositionLocalProvider(LocalDensity provides Density(density, 1.5f)) {
+                PostalTheme {
+                    Box(Modifier.width(360.dp)) { PostalShell("game", null, 0, {}) {} }
+                }
+            }
+        }
+        val logo = ui.onNodeWithText("tilas").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val label = ui.onNodeWithText("Demo · Surabaya").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue("Large text must retain a gap after the logo", label.left - logo.right >= minimumGap - 1)
+    }
 
     @Test fun allArtworkVariantsLoadAndRapidChangesKeepTheLatestCard() {
         val selection = mutableStateOf("aksara" to "Rapi")
