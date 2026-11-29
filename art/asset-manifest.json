@@ -46,6 +46,15 @@
       "source": "art/source/observations-generated.png",
       "license": "AI-generated original",
       "technical_checks_passed": true
+    },
+    {
+      "id": "halimun",
+      "path": "content/sprites/halimun.png",
+      "width": 96,
+      "height": 32,
+      "source": "art/source/halimun-generated.png",
+      "license": "AI-generated original",
+      "technical_checks_passed": true
     }
   ]
 }

@@ -1,0 +1,9 @@
+# Halimun provenance
+
+Built-in imagegen, 29 November 2026. Style reference: `android/app/src/main/res/drawable-nodpi/postal_courtyard.png`. Original output `exec-4fa0543b-ed10-43e0-af63-b611c12eec38.png`, copied to `art/source/halimun-generated.png`. No CLI/API key or paid external provider added.
+
+Prompt:
+
+> Use case: stylized-concept. Create ONE production sprite sheet for Tilas: Halimun, an abstract forgetting mist, matching the attached warm cream/ink/teal postal pixel-art reference. Reference is style and palette ONLY; do not reproduce buildings or bird. Three separate frames arranged left to right in three equal square cells in a single horizontal 3:1 strip. Each cell shows the SAME small low floating swirl of mist in three subtly different billowing idle poses. Compact readable chunky silhouette with rounded curling wisps; no face, eyes, limbs, ghost character, skull or villain. Muted teal-grey (#49766B), dark blue ink (#20333D) and cream (#F4E8CE) highlights, few discrete shades. Crisp pixel-art edges designed to normalize to 32x32 pixels per frame. Each shape centered with equal size, same lower baseline and generous empty margins. Truly transparent background, no ground shadow, no environment, no checkerboard, no text, no dividers. Identity and volume consistent across frames. Mist should read as atmospheric magic without obscuring UI; no glow blur. Output only the sprite strip.
+
+Normalization: `scripts/normalize_halimun.py` slices three equal cells, crops alpha bounds, uses a common nearest-neighbor scale, centers each silhouette at baseline 30, thresholds alpha and quantizes to ≤16 RGBA colors. Output is 96×32, three 32×32 frames, 14 colors including transparency, alpha 0/255. Nearest filtering, no mipmaps; idle 4 fps. The small baseline-normalized sheet and native-scale contact sheet were visually inspected. AR/outdoor readability and phone animation timing still require physical-device validation.

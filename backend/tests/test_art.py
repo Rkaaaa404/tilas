@@ -1,11 +1,13 @@
 from pathlib import Path
 from PIL import Image
 import json
+import pytest
 ROOT=Path(__file__).resolve().parents[2]
 
-def test_sprite_frames_are_crisp_and_feet_aligned():
-    manifest=json.loads((ROOT/'content/sprites/postbird.json').read_text())
-    image=Image.open(ROOT/'content/sprites/postbird.png').convert('RGBA')
+@pytest.mark.parametrize('sprite', ['postbird','halimun'])
+def test_sprite_frames_are_crisp_and_feet_aligned(sprite):
+    manifest=json.loads((ROOT/f'content/sprites/{sprite}.json').read_text())
+    image=Image.open(ROOT/f'content/sprites/{sprite}.png').convert('RGBA')
     assert image.size==(96,32)
     assert len(image.getcolors(33))<=32
     assert set(image.getchannel('A').getdata())=={0,255}

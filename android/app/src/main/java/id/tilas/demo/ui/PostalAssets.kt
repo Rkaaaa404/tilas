@@ -42,21 +42,29 @@ fun observationResource(kind: String): Int = when(kind) {
 }
 
 @Composable fun Postbird(modifier: Modifier = Modifier, celebrate: Boolean = false) {
+    PostalSprite("postbird", if(celebrate) "celebrate" else "idle", "Burung Pos, pendamping surat", modifier, if(celebrate) 2 else 0)
+}
+
+@Composable fun Halimun(modifier: Modifier = Modifier) {
+    PostalSprite("halimun", "idle", "Halimun, kabut yang menunggu tera cap", modifier, 0)
+}
+
+@Composable private fun PostalSprite(asset: String, animationName: String, description: String, modifier: Modifier, stillFrame: Int) {
     val context=LocalContext.current
     val lifecycle=LocalLifecycleOwner.current.lifecycle
-    val sheet=remember(context) { context.assets.open("sprites/postbird.png").use { BitmapFactory.decodeStream(it).asImageBitmap() } }
-    val manifest=remember(context) { context.assets.open("sprites/postbird.json").bufferedReader().use { JSONObject(it.readText()) } }
-    val animation=manifest.getJSONObject("animations").getJSONObject(if(celebrate) "celebrate" else "idle")
+    val sheet=remember(context, asset) { context.assets.open("sprites/$asset.png").use { BitmapFactory.decodeStream(it).asImageBitmap() } }
+    val manifest=remember(context, asset) { context.assets.open("sprites/$asset.json").bufferedReader().use { JSONObject(it.readText()) } }
+    val animation=manifest.getJSONObject("animations").getJSONObject(animationName)
     val frames=animation.getJSONArray("frames")
-    var frame by remember(celebrate) { mutableIntStateOf(if(celebrate) 2 else 0) }
-    LaunchedEffect(celebrate, lifecycle) {
+    var frame by remember(asset, animationName) { mutableIntStateOf(stillFrame) }
+    LaunchedEffect(asset, animationName, lifecycle) {
         if (ValueAnimator.areAnimatorsEnabled()) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             do {
                 for(i in 0 until frames.length()) { frame=frames.getInt(i); delay(1000L / animation.getInt("fps")) }
             } while(animation.getBoolean("loop"))
         }
     }
-    Canvas(modifier.size(64.dp).semantics { contentDescription="Burung Pos, pendamping surat" }) {
+    Canvas(modifier.size(64.dp).semantics { contentDescription=description }) {
         val fw=manifest.getInt("frameWidth"); val fh=manifest.getInt("frameHeight")
         val scale=(minOf(size.width/fw,size.height/fh)).toInt().coerceAtLeast(1)
         drawImage(sheet,srcOffset=IntOffset(frame*fw,0),srcSize=IntSize(fw,fh),

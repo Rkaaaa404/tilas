@@ -9,3 +9,5 @@ Fraunces,Undercase Type,https://github.com/google/fonts/tree/main/ofl/fraunces,S
 postbird,OpenAI imagegen built-in,art/source/postbird-generated.png,AI-generated original,normalized 32px sheet; manifest in content/sprites
 observation-family,OpenAI imagegen built-in,art/source/observations-generated.png,AI-generated original,four fictional Demo illustrations
 postal-stamp-family,Tim proyek melalui Codex,card/PostalStampArt.kt,Project-owned,four motifs times three variants; shared UI and JPEG
+halimun,OpenAI imagegen built-in,art/source/halimun-generated.png,AI-generated original,2026-11-29; normalized three 32px frames; same postal palette
+stamp-desk-shadow,Tim proyek melalui Codex,ui/PostalUi.kt,Project-owned,Native Compose ellipse; not an AR floor plane

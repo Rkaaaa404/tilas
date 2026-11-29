@@ -59,7 +59,11 @@ class OfflineJourneyTest {
         click("Ganti: Simpan bentuk")
         click("Gunakan sketsa ini")
         snapshot("03-stamp")
+        ui.onAllNodesWithContentDescription("Halimun, kabut yang menunggu tera cap").assertCountEquals(2)
         click("Lempar dadu")
+        ui.waitUntil(10000) { ui.onAllNodesWithText("Cap & kirim surat").fetchSemanticsNodes().size == 1 }
+        ui.onAllNodesWithContentDescription("Halimun, kabut yang menunggu tera cap").assertCountEquals(0)
+        snapshot("07-stamp-revealed")
         click("Cap & kirim surat")
         ui.waitUntil(10000) { ui.onAllNodesWithText("Surat telah sampai.").fetchSemanticsNodes().size == 1 }
         snapshot("04-postcard")

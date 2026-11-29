@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "assets": [
+    {
+      "path": "content/sprites/halimun.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "width": 96,
+      "height": 32,
+      "bytes": 1550,
+      "color_count": 14,
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2471,
+      "content_bounds": [
+        2,
+        15,
+        94,
+        30
+      ],
+      "problems": []
+    }
+  ]
+}

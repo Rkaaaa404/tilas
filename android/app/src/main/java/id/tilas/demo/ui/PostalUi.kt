@@ -172,9 +172,20 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
     LetterPaper {
         Box(Modifier.fillMaxWidth().padding(vertical=22.dp),contentAlignment=Alignment.Center) {
             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                Postbird(celebrate=e.roll!=null)
+                Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment=Alignment.Center) {
+                    Canvas(Modifier.width(52.dp).height(8.dp).align(Alignment.BottomCenter)) {
+                        drawOval(PostalInk.copy(alpha=.3f))
+                    }
+                    Postbird(Modifier.align(Alignment.BottomCenter),celebrate=e.roll!=null)
+                    if(e.roll==null) {
+                        Halimun(Modifier.align(Alignment.BottomStart))
+                        Halimun(Modifier.align(Alignment.BottomEnd))
+                    }
+                }
                 Text(e.roll?.toString() ?: "?",fontFamily=DisplayFace,fontSize=80.sp,color=PostalRed)
                 Text(e.roll?.let{GameRules.variant(it)} ?: "Menunggu tera cap",style=MaterialTheme.typography.titleMedium)
+                if(e.roll==null) Text("Halimun menunggu capmu.",style=MaterialTheme.typography.bodySmall,color=PostalGreen)
+                else PostalStamp(requireNotNull(e.path),GameRules.variant(e.roll))
             }
         }
     }

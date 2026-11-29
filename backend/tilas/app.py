@@ -12,6 +12,7 @@ from fastapi import FastAPI, Header, Form, UploadFile, File
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
+from .narrator import Narrator
 
 class ApiError(Exception):
     def __init__(self, status, code, message):
@@ -29,7 +30,7 @@ class Observe(Intent):
     qualityTier: Literal['sketch', 'standard', 'sharp']
     detectedSignal: Literal['aksara', 'pilar', 'arus', 'tepian', 'none']
 
-def create_app(db_path=None, mode=None, dice=None):
+def create_app(db_path=None, mode=None, dice=None, narrator=None):
     mode = mode or os.getenv('TILAS_MODE', 'demo')
     if mode not in ('demo', 'live'):
         raise ValueError('TILAS_MODE must be demo or live')
@@ -40,6 +41,11 @@ def create_app(db_path=None, mode=None, dice=None):
     # No surveyed live catalog has been approved. Fail closed, including on retries.
     places = {p['id']: p for p in fixture['places']} if mode == 'demo' else {}
     chapters = {c['id']: c for c in fixture['chapters']}
+    storyteller = narrator if narrator is not None else Narrator.from_env()
+    def narrative_context(stage, chapter, place, signal='none'):
+        return {'stage':stage,'mode':'demo','place':place['name'],'signal':signal,
+                'reference':{'title':chapter['title'],'figure':chapter['figure'],'story':chapter['story']},
+                'sources':[s for s in fixture['sources'] if s['id'] in chapter['sourceIds']]}
     with sqlite3.connect(db_path) as db:
         db.execute('CREATE TABLE IF NOT EXISTS encounters (id TEXT PRIMARY KEY, owner TEXT NOT NULL, mode TEXT NOT NULL, state TEXT NOT NULL)')
     @contextmanager
@@ -75,7 +81,7 @@ def create_app(db_path=None, mode=None, dice=None):
     def health():
         return {'status':'ok', 'mode':mode, 'contractVersion':2}
     @app.post('/encounter/start')
-    def start(intent: Start, x_device_id: UUID = Header()):
+    async def start(intent: Start, x_device_id: UUID = Header()):
         if intent.placeId not in places:
             raise ApiError(404, 'place_not_published', 'Titik belum diterbitkan.')
         with transaction() as db:
@@ -85,13 +91,20 @@ def create_app(db_path=None, mode=None, dice=None):
                 if state['placeId'] != intent.placeId:
                     raise ApiError(409, 'identity_conflict', 'Identitas surat sudah digunakan.')
                 return state['start']
-            chapter = chapters[places[intent.placeId]['chapterId']]
-            result = {'encounterId':str(intent.encounterId), 'chapterId':chapter['id'], 'narration':chapter['localNarration']}
+        chapter = chapters[places[intent.placeId]['chapterId']]
+        narration = await storyteller.text(narrative_context('start',chapter,places[intent.placeId]),chapter['localNarration'])
+        with transaction() as db:
+            if db.execute('SELECT id FROM encounters WHERE id=?',(str(intent.encounterId),)).fetchone():
+                state=read(db,intent.encounterId,x_device_id)
+                if state['placeId'] != intent.placeId:
+                    raise ApiError(409,'identity_conflict','Identitas surat sudah digunakan.')
+                return state['start']
+            result = {'encounterId':str(intent.encounterId), 'chapterId':chapter['id'], 'narration':narration}
             state = {'placeId':intent.placeId, 'start':result}
             db.execute('INSERT INTO encounters VALUES (?,?,?,?)', (str(intent.encounterId), str(x_device_id), mode, json.dumps(state)))
             return result
     @app.post('/encounter/observe')
-    def observe(intent: Observe, x_device_id: UUID = Header()):
+    async def observe(intent: Observe, x_device_id: UUID = Header()):
         with transaction() as db:
             state = read(db, intent.encounterId, x_device_id)
             paths = {p['id'] for p in chapters[state['start']['chapterId']]['prompts']}
@@ -100,8 +113,21 @@ def create_app(db_path=None, mode=None, dice=None):
             observation = intent.model_dump(mode='json')
             if 'roll' in state and state['observation'] != observation:
                 raise ApiError(409, 'already_rolled', 'Pengamatan sudah dikunci.')
+            if state.get('observation') == observation:
+                return state['observe']
+            chapter=chapters[state['start']['chapterId']]
+            prompt=next(p for p in chapter['prompts'] if p['id']==intent.path)
+            context=narrative_context('observe',chapter,places[state['placeId']],intent.detectedSignal)
+            context['path']=intent.path
+        comment=await storyteller.text(context,prompt['observation'])
+        with transaction() as db:
+            state=read(db,intent.encounterId,x_device_id)
+            if state.get('observation') == observation:
+                return state['observe']
+            if 'roll' in state:
+                raise ApiError(409,'already_rolled','Pengamatan sudah dikunci.')
             bonus = int(intent.qualityTier == 'sharp' and intent.detectedSignal == intent.path)
-            result = {'encounterId':str(intent.encounterId), 'pass':True, 'diceBonus':bonus, 'comment':'Pengamatan Demo tersimpan.'}
+            result = {'encounterId':str(intent.encounterId), 'pass':True, 'diceBonus':bonus, 'comment':comment}
             state.update(observation=observation, observe=result)
             save(db, intent.encounterId, state)
             return result
