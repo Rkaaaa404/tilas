@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import struct
 import time
 import xml.etree.ElementTree as ET
 
@@ -64,6 +65,9 @@ def visible_roll():
 
 def launch():
     adb('shell', 'am', 'start', '-W', '-n', package + '/.MainActivity')
+    if args.large_landscape:
+        adb('shell', 'wm', 'fixed-to-user-rotation', 'enabled')
+        adb('shell', 'wm', 'user-rotation', 'lock', '1')
     time.sleep(2)
 
 def restart():
@@ -75,6 +79,9 @@ def snapshot(name):
     ET.ElementTree(root).write(out / (name + '.xml'), encoding='utf-8')
     adb('shell', 'screencap', '-p', '/sdcard/tilas-screen.png')
     adb('pull', '/sdcard/tilas-screen.png', str(out / (name + '.png')))
+    if args.large_landscape and name != 'failure-state':
+        width, height = struct.unpack('>II', (out / (name + '.png')).read_bytes()[16:24])
+        assert width > height, f'Expected landscape screenshot, got {width}x{height}'
     return [n.get('text') for n in root.iter('node') if n.get('text')]
 
 if args.large_landscape:
@@ -113,6 +120,8 @@ except Exception:
     raise
 finally:
     if args.large_landscape:
+        adb('shell','wm','fixed-to-user-rotation','default')
+        adb('shell','wm','user-rotation','free')
         adb('shell','settings','put','system','font_scale','1.0')
         adb('shell','settings','put','system','user_rotation','0')
         adb('shell','settings','put','system','accelerometer_rotation','1')

@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.tilas.demo.*
@@ -54,8 +55,8 @@ private val DisplayFace = FontFamily(Font(R.font.fraunces))
         Column(Modifier.statusBarsPadding().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("tilas", fontFamily = DisplayFace, fontSize = 32.sp, color = PostalInk)
-                Spacer(Modifier.weight(1f))
-                Text(if (page == "location") "Peta perangkat" else "Demo · Surabaya", style = MaterialTheme.typography.labelMedium, color = PostalGreen)
+                Spacer(Modifier.width(12.dp))
+                Text(if (page == "location") "Peta perangkat" else "Demo · Surabaya", modifier=Modifier.weight(1f), textAlign=TextAlign.End, style = MaterialTheme.typography.labelMedium, color = PostalGreen)
             }
             HorizontalDivider(color = PostalInk.copy(alpha = .15f))
         }
