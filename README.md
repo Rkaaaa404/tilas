@@ -6,6 +6,8 @@ Fondasi B menyediakan backend Demo SQLite, interface/fake API, renderer JPEG kar
 
 ## Mencoba di HP
 
+Panduan membuka proyek di Android Studio, memasang APK, dan checklist validasi: [Android Studio + HP](docs/android-hp-validation.md).
+
 1. Gunakan Android 8.0/API 26 atau lebih baru. Build APK debug, atau unduh artifact APK dari workflow GitHub yang berhasil. APK lokal berada di `android/app/build/outputs/apk/debug/app-debug.apk`.
 2. Salin dan instal APK di HP, atau gunakan `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` melalui USB debugging.
 3. Buka **Tilas · Demo → Ambil surat pertama**. Buka **Kontrol Demo**, coba **Bacaan di luar (Demo)**, lalu **Bacaan di dalam (Demo)** dua kali sampai **Buka surat** aktif. Ini koordinat sintetis berlabel Demo, bukan bukti kunjungan lapangan.
@@ -51,3 +53,5 @@ Room menyimpan fase surat, hasil dadu sekali, dan kartu dalam transaksi dengan u
 MapLibre dan OSM tidak memerlukan API key. Tile publik tetap mengikuti atribusi, cache, dan batas penggunaan; bukan layanan tanpa batas. Lihat [stack gratis](docs/free-stack.md), [survei lapangan](docs/field-survey.md), dan [validasi perangkat](docs/tickets/m2/02-field-validation.md). Landing memakai ilustrasi orisinal dan font Fraunces berlisensi OFL. Ilustrasi pengamatan bersifat imajinatif; teks fiksi Demo bukan fakta sejarah terverifikasi. Kredit ada di art/.
 
 Aset mengikuti ilustrasi kantor pos: [preview keluarga aset](art/observations-preview.png), [sprite Burung Pos](art/postbird-preview.png), [manifest S2](content/sprites/postbird.json), dan [catatan produksi/prompt](art/asset-prompts.md). Hasil validasi: [laporan aset](docs/test-results-art.md) dan [validasi pengalaman, variasi kartu, serta batas fitur](docs/playability-validation.md).
+
+Kelanjutan world: [inventaris aset dan batas integrasi](docs/world-assets-status.md). Halimun tiga frame kini muncul sebelum undian dan hilang setelah hasil disimpan; motif cap ditampilkan langsung di meja cap. Backend memiliki narator Ollama lokal opsional dengan deadline dua detik dan fallback fixture; Android belum memanggil layanan itu. Detail ada di [stack gratis](docs/free-stack.md) dan [hasil validasi world/narator](docs/test-results-world.md).

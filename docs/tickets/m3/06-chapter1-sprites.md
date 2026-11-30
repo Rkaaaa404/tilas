@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** claimed: Ardhan (B)
 
 **Owner:** Anggota B (Ardhan)
 
@@ -15,3 +15,5 @@
 - [ ] Sumber dan lisensi dicatat di `art/credits.csv`; lolos skrip validasi `create-game-assets`
 
 ## Comments
+
+2026-11-29 — Burung Pos dan Halimun sudah dikirim sebagai sheet 96×32 + manifest S2; Halimun tampil pada meja cap dan hilang sesudah roll. Sumber/prompt/QA ada di art/. Bung Tomo belum final, referensi dan uji outdoor masih terbuka; tiket belum selesai. Lihat ../../world-assets-status.md.
