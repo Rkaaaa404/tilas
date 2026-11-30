@@ -50,6 +50,24 @@ Setiap request menyertakan header `X-Device-Id` (UUID acak per instalasi, tidak 
 
 400 untuk payload salah, 404 untuk identitas tidak dikenal, 409 untuk urutan salah/identitas dipakai dengan input berbeda, 413 untuk gambar > 50 KB, 422 untuk data tidak valid, 429 untuk rate limit. Respons error `{code, message}`. Retry start, roll, resolve memakai identitas sama dan menghasilkan data stabil. Foto hanya dikirim sesudah consent pratinjau (dengan peringatan agar tidak memotret wajah orang); hapus EXIF dan file sementara. Kunci AI dan token admin hanya di server.
 
+## Rencana: Jelajah & Tangkap Landmark (belum diimplementasikan)
+
+Bagian ini mengikuti [design/exploration-and-capture.md](design/exploration-and-capture.md) dan [ADR-0003](adr/0003-landmark-catalog-and-regions.md). Bentuk akhirnya dibekukan saat implementasi didiskusikan; sampai saat itu tidak ada kode yang membacanya.
+
+### Katalog landmark Demo: `content/places/surabaya-landmarks.json`
+`schemaVersion: 1`, `mode: "demo"`, `snapshot: {source, fetchedAt, license: "ODbL"}`, `landmarks[]`. Landmark: `id`, `name`, `osmId`, `aliases[]`, `lat`, `lon`, `radiusM` (default 50), `kecamatanId`, `category` (`monumen` \| `museum` \| `gedung` \| `jembatan` \| `taman`), `spriteId`, `keeperId` nullable (Penjaga; null = Burung Pos saja), `dialogueId`, `chapterId`, `accessNote`, `surveyed: false`, `sources[]`. Validator menolak koordinat di luar kecamatan yang disebut, `id` ganda, dan alias ambigu.
+
+### Batas kecamatan: `content/maps/surabaya-kecamatan.geojson`
+FeatureCollection Polygon/MultiPolygon yang disederhanakan, properti `id`, `name`, `osmRelationId`; plus `metadata: {source, fetchedAt, license: "ODbL"}`. Diambil sekali dari OSM `admin_level=6`, tidak pernah dari Overpass saat bermain.
+
+### Dialog VN: `content/dialogue/<dialogueId>.json`
+`schemaVersion: 1`, `start` (id node), `nodes{}`. Node: `speaker` (`burung-pos` \| `penjaga`), `portrait` (id ekspresi), `text`, lalu `next` (id node) atau `choices[]: {label, next}`, atau `path` (id jalur pengamatan, mengakhiri dialog dan memanggil `choose(path)`). Opsional `aiLine: true` di satu node: backend boleh mengganti teks node itu dengan satu kalimat AI text-only; teks lokal tetap fallback. Validator menolak node tak terjangkau, `next` yang hilang, dan dialog tanpa akhir `path`.
+
+### Room v3 (rencana)
+- Encounter: unik per `(mode, placeId)`, bukan `(mode, chapterId)`. DAO membaca encounter per `placeId`; encounter aktif dipilih dari landmark yang dibuka pemain.
+- Card: unik per `encounterId` (tetap). "Tertangkap" = ada kartu untuk `placeId`; progres kecamatan dan kabut dihitung dari join kartu ↔ katalog, tanpa kolom status baru.
+- Migrasi non-destruktif dari skema yang berjalan saat implementasi (v1 atau v2 di atas).
+
 ## Offline pada mode live
 
 Mengikuti [ADR-0002](adr/0002-live-outcomes-require-network.md): `STAMP` dan `CARD` membutuhkan backend. Jika roll request timeout, retry dengan ID sama untuk membaca hasil. Tidak ada penyelesaian lokal di mode live. Yang boleh diantrekan hanya unggahan gambar arsip setelah resolve berhasil (`archiveUploadPending = true`), dan Album lokal tidak pernah ditimpa oleh antrean ini. Mode Demo di build debug tetap memakai dadu lokal sesuai [ADR-0001](adr/0001-debug-demo-and-live-boundary.md).

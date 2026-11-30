@@ -82,6 +82,12 @@ Penelitian tentang pendidikan sejarah menemukan bahwa **tidak semua pahlawan nas
 4. **Pengamatan Kamera (`OBSERVE`) + Tera Cap (`STAMP`)** → memotret objek nyata sesuai jalur pengamatan (diverifikasi *on-device* lewat OCR/ketajaman untuk bonus +1 dadu, lalu dikompresi & diberi watermark Kartu Pos Tilas) dan mengocok ponsel (akselerometer) untuk mengundi kelangkaan Cap Pos.
 5. **Kartu Pos & Arsip (`CARD`)** → pemain mengecap kartu (*long-press haptic stamp*), menyimpan **Kartu Pos** dua sisi ke dalam **Album**, dan membagikannya ke **Papan Arsip Bersama** lokasi tersebut.
 
+**Lapisan jelajah & tangkap (rencana, lihat [docs/design/exploration-and-capture.md](docs/design/exploration-and-capture.md)):** alur di atas dibungkus menjadi penjelajah peta bergaya *Pokémon GO*.
+- Peta kota menjadi beranda dan tertutup **Kabut Halimun** per kecamatan.
+- Setiap **landmark** bersejarah adalah satu surat. Tiba di landmark memicu **dialog bergaya visual novel** dengan Burung Pos atau **Penjaga** (karakter orisinal yang mempersonifikasikan tempat itu).
+- Menyelesaikan kartu pos berarti **menangkap** landmark tersebut: kabut kecamatannya tersibak dan bangunan pixel-art berwarna muncul di peta, sehingga kota yang sudah dijelajahi terlihat makin hidup.
+- Menu **Wilayah** merekap koleksi per kecamatan (31 kecamatan di Surabaya), seperti Pokédex wilayah.
+
 ## 5. Fitur Utama
 
 ### 5.1 Peta & GPS — "Titik Ingatan"
@@ -237,6 +243,7 @@ M1 (alur Demo offline) dan M2 (peta OSM, gerbang GPS, deteksi kocokan) sudah sel
 - Mengubah keakraban yang sudah ada (79% mengenal cerita rakyat) menjadi **kunjungan nyata** ke tempat bersejarah (saat ini 15,59%).
 - Mengenalkan sosok di balik nama jalan yang dilewati warga setiap hari.
 - Gim lokal berbasis budaya, di pasar yang 97,5% pendapatannya mengalir ke pengembang asing.
+- **Visi jangka panjang: kembaran digital (*digital twin*) cagar budaya.** Setiap tangkapan landmark menghasilkan foto dari sudut yang berbeda-beda, lengkap dengan titik posisi pemain saat memotret. Bila dikumpulkan dari banyak pemain, arsip foto multi-sudut ini dapat direkonstruksi menjadi model 3D bangunan bersejarah (fotogrametri). Hasilnya berpotensi membantu pemerintah atau kementerian dalam konservasi dan pengarsipan cagar budaya, sehingga bangunan dan landmark bersejarah "diabadikan" di dunia digital. Rekonstruksi 3D tidak dibangun dalam proyek akhir ini; realisasinya memerlukan persetujuan pemain, kebijakan privasi foto (tanpa wajah), dan kerja sama dengan pemegang data cagar budaya.
 
 ### 13.2 Apa yang bisa didaftarkan
 | Objek | Jalur | Catatan |

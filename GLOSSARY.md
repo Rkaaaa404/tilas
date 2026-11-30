@@ -37,7 +37,7 @@ Setiap pengiriman surat direpresentasikan oleh `EncounterEntity` (`Encounter`) y
 |---|---|---|
 | 1. `Phase.MAP` | **Meja Pos / Peta** | Surat sudah diambil (`startEncounter`), tetapi pemain masih berjalan menuju radius titik tujuan. |
 | 2. `Phase.ARRIVED` | **Tiba di Lokasi** | `ArrivalGate` telah memvalidasi 2 pembacaan lokasi di dalam radius. Status ini dikunci (*latched*) di Room sehingga surat siap dibuka (`openEnvelope`). |
-| 3. `Phase.ENVELOPE` | **Amplop & Pertemuan AR/2D** | Amplop dibuka; sprite tokoh & Burung Pos tampil di lantai nyata (ARCore/SceneView atau mode 2D) bersama pengantar **Narator AI (Text-Only)**, dan pemain memilih salah satu jalur pengamatan (`choosePath`). |
+| 3. `Phase.ENVELOPE` | **Amplop & Pertemuan AR/2D** | Amplop dibuka; sprite tokoh & Burung Pos tampil di lantai nyata (ARCore/SceneView atau mode 2D) bersama pengantar **Narator AI (Text-Only)**, dan pemain memilih salah satu jalur pengamatan (`choosePath`). *Rencana:* disajikan sebagai **Dialog VN** dengan Penjaga/Burung Pos ([§5](#5-jelajah--tangkap-landmark-rencana-belum-diimplementasikan)). |
 | 4. `Phase.OBSERVE` | **Jejak Pengamatan** | Pemain mengamati objek nyata sesuai jalur yang dipilih menggunakan kamera (`CameraX`) atau memilih sketsa cadangan (`submitSketch` / `POST /encounter/observe`). |
 | 5. `Phase.STAMP` | **Tera Cap (Stempel Pos)** |*(Menggantikan istilah lama "Duel Dadu / Duel Cap")* Pemain mengocok ponsel (`ShakeDetector`) atau mengetuk tombol untuk mengundi dadu 6 sisi penentu kelangkaan Cap Pos (`rollStamp`). |
 | 6. `Phase.CARD` | **Kartu Pos Selesai** | Pemain menekan-tahan (*long-press haptic stamp*) untuk mengecap dan menyelesaikan surat (`resolveCard`). Menghasilkan `CardEntity` dua sisi di dalam **Album** dan opsional diunggah ke **Papan Arsip Bersama**. |
@@ -59,7 +59,24 @@ Setiap pengiriman surat direpresentasikan oleh `EncounterEntity` (`Encounter`) y
 
 ---
 
-## 5. Istilah Lama yang Sudah Ditinggalkan (Jangan Dipakai Lagi)
+## 5. Jelajah & Tangkap Landmark (rencana, belum diimplementasikan)
+
+Lihat [docs/design/exploration-and-capture.md](docs/design/exploration-and-capture.md) dan [ADR-0003](docs/adr/0003-landmark-catalog-and-regions.md). Identifier kode di bawah adalah nama rencana.
+
+| Istilah Game (UI / Cerita) | Identifier Kode / Data (rencana) | Arti dalam Domain |
+|---|---|---|
+| **Landmark** | `Landmark`, `LandmarkCatalog` (`content/places/surabaya-landmarks.json`) | Bangunan atau tempat bersejarah publik di peta yang bisa ditangkap. Satu landmark = satu surat/encounter (`placeId`). Kategori: `monumen`, `museum`, `gedung`, `jembatan`, `taman`. |
+| **Wilayah / Kecamatan** | `Region`, `RegionRules`, `kecamatanId` (`content/maps/surabaya-kecamatan.geojson`) | Unit koleksi peta: 31 kecamatan Kota Surabaya dari snapshot OSM `admin_level=6`. Setiap landmark masuk tepat satu kecamatan. |
+| **Menu Wilayah** | — | Daftar kecamatan bergaya Pokédex: progres `x/y landmark`, sprite tertangkap, dan siluet yang belum. |
+| **Tangkap (*Capture*)** | turunan: kartu pos ada untuk `placeId` | Menyelesaikan loop surat di sebuah landmark. **Kartu Pos adalah bukti tangkap**; tidak ada flag status terpisah. |
+| **Kabut Halimun (peta)** | `FogLayer` (lapisan isian MapLibre per kecamatan) | Lapisan abu-abu berkabut di atas kecamatan yang belum dijelajah. Tersibak saat landmark pertama di kecamatan itu tertangkap, lalu menipis sesuai progres. |
+| **Penjaga** | `Keeper`, `dialogue.speaker = "penjaga"` | Karakter pixel orisinal yang mempersonifikasikan sebuah landmark unggulan dan bercerita tentang sejarah tempatnya. Bukan tokoh nyata dan bukan tokoh religius. |
+| **Dialog VN** | `DialogueGraph`, `DialogueRunner` (`content/dialogue/<landmarkId>.json`) | Dialog bergaya visual novel (potret, kotak nama, teks mesin ketik, pilihan) yang muncul otomatis saat `ArrivalGate` membuka landmark. Menggantikan layar amplop pada fase `ENVELOPE`. |
+| **Kembaran Digital (*Digital Twin*)** | — (visi jangka panjang) | Rekonstruksi 3D landmark dari arsip foto multi-sudut beserta titik posisi pemotretan, untuk konservasi dan pengarsipan cagar budaya. Tidak dibangun semester ini. |
+
+---
+
+## 6. Istilah Lama yang Sudah Ditinggalkan (Jangan Dipakai Lagi)
 
 | Istilah Lama (Usang) | Digantikan Oleh | Alasan Perubahan |
 |---|---|---|

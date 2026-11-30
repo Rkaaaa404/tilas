@@ -82,6 +82,12 @@ Research on history education found that **not every national hero appears in sc
 4. **Camera Observation (`OBSERVE`) + Tera Cap (`STAMP`)** → photograph a real-world trace matching the chosen path (verified *on-device* via OCR/sharpness for a +1 dice bonus, then compressed & framed with the Tilas Postcard Watermark) and shake the phone (accelerometer) to roll for stamp rarity.
 5. **Postcard & Archive (`CARD`)** → long-press a **haptic stamp**, save the two-sided **Postcard** into the local **Album**, and share it to the location's **Shared Archive Board (`Papan Arsip Bersama`)**.
 
+**Exploration & capture layer (planned, see [docs/design/exploration-and-capture.md](docs/design/exploration-and-capture.md)):** the loop above is wrapped into a *Pokémon GO*-style map explorer.
+- The city map is the home screen, covered by **Halimun mist** per kecamatan (district).
+- Each historic **landmark** is one letter. Arriving at a landmark triggers a **visual-novel-style dialogue** with the Postbird or a **Penjaga** (keeper: an original character who personifies that place).
+- Completing the postcard **captures** the landmark: the district's mist lifts and a colourful pixel-art building appears on the map, so the explored city becomes more and more alive.
+- A **Wilayah** (regions) menu tracks the collection per kecamatan (31 in Surabaya), like a regional Pokédex.
+
 ## 5. Main Features
 
 ### 5.1 Map & GPS: "Titik Ingatan" (Memory Points)
@@ -237,6 +243,7 @@ M1 (offline demo loop) and M2 (OSM map, GPS gate, shake detection) are complete.
 - Turns the familiarity people already have (79% know the legends) into **real visits** to heritage places (currently 15.59%).
 - Introduces the heroes behind the street names people pass every day.
 - A local game rooted in culture, in a market where 97.5% of revenue goes to foreign developers.
+- **Long-term vision: a digital twin of heritage sites.** Every landmark capture produces photos from a different angle, together with the player's position when shooting. Collected across many players, this multi-angle photo archive can be reconstructed into 3D models of historic buildings (photogrammetry). That could help the government or ministries with conservation and archiving of cultural heritage, so historic buildings and landmarks are "preserved forever" in the digital world. 3D reconstruction is not built in this final project; making it real needs player consent, a photo privacy policy (no faces), and cooperation with the holders of heritage data.
 
 ### 13.2 What can be registered
 | Item | Route | Note |

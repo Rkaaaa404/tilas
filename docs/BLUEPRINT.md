@@ -17,6 +17,8 @@
 
 Setiap surat meminta pemain memperhatikan sesuatu di lokasi nyata melalui kamera (**Pengamatan**), menyibak kabut dari amplop dan mengundi kualitas stempel pos dengan mengocok ponsel (**Tera Cap**), lalu mengecap dan menyimpan **Kartu Pos** dua sisi ke dalam **Album** lokal serta membagikannya ke **Papan Arsip Bersama** lokasi tersebut. Target satu pertemuan adalah **2–4 menit** setelah tiba di titik lokasi.
 
+**Arah gamifikasi (rencana, belum diimplementasikan):** permainan berkembang menjadi penjelajah peta bergaya *Pokémon GO*. Peta Surabaya menjadi beranda dan tertutup **Kabut Halimun** per kecamatan. Pemain berjalan ke **landmark** nyata, berbincang lewat **dialog bergaya visual novel** dengan Burung Pos atau **Penjaga** landmark, lalu **menangkap** landmark itu melalui loop surat di bawah. **Kartu pos menjadi bukti tangkap.** Setiap tangkapan menyibak kabut kecamatannya dan memunculkan bangunan pixel-art berwarna di peta, dan menu **Wilayah** merekap progres 31 kecamatan. Detail: [design/exploration-and-capture.md](design/exploration-and-capture.md) dan [ADR-0003](adr/0003-landmark-catalog-and-regions.md).
+
 ---
 
 ## 2. Pemenuhan Syarat Mata Kuliah & Bukti Penilaian
@@ -63,10 +65,22 @@ flowchart TD
     H --> A
 ```
 
+### Rencana: Jelajah & Tangkap Landmark (belum diimplementasikan)
+
+Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([design/exploration-and-capture.md](design/exploration-and-capture.md)):
+
+- **Peta sebagai beranda.** Peta MapLibre layar penuh menampilkan landmark: siluet abu-abu saat terkunci, sprite pixel-art berwarna setelah tertangkap. Kecamatan yang belum dijelajah ditutup **Kabut Halimun**.
+- **Satu surat per landmark.** `MAP`/`ARRIVED` berlaku per landmark. Tiba di radius (`ArrivalGate`) langsung memicu **dialog VN** yang menggantikan layar amplop di fase `ENVELOPE`.
+- **Tangkap = menyelesaikan `CARD`.** Kartu pos landmark itu masuk Album, landmark berstatus tertangkap (diturunkan dari kartu, tanpa flag terpisah), dan kabut kecamatan tersibak.
+- **Menu Wilayah:** 31 kecamatan dengan progres `x/y landmark` dan koleksi sprite + cap.
+- **Narator:** Burung Pos di semua landmark, Penjaga orisinal di 2–3 landmark unggulan. Teks dialog berasal dari berkas lokal; AI text-only opsional dengan fallback.
+- **Katalog Demo:** koordinat landmark dari snapshot OSM (belum disurvei, khusus build debug) dan batas kecamatan dari snapshot OSM `admin_level=6` ([ADR-0003](adr/0003-landmark-catalog-and-regions.md)).
+- Aturan tetap tidak berubah: hasil live diputuskan server, tidak ada kunci di APK, pedoman budaya.
+
 ### Detail Setiap Tahap & Interaksi
 1. **Meja Pos & Peta (`MAP`):** Pemain mengambil surat, melihat pin lokasi di peta MapLibre OSM (atau daftar pengganti bila tile offline), jarak aktual, catatan akses, serta pratinjau jumlah kartu di **Papan Arsip Bersama** titik tersebut.
 2. **Validasi Kedatangan (`ARRIVED`):** `ArrivalGate` memvalidasi dua pembacaan GPS segar berurutan di dalam radius `50 m` dengan akurasi `≤ 25 m`. Setelah status `ARRIVED` tersimpan di Room, keluar dari radius atau me-restart aplikasi tidak mengunci ulang surat tersebut.
-3. **Amplop & Pertemuan AR (`ENVELOPE`):** Membuka amplop dan menempatkan sprite billboard 2D dengan bayangan elips di lantai nyata (ARCore/SceneView). Bila bidang tidak terdeteksi atau perangkat tidak mendukung ARCore, tombol **"Lanjut 2D"** menampilkan sprite di atas kamera/ilustrasi dengan aset yang sama. Narator AI membawakan pengantar singkat berdasarkan lokasi dan lembar referensi tokoh.
+3. **Amplop & Pertemuan AR (`ENVELOPE`):** Membuka amplop dan menempatkan sprite billboard 2D dengan bayangan elips di lantai nyata (ARCore/SceneView). Bila bidang tidak terdeteksi atau perangkat tidak mendukung ARCore, tombol **"Lanjut 2D"** menampilkan sprite di atas kamera/ilustrasi dengan aset yang sama. Narator AI membawakan pengantar singkat berdasarkan lokasi dan lembar referensi tokoh. *Rencana:* tahap ini muncul otomatis saat tiba sebagai **dialog VN** (potret Burung Pos/Penjaga, teks mesin ketik, pilihan yang berujung pada jalur pengamatan).
 4. **Pengamatan On-Device & Watermark (`OBSERVE`):**
    - Pemain memilih satu dari dua sudut pandang pengamatan pada bab tersebut, lalu memotret objek dengan `CameraX`.
    - **Verifikasi On-Device (Tanpa LLM Vision / 0 Token AI):**
@@ -139,6 +153,14 @@ sequenceDiagram
 | **Halimun & Bayangan** | Sprite kabut `32×32 px` (3 frame) + 1 bidang bayangan elips semi-transparan di lantai. | Dapat dipakai ulang di kedua bab tanpa menutupi keterbacaan teks UI. |
 | **UI & Cap Pos** | Amplop tertutup/terbuka, dadu 6 sisi, 2 pin peta, 4 motif cap (*Aksara, Pilar, Arus, Tepian*) × 3 tier kelangkaan (*Perunggu/Terbalik, Perak/Rapi, Emas/Sayap*). | Status dibedakan dengan warna, bentuk, dan label teks Compose yang mendukung penskalaan ukuran huruf. |
 | **Kartu Pos & Watermark** | Bingkai kartu pos `320×200 px` (rasio `8:5`), 4 sketsa fallback, template overlay watermark `TILAS · KANTOR POS HALIMUN`, dan 1 komposisi panorama gabungan 2 kartu. | Kompresi akhir kartu pos foto `≤ 50 KB` (WebP/JPEG) dengan watermark dan cap terbaca jelas. |
+
+**Rencana aset Jelajah & Tangkap** ([design/exploration-and-capture.md](design/exploration-and-capture.md#aset-visual-rencana)):
+
+| Paket Aset | Spesifikasi | Syarat Diterima |
+|---|---|---|
+| **Sprite Landmark** | 5 sprite generik per kategori (`monumen`, `museum`, `gedung`, `jembatan`, `taman`) + sprite khusus landmark unggulan; masing-masing versi berwarna dan versi abu-abu terkunci. | Terbaca di zoom peta kota, nearest-neighbor, palet ≤16 warna. |
+| **Penjaga** | 2–3 karakter orisinal: potret VN besar (beberapa ekspresi) + sprite peta kecil. | Bukan tokoh nyata/religius; dicatat di `art/credits.csv`. |
+| **Kabut Halimun (peta)** | Tekstur kabut berulang untuk lapisan kecamatan. | Tidak menutupi label dan posisi pemain. |
 
 - **Palet Warna Utama:** Kertas Krem `#F4E8CE`, Tinta `#20333D`, Merah Cap `#A23A35`, Hijau Peta `#49766B`, Aksen Emas Cap Sayap `#C8963E`.
 - Semua sumber dan lisensi aset wajib dicatat di [../art/credits.csv](../art/credits.csv).
