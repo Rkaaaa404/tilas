@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (bekukan sambungan)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Owner:** Anggota B (Ardhan)
 
@@ -14,3 +14,5 @@
 - [ ] Tidak ada URL server atau kunci di kode
 
 ## Comments
+
+- 2026-12-01: `EncounterApi` + `FakeEncounterApi` (debug) + `FakeEncounterApiTest` tersedia. Endpoint arsip dipindah ke `ArchiveApi` terpisah (tiket 15/16).

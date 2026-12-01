@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (bekukan sambungan). Pemasangan di kartu oleh Anggota A dilakukan setelah 09 (perjalanan Pengamatan kamera).
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Owner:** Anggota B (Ardhan) (pemasangan di kartu: Anggota A (Rayka))
 
@@ -15,3 +15,6 @@
 - [ ] Byte gambar tersedia untuk dikirim ke `resolve` sesuai S3
 
 ## Comments
+
+- 2026-12-01: Renderer (bagian B) selesai dan dipakai untuk kartu sketsa. Kartu foto dan penyimpanan imagePath dikerjakan bersama tiket 09.
+- 2026-12-01: Kartu foto/sketsa dirender setelah resolve ke filesDir/cards (≤50 KB, tanpa EXIF) dan ditampilkan di tangkap/Album.

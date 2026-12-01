@@ -1,4 +1,4 @@
-"""Durable Demo encounter service. Live publication and archive are not enabled."""
+"""Durable Demo encounter service. Live publication is not enabled; the Demo archive is the Cloudflare Worker in archive-worker/."""
 import json
 import os
 from pathlib import Path
@@ -13,6 +13,21 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 from .narrator import Narrator
+
+CONTENT = Path(__file__).resolve().parents[2] / 'content'
+VARIANTS = ['Terbalik + panah', 'Rapi', 'Sayap']
+TIERS = ['Perunggu', 'Perak', 'Emas']
+
+def load_content():
+    """Chapter templates and the Demo landmark catalog: the same files the app bundles."""
+    fixture = json.loads((CONTENT / 'fixtures/surabaya-demo-v2.json').read_text(encoding='utf-8'))
+    catalog = json.loads((CONTENT / 'places/surabaya-landmarks.json').read_text(encoding='utf-8'))
+    return fixture, {l['id']: l for l in catalog['landmarks']}
+
+def narrative_context(fixture, stage, chapter, place, signal='none'):
+    return {'stage':stage,'mode':'demo','place':place['name'],'signal':signal,
+            'reference':{'title':chapter['title'],'figure':chapter['figure'],'story':chapter['story']},
+            'sources':[s for s in fixture['sources'] if s['id'] in chapter['sourceIds']]}
 
 class ApiError(Exception):
     def __init__(self, status, code, message):
@@ -37,15 +52,11 @@ def create_app(db_path=None, mode=None, dice=None, narrator=None):
     db_path = Path(db_path or os.getenv('TILAS_DB', 'tilas-demo.sqlite3'))
     db_path.parent.mkdir(parents=True, exist_ok=True)
     roll_die = dice or (lambda: secrets.randbelow(6) + 1)
-    fixture = json.loads((Path(__file__).resolve().parents[2] / 'content/fixtures/surabaya-demo-v2.json').read_text(encoding='utf-8'))
+    fixture, catalog = load_content()
     # No surveyed live catalog has been approved. Fail closed, including on retries.
-    places = {p['id']: p for p in fixture['places']} if mode == 'demo' else {}
+    places = catalog if mode == 'demo' else {}
     chapters = {c['id']: c for c in fixture['chapters']}
     storyteller = narrator if narrator is not None else Narrator.from_env()
-    def narrative_context(stage, chapter, place, signal='none'):
-        return {'stage':stage,'mode':'demo','place':place['name'],'signal':signal,
-                'reference':{'title':chapter['title'],'figure':chapter['figure'],'story':chapter['story']},
-                'sources':[s for s in fixture['sources'] if s['id'] in chapter['sourceIds']]}
     with sqlite3.connect(db_path) as db:
         db.execute('CREATE TABLE IF NOT EXISTS encounters (id TEXT PRIMARY KEY, owner TEXT NOT NULL, mode TEXT NOT NULL, state TEXT NOT NULL)')
     @contextmanager
@@ -92,7 +103,7 @@ def create_app(db_path=None, mode=None, dice=None, narrator=None):
                     raise ApiError(409, 'identity_conflict', 'Identitas surat sudah digunakan.')
                 return state['start']
         chapter = chapters[places[intent.placeId]['chapterId']]
-        narration = await storyteller.text(narrative_context('start',chapter,places[intent.placeId]),chapter['localNarration'])
+        narration = await storyteller.text(narrative_context(fixture,'start',chapter,places[intent.placeId]),chapter['localNarration'])
         with transaction() as db:
             if db.execute('SELECT id FROM encounters WHERE id=?',(str(intent.encounterId),)).fetchone():
                 state=read(db,intent.encounterId,x_device_id)
@@ -117,7 +128,7 @@ def create_app(db_path=None, mode=None, dice=None, narrator=None):
                 return state['observe']
             chapter=chapters[state['start']['chapterId']]
             prompt=next(p for p in chapter['prompts'] if p['id']==intent.path)
-            context=narrative_context('observe',chapter,places[state['placeId']],intent.detectedSignal)
+            context=narrative_context(fixture,'observe',chapter,places[state['placeId']],intent.detectedSignal)
             context['path']=intent.path
         comment=await storyteller.text(context,prompt['observation'])
         with transaction() as db:
@@ -158,7 +169,7 @@ def create_app(db_path=None, mode=None, dice=None, narrator=None):
             if 'resolve' not in state:
                 value = state['roll']['roll']
                 tier = 0 if value <= 2 else 1 if value <= 4 else 2
-                card = {'id':str(uuid4()), 'chapterId':state['start']['chapterId'], 'path':state['observation']['path'], 'stampVariant':['Terbalik + panah','Rapi','Sayap'][tier], 'rarityTier':['Perunggu','Perak','Emas'][tier], 'evidenceKind':'sketch' if state['observation']['qualityTier']=='sketch' else 'photo', 'archiveUrl':None}
+                card = {'id':str(uuid4()), 'chapterId':state['start']['chapterId'], 'path':state['observation']['path'], 'stampVariant':VARIANTS[tier], 'rarityTier':TIERS[tier], 'evidenceKind':'sketch' if state['observation']['qualityTier']=='sketch' else 'photo', 'archiveUrl':None}
                 state['resolve'] = {'encounterId':str(encounterId), 'card':card}
                 save(db, encounterId, state)
             return state['resolve']

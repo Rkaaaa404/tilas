@@ -1,41 +1,6 @@
 {
   "schemaVersion": 2,
   "mode": "demo",
-  "places": [
-    {
-      "id": "demo-tugu-pahlawan",
-      "name": "Tugu Pahlawan · Surabaya",
-      "osmId": null,
-      "aliases": [
-        "Tugu Pahlawan",
-        "Monumen Tugu Pahlawan"
-      ],
-      "lat": null,
-      "lon": null,
-      "radiusM": 50,
-      "surveyedAt": null,
-      "publishedLive": false,
-      "chapterId": "suara-tertinggal",
-      "relation": "Kandidat lokasi bertema ingatan perjuangan Surabaya; belum diverifikasi lapangan.",
-      "accessNote": "Demo ilustratif. Titik aman, jam akses, dan objek pengamatan belum disurvei. Bukan petunjuk navigasi."
-    },
-    {
-      "id": "demo-taman-sejarah",
-      "name": "Taman Sejarah · Surabaya",
-      "osmId": null,
-      "aliases": [
-        "Taman Sejarah"
-      ],
-      "lat": null,
-      "lon": null,
-      "radiusM": 50,
-      "surveyedAt": null,
-      "publishedLive": false,
-      "chapterId": "dua-bayang",
-      "relation": "Kandidat ruang publik untuk adaptasi legenda; belum disurvei.",
-      "accessNote": "Demo ilustratif. Titik aman, jam akses, dan objek pengamatan belum disurvei. Bukan petunjuk navigasi."
-    }
-  ],
   "chapters": [
     {
       "id": "suara-tertinggal",
@@ -48,13 +13,12 @@
       ],
       "localNarration": "Burung pos mematuk kolom penerima yang luntur. Alamatnya Surabaya. Yang hilang justru pesan yang mau kita titipkan. Pilih satu jejak untuk mengisi surat ini.",
       "story": "Fiksi Demo: Lelana menyimpan satu jejak kecil agar pesan yang luntur dapat dibaca lagi. Teks sejarah dan biografi belum diterbitkan; menunggu verifikasi sumber.",
-      "sprite": "placeholder-postbird",
       "prompts": [
         {
           "id": "aksara",
           "label": "Simpan kata",
           "stamp": "Aksara",
-          "instruction": "Perhatikan tulisan publik pada penanda. Dalam Demo, gunakan sketsa papan bertuliskan SURABAYA.",
+          "instruction": "Potret tulisan publik pada penanda, cukup dekat agar hurufnya terbaca.",
           "observation": "Pada sketsa Demo, saya menemukan kata SURABAYA pada sebuah papan.",
           "sketch": "sign"
         },
@@ -62,7 +26,7 @@
           "id": "pilar",
           "label": "Simpan bentuk",
           "stamp": "Pilar",
-          "instruction": "Perhatikan garis tegak. Dalam Demo, gunakan sketsa siluet monumen.",
+          "instruction": "Potret garis tegak: tiang, pilar, atau siluet monumen, dengan kamera lurus.",
           "observation": "Pada sketsa Demo, saya menemukan garis tegak pada siluet monumen.",
           "sketch": "pillar"
         }
@@ -78,13 +42,12 @@
       ],
       "localNarration": "Fiksi Demo: Burung Pos menemukan surat dengan dua garis yang saling bersisian. Satu mengikuti arus, satu menjaga tepian. Jejak mana yang akan kamu titipkan?",
       "story": "Adaptasi fiksi Demo terinspirasi motif Sura–Baya dari Surabaya. Dua bayang belajar berbagi ruang. Versi cerita dan sumber lokal masih menunggu audit; ini bukan kutipan legenda terverifikasi.",
-      "sprite": "placeholder-postbird",
       "prompts": [
         {
           "id": "arus",
           "label": "Simpan arus",
           "stamp": "Arus",
-          "instruction": "Amati pola lengkung dalam sketsa Demo. Jangan mendekati air untuk mengikuti contoh ini.",
+          "instruction": "Potret pola lengkung: riak, ukiran, atau taman melingkar. Jangan mendekati air untuk mengambil foto.",
           "observation": "Pada sketsa Demo, saya menemukan garis lengkung yang mengikuti arus.",
           "sketch": "flow"
         },
@@ -92,8 +55,38 @@
           "id": "tepian",
           "label": "Simpan tepian",
           "stamp": "Tepian",
-          "instruction": "Amati batas dua permukaan pada sketsa Demo.",
+          "instruction": "Potret garis batas dua permukaan, misalnya batu dan rumput.",
           "observation": "Pada sketsa Demo, saya menemukan batas antara dua permukaan.",
+          "sketch": "edge"
+        }
+      ]
+    },
+    {
+      "id": "sudut-kota",
+      "kind": "landmark",
+      "title": "Jejak Sudut Kota",
+      "figure": "Tidak ada tokoh; kenangan sehari-hari sebuah tempat",
+      "sourceIds": [
+        "blueprint",
+        "osm-snapshot"
+      ],
+      "localNarration": "Burung Pos membawa surat dari sudut kota yang sering dilewati orang. Halimun memudarkan kenangan kecilnya: tempat bertemu, belajar, bermain, dan pulang. Jejak mana yang mau kamu simpan?",
+      "story": "Fiksi Demo: setiap sudut kota menyimpan kenangan orang-orang yang singgah. Lelana menyimpan satu jejak agar tempat ini tidak terlupakan. Bukan teks sejarah.",
+      "prompts": [
+        {
+          "id": "aksara",
+          "label": "Simpan nama",
+          "stamp": "Aksara",
+          "instruction": "Cari tulisan publik: papan nama, penanda, atau petunjuk arah. Potret cukup dekat agar hurufnya terbaca.",
+          "observation": "Pada sketsa Demo, saya menemukan nama tempat pada sebuah papan.",
+          "sketch": "sign"
+        },
+        {
+          "id": "tepian",
+          "label": "Simpan batas",
+          "stamp": "Tepian",
+          "instruction": "Cari garis pertemuan dua permukaan: rumput dan jalan setapak, air dan tanggul, lantai dan dinding. Potret satu garis batas yang panjang.",
+          "observation": "Pada sketsa Demo, saya menemukan batas tempat dua permukaan bertemu.",
           "sketch": "edge"
         }
       ]
@@ -111,6 +104,12 @@
       "label": "Pemkot Surabaya · kandidat rujukan lokasi, belum diaudit untuk teks final",
       "url": "https://tiketwisata.surabaya.go.id/destination/msntp-museum-sepuluh-nopember",
       "status": "pending-review"
+    },
+    {
+      "id": "osm-snapshot",
+      "label": "OpenStreetMap (ODbL) · snapshot landmark Demo 1 Desember 2026; belum disurvei",
+      "url": "https://www.openstreetmap.org/copyright",
+      "status": "provided"
     }
   ]
 }

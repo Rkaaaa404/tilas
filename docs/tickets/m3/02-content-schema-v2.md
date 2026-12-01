@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (bekukan sambungan)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Owner:** Anggota B (Ardhan)
 
@@ -14,3 +14,5 @@
 - [ ] Berkas v1 tidak diubah; build Android dan tes yang ada tetap lulus
 
 ## Comments
+
+- 2026-12-01: Fixture v2 dipakai app dan backend. Fixture v1 dan `places[]` dihapus; titik Demo kini dari content/places/surabaya-landmarks.json (ADR-0003), bab template bertambah `sudut-kota`.

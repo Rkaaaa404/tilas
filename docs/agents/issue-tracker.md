@@ -5,7 +5,7 @@ Tickets for this project live as markdown files in `docs/tickets/`, so the whole
 ## Conventions
 
 - One feature per directory: `docs/tickets/<feature-slug>/`
-- The feature's design note lives in the GDD (`docs/design/`, written by `game-docs`), not in the ticket folder.
+- The feature's design note lives in `docs/design/`, not in the ticket folder.
 - One file per ticket: `docs/tickets/<feature-slug>/<NN>-<slug>.md`, numbered from `01` in dependency order. Never a single combined tickets file.
 - Each ticket has a `Blocked by:` line and a `Status:` line near the top. Status values:
   - `ready-for-agent`: fully specified; an agent can pick it up

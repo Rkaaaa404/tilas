@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "mode": "demo",
  "snapshot": {
-  "source": "OpenStreetMap via Nominatim",
+  "source": "OpenStreetMap via Nominatim dan Overpass",
   "fetchedAt": "2026-12-01",
   "license": "ODbL"
  },
@@ -281,6 +281,752 @@
    "surveyed": false,
    "sources": [
     "https://www.openstreetmap.org/node/4188724689"
+   ]
+  },
+  {
+   "id": "grha-its",
+   "name": "Grha ITS",
+   "osmId": "way/119276795",
+   "aliases": [
+    "Graha Sepuluh Nopember",
+    "Grha Sepuluh Nopember ITS"
+   ],
+   "lat": -7.276927,
+   "lon": 112.791511,
+   "radiusM": 50,
+   "kecamatanId": "sukolilo",
+   "category": "gedung",
+   "spriteId": "gedung",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Gedung serbaguna Institut Teknologi Sepuluh Nopember, tempat wisuda dan acara besar kampus.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/119276795"
+   ]
+  },
+  {
+   "id": "infinits-park",
+   "name": "InfinITS Park",
+   "osmId": "way/437398538",
+   "aliases": [
+    "Danau 8 ITS",
+    "InfinITS"
+   ],
+   "lat": -7.286739,
+   "lon": 112.796041,
+   "radiusM": 50,
+   "kecamatanId": "sukolilo",
+   "category": "air",
+   "spriteId": "air",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Taman untuk gaya hidup sehat di kampus ITS, dengan danau berbentuk simbol tak hingga yang juga menjadi tempat uji kapal tim riset ITS.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/437398538"
+   ]
+  },
+  {
+   "id": "titik-nol-its",
+   "name": "Monumen Titik Nol ITS",
+   "osmId": "node/3061260117",
+   "aliases": [
+    "Titik Nol ITS"
+   ],
+   "lat": -7.28573,
+   "lon": 112.795629,
+   "radiusM": 50,
+   "kecamatanId": "sukolilo",
+   "category": "monumen",
+   "spriteId": "monumen",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Penanda titik nol di kampus ITS Sukolilo.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/node/3061260117"
+   ]
+  },
+  {
+   "id": "garuda-mukti",
+   "name": "Patung Garuda Mukti",
+   "osmId": "way/1018163504",
+   "aliases": [
+    "Garuda Mukti",
+    "Patung Garuda Mukti Unair"
+   ],
+   "lat": -7.269575,
+   "lon": 112.782615,
+   "radiusM": 50,
+   "kecamatanId": "mulyorejo",
+   "category": "monumen",
+   "spriteId": "garuda",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Patung lambang Universitas Airlangga di Kampus C, simbol semangat ilmu pengetahuan.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/1018163504"
+   ]
+  },
+  {
+   "id": "menggapai-cakrawala",
+   "name": "Monumen Menggapai Cakrawala",
+   "osmId": "node/1776909431",
+   "aliases": [
+    "Menggapai Cakrawala"
+   ],
+   "lat": -7.277869,
+   "lon": 112.80815,
+   "radiusM": 50,
+   "kecamatanId": "mulyorejo",
+   "category": "monumen",
+   "spriteId": "monumen",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Monumen di persimpangan kawasan Mulyorejo yang menggambarkan semangat meraih cita-cita.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Berada di persimpangan jalan; amati dari trotoar.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/node/1776909431"
+   ]
+  },
+  {
+   "id": "taman-flora",
+   "name": "Taman Flora",
+   "osmId": "way/119354933",
+   "aliases": [
+    "Taman Flora Bratang",
+    "Kebun Bibit Bratang"
+   ],
+   "lat": -7.295616,
+   "lon": 112.761761,
+   "radiusM": 50,
+   "kecamatanId": "gubeng",
+   "category": "taman",
+   "spriteId": "taman",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Taman kota rimbun di Bratang dengan pepohonan dan area bermain keluarga.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/119354933"
+   ]
+  },
+  {
+   "id": "museum-etnografi",
+   "name": "Museum Etnografi Unair",
+   "osmId": "node/12715087410",
+   "aliases": [
+    "Museum Etnografi"
+   ],
+   "lat": -7.272503,
+   "lon": 112.759533,
+   "radiusM": 50,
+   "kecamatanId": "gubeng",
+   "category": "museum",
+   "spriteId": "museum",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Museum di Kampus B Universitas Airlangga tentang budaya dan kehidupan masyarakat Nusantara.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/node/12715087410"
+   ]
+  },
+  {
+   "id": "stasiun-gubeng-lama",
+   "name": "Stasiun Gubeng Lama",
+   "osmId": "way/466287742",
+   "aliases": [
+    "Stasiun Surabaya Gubeng Lama",
+    "Stasiun Gubeng"
+   ],
+   "lat": -7.265447,
+   "lon": 112.751989,
+   "radiusM": 50,
+   "kecamatanId": "tambaksari",
+   "category": "stasiun",
+   "spriteId": "stasiun",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Bangunan stasiun lama Surabaya Gubeng, salah satu gerbang kereta api kota.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Jangan masuk ke area rel.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/466287742"
+   ]
+  },
+  {
+   "id": "museum-wr-soepratman",
+   "name": "Museum WR Soepratman",
+   "osmId": "way/448243366",
+   "aliases": [
+    "Rumah WR Soepratman"
+   ],
+   "lat": -7.250618,
+   "lon": 112.753797,
+   "radiusM": 50,
+   "kecamatanId": "tambaksari",
+   "category": "museum",
+   "spriteId": "museum",
+   "keeperId": null,
+   "dialogueId": "pos-history",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Rumah tempat tinggal terakhir WR Soepratman, pencipta lagu Indonesia Raya.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/448243366"
+   ]
+  },
+  {
+   "id": "gelora-10-november",
+   "name": "Gelora 10 November",
+   "osmId": "way/381395811",
+   "aliases": [
+    "Stadion Gelora 10 November",
+    "Stadion Tambaksari"
+   ],
+   "lat": -7.251995,
+   "lon": 112.75616,
+   "radiusM": 50,
+   "kecamatanId": "tambaksari",
+   "category": "stadion",
+   "spriteId": "stadion",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Stadion bersejarah di Tambaksari yang lama menjadi kandang sepak bola Surabaya.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Amati dari area publik di luar stadion.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/381395811"
+   ]
+  },
+  {
+   "id": "monumen-polri",
+   "name": "Monumen Perjuangan Polri",
+   "osmId": "node/414270298",
+   "aliases": [
+    "Monumen Polisi Istimewa"
+   ],
+   "lat": -7.280827,
+   "lon": 112.740957,
+   "radiusM": 50,
+   "kecamatanId": "tegalsari",
+   "category": "monumen",
+   "spriteId": "monumen",
+   "keeperId": null,
+   "dialogueId": "pos-history",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Monumen yang mengenang peran polisi dalam perjuangan kemerdekaan di Surabaya.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/node/414270298"
+   ]
+  },
+  {
+   "id": "monumen-jalesveva",
+   "name": "Monumen Jalesveva Jayamahe",
+   "osmId": "way/386982267",
+   "aliases": [
+    "Monjaya"
+   ],
+   "lat": -7.195497,
+   "lon": 112.739633,
+   "radiusM": 50,
+   "kecamatanId": "semampir",
+   "category": "monumen",
+   "spriteId": "monumen",
+   "keeperId": null,
+   "dialogueId": "pos-history",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Monumen TNI Angkatan Laut di Ujung, menghadap Selat Madura.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Berada di kawasan militer; akses mengikuti aturan pengelola.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/386982267"
+   ]
+  },
+  {
+   "id": "taman-suroboyo",
+   "name": "Taman Suroboyo",
+   "osmId": "way/655967999",
+   "aliases": [
+    "Jembatan Suroboyo",
+    "Taman Suroboyo Kenjeran"
+   ],
+   "lat": -7.2254,
+   "lon": 112.78801,
+   "radiusM": 50,
+   "kecamatanId": "bulak",
+   "category": "jembatan",
+   "spriteId": "jembatan",
+   "keeperId": null,
+   "dialogueId": "pos-legend",
+   "chapterId": "dua-bayang",
+   "blurb": "Taman pesisir Kenjeran di dekat Jembatan Suroboyo yang ramai saat sore.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Tetap di jalur pejalan kaki; jangan mendekati bibir pantai.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/655967999"
+   ]
+  },
+  {
+   "id": "monumen-mastrip",
+   "name": "Monumen Mastrip",
+   "osmId": "node/9989837245",
+   "aliases": [
+    "Monumen Tentara Pelajar"
+   ],
+   "lat": -7.307467,
+   "lon": 112.718817,
+   "radiusM": 50,
+   "kecamatanId": "dukuh-pakis",
+   "category": "monumen",
+   "spriteId": "monumen",
+   "keeperId": null,
+   "dialogueId": "pos-history",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Monumen yang mengenang Tentara Pelajar (Mastrip) dalam perjuangan Surabaya.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/node/9989837245"
+   ]
+  },
+  {
+   "id": "taman-pelangi",
+   "name": "Taman Pelangi",
+   "osmId": "way/122097160",
+   "aliases": [
+    "Taman Pelangi Surabaya"
+   ],
+   "lat": -7.327772,
+   "lon": 112.731176,
+   "radiusM": 50,
+   "kecamatanId": "gayungan",
+   "category": "taman",
+   "spriteId": "taman",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Taman di jalur Ahmad Yani yang dikenal dengan lampu warna-warni pada malam hari.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/122097160"
+   ]
+  },
+  {
+   "id": "mangrove-gunung-anyar",
+   "name": "Kebun Raya Mangrove Gunung Anyar",
+   "osmId": "node/12894718172",
+   "aliases": [
+    "Mangrove Gunung Anyar"
+   ],
+   "lat": -7.330969,
+   "lon": 112.817235,
+   "radiusM": 50,
+   "kecamatanId": "gunung-anyar",
+   "category": "air",
+   "spriteId": "air",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Kawasan konservasi mangrove di pesisir timur Surabaya.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Tetap di jalur kayu; jangan turun ke lumpur atau air.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/node/12894718172"
+   ]
+  },
+  {
+   "id": "mangrove-wonorejo",
+   "name": "Ekowisata Mangrove Wonorejo",
+   "osmId": "node/4193017421",
+   "aliases": [
+    "Mangrove Wonorejo"
+   ],
+   "lat": -7.30755,
+   "lon": 112.823368,
+   "radiusM": 50,
+   "kecamatanId": "rungkut",
+   "category": "air",
+   "spriteId": "air",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Ekowisata hutan mangrove di Wonorejo dengan jalur kayu dan menara pandang.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Tetap di jalur kayu; jangan turun ke lumpur atau air.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/node/4193017421"
+   ]
+  },
+  {
+   "id": "waduk-kedurus",
+   "name": "Waduk Kedurus",
+   "osmId": "way/671417672",
+   "aliases": [
+    "Bozem Kedurus"
+   ],
+   "lat": -7.32226,
+   "lon": 112.698072,
+   "radiusM": 50,
+   "kecamatanId": "karang-pilang",
+   "category": "air",
+   "spriteId": "air",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Waduk penampung air di Karang Pilang, bagian dari pengendali banjir kota.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Amati dari tepi yang aman; jangan mendekati air.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/671417672"
+   ]
+  },
+  {
+   "id": "hutan-kota-unesa",
+   "name": "Hutan Kota Unesa",
+   "osmId": "way/1136639200",
+   "aliases": [
+    "Hutan Kota Lidah Wetan"
+   ],
+   "lat": -7.30032,
+   "lon": 112.670905,
+   "radiusM": 50,
+   "kecamatanId": "lakarsantri",
+   "category": "taman",
+   "spriteId": "taman",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Hutan kota di kawasan kampus Universitas Negeri Surabaya Lidah Wetan.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/1136639200"
+   ]
+  },
+  {
+   "id": "danau-unesa",
+   "name": "Danau Unesa",
+   "osmId": "way/674321461",
+   "aliases": [
+    "Danau Lidah Wetan"
+   ],
+   "lat": -7.301547,
+   "lon": 112.674842,
+   "radiusM": 50,
+   "kecamatanId": "wiyung",
+   "category": "air",
+   "spriteId": "air",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Danau di sisi kampus Unesa Lidah Wetan yang menjadi ruang terbuka warga.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Amati dari tepi yang aman; jangan mendekati air.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/674321461"
+   ]
+  },
+  {
+   "id": "taman-puspa-raya",
+   "name": "Taman Puspa Raya Citraland",
+   "osmId": "way/490860441",
+   "aliases": [
+    "Taman Puspa Raya"
+   ],
+   "lat": -7.2759,
+   "lon": 112.644906,
+   "radiusM": 50,
+   "kecamatanId": "sambikerep",
+   "category": "taman",
+   "spriteId": "taman",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Taman lingkungan di kawasan Citraland Sambikerep.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/490860441"
+   ]
+  },
+  {
+   "id": "gelora-bung-tomo",
+   "name": "Stadion Gelora Bung Tomo",
+   "osmId": "way/320141892",
+   "aliases": [
+    "Gelora Bung Tomo",
+    "GBT"
+   ],
+   "lat": -7.223224,
+   "lon": 112.622788,
+   "radiusM": 50,
+   "kecamatanId": "pakal",
+   "category": "stadion",
+   "spriteId": "stadion",
+   "keeperId": null,
+   "dialogueId": "pos-history",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Stadion utama Surabaya di barat kota yang dinamai dari pahlawan Bung Tomo.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Amati dari area publik di luar stadion.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/320141892"
+   ]
+  },
+  {
+   "id": "stasiun-tandes",
+   "name": "Stasiun Tandes",
+   "osmId": "way/465363885",
+   "aliases": [
+    "Stasiun Kereta Api Tandes"
+   ],
+   "lat": -7.258989,
+   "lon": 112.68702,
+   "radiusM": 50,
+   "kecamatanId": "tandes",
+   "category": "stasiun",
+   "spriteId": "stasiun",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Stasiun kereta kecil di barat Surabaya.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Jangan masuk ke area rel.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/465363885"
+   ]
+  },
+  {
+   "id": "pasar-kapasan",
+   "name": "Pasar Kapasan",
+   "osmId": "way/450294237",
+   "aliases": [
+    "Pasar Kapasan Surabaya"
+   ],
+   "lat": -7.239233,
+   "lon": 112.749509,
+   "radiusM": 50,
+   "kecamatanId": "simokerto",
+   "category": "pasar",
+   "spriteId": "pasar",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Pasar tekstil dan sandang yang sudah lama dikenal di Simokerto.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Hormati pedagang dan pembeli; jangan menghalangi lorong.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/450294237"
+   ]
+  },
+  {
+   "id": "pasar-blauran",
+   "name": "Pasar Blauran",
+   "osmId": "way/455037163",
+   "aliases": [
+    "Pasar Blauran Baru",
+    "Blauran"
+   ],
+   "lat": -7.256565,
+   "lon": 112.733516,
+   "radiusM": 50,
+   "kecamatanId": "sawahan",
+   "category": "pasar",
+   "spriteId": "pasar",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Pasar di pusat kota yang dikenal dengan kios buku dan perhiasan.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Hormati pedagang dan pembeli; jangan menghalangi lorong.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/455037163"
+   ]
+  },
+  {
+   "id": "menara-suar",
+   "name": "Menara Suar Asemrowo",
+   "osmId": "node/4403856817",
+   "aliases": [
+    "Menara Suar",
+    "Mercusuar Asemrowo"
+   ],
+   "lat": -7.22341,
+   "lon": 112.679472,
+   "radiusM": 50,
+   "kecamatanId": "asemrowo",
+   "category": "menara",
+   "spriteId": "menara",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Menara suar penanda alur pelayaran di pesisir barat laut Surabaya.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Mungkin berada di area pelabuhan atau industri; amati hanya dari area publik.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/node/4403856817"
+   ]
+  },
+  {
+   "id": "waduk-jugrug",
+   "name": "Waduk Jugrug Rejosari",
+   "osmId": "way/460851241",
+   "aliases": [
+    "Waduk Rejosari"
+   ],
+   "lat": -7.265162,
+   "lon": 112.654586,
+   "radiusM": 50,
+   "kecamatanId": "benowo",
+   "category": "air",
+   "spriteId": "air",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Waduk kecil di Benowo yang menampung air hujan kawasan barat kota.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Amati dari tepi yang aman; jangan mendekati air.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/460851241"
+   ]
+  },
+  {
+   "id": "taman-jangkar",
+   "name": "Taman Jangkar",
+   "osmId": "way/671417656",
+   "aliases": [
+    "Taman Jangkar Jambangan"
+   ],
+   "lat": -7.314335,
+   "lon": 112.714176,
+   "radiusM": 50,
+   "kecamatanId": "jambangan",
+   "category": "taman",
+   "spriteId": "taman",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Taman lingkungan di Jambangan dengan ornamen jangkar.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/671417656"
+   ]
+  },
+  {
+   "id": "pasar-simo",
+   "name": "Pasar Simo Hilir",
+   "osmId": "way/458634483",
+   "aliases": [
+    "Pasar Simo"
+   ],
+   "lat": -7.271579,
+   "lon": 112.706303,
+   "radiusM": 50,
+   "kecamatanId": "sukomanunggal",
+   "category": "pasar",
+   "spriteId": "pasar",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Pasar tradisional warga di kawasan Simo, Sukomanunggal.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Hormati pedagang dan pembeli; jangan menghalangi lorong.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/458634483"
+   ]
+  },
+  {
+   "id": "pasar-bulak-banteng",
+   "name": "Pasar Bulak Banteng",
+   "osmId": "way/452173173",
+   "aliases": [
+    "Pasar Bulak Banteng Kenjeran"
+   ],
+   "lat": -7.217931,
+   "lon": 112.761053,
+   "radiusM": 50,
+   "kecamatanId": "kenjeran",
+   "category": "pasar",
+   "spriteId": "pasar",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Pasar tradisional warga di kawasan Bulak Banteng, Kenjeran.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Hormati pedagang dan pembeli; jangan menghalangi lorong.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/452173173"
+   ]
+  },
+  {
+   "id": "pasar-kendangsari",
+   "name": "Pasar Kendangsari",
+   "osmId": "way/458603907",
+   "aliases": [
+    "Pasar Surya Kendangsari"
+   ],
+   "lat": -7.324798,
+   "lon": 112.750532,
+   "radiusM": 50,
+   "kecamatanId": "tenggilis-mejoyo",
+   "category": "pasar",
+   "spriteId": "pasar",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Pasar tradisional warga di Kendangsari, Tenggilis Mejoyo.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Hormati pedagang dan pembeli; jangan menghalangi lorong.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/458603907"
+   ]
+  },
+  {
+   "id": "brilian-stadium",
+   "name": "BRILiaN Stadium",
+   "osmId": "way/471346389",
+   "aliases": [
+    "Stadion BRILiaN"
+   ],
+   "lat": -7.333595,
+   "lon": 112.731442,
+   "radiusM": 50,
+   "kecamatanId": "wonocolo",
+   "category": "stadion",
+   "spriteId": "stadion",
+   "keeperId": null,
+   "dialogueId": "pos-landmark",
+   "chapterId": "sudut-kota",
+   "blurb": "Arena olahraga di kawasan Wonocolo.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman. Amati dari area publik di luar arena.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/471346389"
    ]
   }
  ]

@@ -4,7 +4,7 @@
 
 **Blocked by:** 08 (alur inti FastAPI)
 
-**Status:** ready-for-agent
+**Status:** claimed: Rayka (A)
 
 **Owner:** Anggota B (Ardhan)
 
@@ -15,3 +15,5 @@
 - [ ] Tes backend untuk alur di atas
 
 ## Comments
+
+- 2026-12-01: Dikerjakan Anggota A atas permintaan pengguna. Arsip Demo dipindah ke Cloudflare Worker + D1 + R2 (deploy publik), dengan persetujuan unggah per kartu, opsi "ingat pilihanku", dan pilihan yang bisa diubah di Pengaturan/Album.

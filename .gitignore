@@ -18,6 +18,4 @@ key.properties
 *.sqlite3-*
 .pytest_cache/
 .venv/
-docs/evidence-b/first-run/
-docs/evidence-art/round-1/
-docs/evidence-playability/
+docs/evidence/

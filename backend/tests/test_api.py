@@ -7,7 +7,7 @@ def test_complete_retry_and_reopen(tmp_path):
     device=str(uuid4()); eid=str(uuid4()); headers={'X-Device-Id':device}
     def client(): return TestClient(create_app(db_path=db, mode='demo', dice=lambda:6))
     with client() as c:
-        start={'encounterId':eid,'placeId':'demo-tugu-pahlawan'}
+        start={'encounterId':eid,'placeId':'tugu-pahlawan'}
         first=c.post('/encounter/start',json=start,headers=headers)
         assert first.status_code==200
         assert c.post('/encounter/start',json=start,headers=headers).json()==first.json()
@@ -28,8 +28,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 
 @pytest.mark.parametrize('place,path', [
-    ('demo-tugu-pahlawan','aksara'), ('demo-tugu-pahlawan','pilar'),
-    ('demo-taman-sejarah','arus'), ('demo-taman-sejarah','tepian'),
+    ('tugu-pahlawan','aksara'), ('tugu-pahlawan','pilar'),
+    ('jembatan-merah','arus'), ('jembatan-merah','tepian'),
 ])
 @pytest.mark.parametrize('value,variant,rarity', [(1,'Terbalik + panah','Perunggu'),(3,'Rapi','Perak'),(6,'Sayap','Emas')])
 def test_each_demo_path_resolves_all_stamp_variants(tmp_path,place,path,value,variant,rarity):
@@ -55,7 +55,7 @@ def test_each_demo_path_resolves_all_stamp_variants(tmp_path,place,path,value,va
 def test_bonus_and_locked_observation(tmp_path,tier,signal,bonus):
     with TestClient(create_app(db_path=tmp_path/'test.db',mode='demo',dice=lambda:1)) as c:
         h={'X-Device-Id':str(uuid4())}; eid=str(uuid4())
-        c.post('/encounter/start',json={'encounterId':eid,'placeId':'demo-tugu-pahlawan'},headers=h)
+        c.post('/encounter/start',json={'encounterId':eid,'placeId':'tugu-pahlawan'},headers=h)
         observation={'encounterId':eid,'path':'aksara','qualityTier':tier,'detectedSignal':signal}
         assert c.post('/encounter/observe',json=observation,headers=h).json()['diceBonus']==bonus
         assert c.post('/encounter/roll',json={'encounterId':eid},headers=h).json()['roll']==1+bonus
@@ -66,7 +66,7 @@ def test_bonus_and_locked_observation(tmp_path,tier,signal,bonus):
 
 def test_reject_invalid_and_unpublished(tmp_path):
     with TestClient(create_app(db_path=tmp_path/'live.db',mode='live')) as c:
-        r=c.post('/encounter/start',json={'encounterId':str(uuid4()),'placeId':'demo-tugu-pahlawan'},headers={'X-Device-Id':str(uuid4())})
+        r=c.post('/encounter/start',json={'encounterId':str(uuid4()),'placeId':'tugu-pahlawan'},headers={'X-Device-Id':str(uuid4())})
         assert r.status_code==404
         assert set(r.json())=={'code','message'}
     with TestClient(create_app(db_path=tmp_path/'demo.db',mode='demo')) as c:
@@ -80,8 +80,8 @@ def test_conflict_concurrent_retry_and_upload_limit(tmp_path):
         return 3
     with TestClient(create_app(db_path=tmp_path/'demo.db',mode='demo',dice=dice)) as c:
         h={'X-Device-Id':str(uuid4())}; eid=str(uuid4()); intent={'encounterId':eid}
-        c.post('/encounter/start',json={**intent,'placeId':'demo-tugu-pahlawan'},headers=h)
-        assert c.post('/encounter/start',json={**intent,'placeId':'demo-taman-sejarah'},headers=h).status_code==409
+        c.post('/encounter/start',json={**intent,'placeId':'tugu-pahlawan'},headers=h)
+        assert c.post('/encounter/start',json={**intent,'placeId':'jembatan-merah'},headers=h).status_code==409
         assert c.post('/encounter/observe',json={**intent,'path':'arus','qualityTier':'sharp','detectedSignal':'arus'},headers=h).status_code==422
         assert c.post('/encounter/resolve',data={**intent,'shareToArchive':'false'},headers=h).status_code==409
         c.post('/encounter/observe',json={**intent,'path':'aksara','qualityTier':'sketch','detectedSignal':'none'},headers=h)

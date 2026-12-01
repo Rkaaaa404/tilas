@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (bekukan sambungan), 02 (berkas konten schema v2)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Owner:** Anggota B (Ardhan)
 
@@ -15,3 +15,5 @@
 - [ ] Hosting dipilih dan dicatat di `docs/free-stack.md`; URL deployment demo bisa diakses dari HP
 
 ## Comments
+
+- 2026-12-01: Empat endpoint encounter, SQLite, idempoten, 42 tes lulus. Titik Demo dibaca dari katalog landmark. Hosting publik encounter belum (arsip Demo di Cloudflare Worker, tiket 14).

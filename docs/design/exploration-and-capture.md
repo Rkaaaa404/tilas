@@ -1,6 +1,6 @@
 # Jelajah & Tangkap Landmark — GDD
 
-> Status: **Demo berjalan** (1 Desember 2026): peta diorama miring, kabut 31 kecamatan, 12 landmark, dialog VN (3 Penjaga), momen tangkap layar penuh dengan kartu 3D, Menu Wilayah, Album. Desain visual: `design/tilas-wireframe.figcraft`. Belum: kamera `OBSERVE`, AI line, mode live.
+> Status: **Demo berjalan** (1 Desember 2026): peta diorama miring, kabut 31 kecamatan, 44 landmark (minimal satu per kecamatan, termasuk landmark sehari-hari), dialog VN (3 Penjaga), momen tangkap layar penuh dengan kartu 3D, Menu Wilayah, Album. Desain visual: [`design/tilas-wireframe.figcraft`](../../design/tilas-wireframe.figcraft). Belum: kamera `OBSERVE`, AR, Papan Arsip, AI line, mode live.
 > Terkait: [BLUEPRINT](../BLUEPRINT.md) · [ADR-0003](../adr/0003-landmark-catalog-and-regions.md) · [GLOSSARY](../../GLOSSARY.md) · [data-contract](../data-contract.md#jelajah--tangkap-landmark-demo-sudah-berjalan)
 
 ## Satu kalimat
@@ -53,7 +53,7 @@ Diputuskan 1 Desember 2026. Mockup arah gaya: [Figma · Arah Gaya 01](https://ww
 
 - Setiap **kecamatan** ditutup lapisan kabut Halimun (abu-abu berkabut) di atas peta.
 - Kabut kecamatan **tersibak** begitu minimal satu landmark di dalamnya tertangkap. Selanjutnya kabut menipis mengikuti persentase landmark yang tertangkap, dan hilang total pada 100%.
-- Kecamatan tanpa landmark tetap berkabut tipis dan berlabel "Belum ada landmark" agar pemain tidak mengira wilayah itu bisa dibuka.
+- Setiap kecamatan punya minimal satu landmark (dijaga oleh `LandmarksTest`), jadi semua kabut bisa disibak.
 - Kabut adalah wujud *Halimun* dari lore: Lelana memulihkan ingatan kota, jadi peta benar-benar "pulih" secara visual. Antagonisnya tetap abstrak.
 - *Juice* saat kembali ke peta setelah tangkapan: kabut memudar, sprite muncul dengan efek *pop*, Burung Pos berkomentar singkat (`game-feel`).
 
@@ -77,7 +77,7 @@ Kartu 3D yang sama dipakai ulang saat membuka kartu dari Album atau menu Wilayah
   - Kecamatan berkabut tampil gelap (vellum) dengan ikon gembok.
   - Di kiri: nama kecamatan (Fraunces), bar progres, `x / y`, dan chip cap terbaik.
   - Tab pil di bawah (Kecamatan / Landmark / Cap), plus tombol cari dan tutup.
-- Sasaran awal: 10–15 landmark publik yang tersebar di kira-kira 8 kecamatan pusat kota. Kecamatan lain menyusul seiring kurasi.
+- Isi Demo: 44 landmark, minimal satu di setiap 31 kecamatan. Kecamatan tanpa situs bersejarah memakai landmark sehari-hari dengan bab netral `sudut-kota` ([ADR-0003](../adr/0003-landmark-catalog-and-regions.md)).
 
 ## Dialog VN dan narator
 
@@ -94,14 +94,13 @@ Kartu 3D yang sama dipakai ulang saat membuka kartu dari Album atau menu Wilayah
 - **Isi dialog** berasal dari berkas lokal per landmark (graf JSON kecil; skema di [data-contract](../data-contract.md#jelajah--tangkap-landmark-demo-sudah-berjalan)). AI text-only dari backend **opsional** menambah satu kalimat kontekstual dengan batas waktu singkat dan fallback ke teks lokal. AI tidak pernah menentukan hasil.
 - Pedoman budaya tetap berlaku: Penjaga tidak berbicara sebagai pahlawan nyata, tidak ada tokoh religius, dan humor datang dari Burung Pos, bukan dari tokoh sejarah.
 
-## Aset visual (rencana)
+## Aset visual
 
-| Aset | Spesifikasi | Catatan |
+| Aset | Wujud sekarang | Catatan |
 |---|---|---|
-| Sprite landmark generik per kategori | `monumen`, `museum`, `gedung`, `jembatan`, `taman`; versi berwarna + versi abu-abu terkunci | 5 sprite menutup semua landmark dengan kualitas seragam |
-| Sprite landmark khusus | Untuk landmark unggulan (mis. Tugu Pahlawan) | Bangunan pixel-art yang dikenali |
-| Penjaga | Potret VN besar + sprite peta kecil, 2–3 karakter | Pipeline sama dengan Halimun: imagegen → nearest-neighbor → palet ≤16 warna → `art/credits.csv` |
-| Tekstur kabut | Pola kabut berulang untuk lapisan kecamatan | Tidak boleh menutupi keterbacaan label |
+| Sprite landmark | Grid pixel di kode (`ui/Paper.kt` `SPRITES`): satu per kategori (`monumen`, `museum`, `gedung`, `jembatan`, `taman`, `kapal`, `stasiun`, `stadion`, `pasar`, `air`, `menara`) + `garuda`; siluet abu-abu bila belum tertangkap | Landmark memilih sprite lewat `spriteId` |
+| Penjaga | Grid pixel di kode (`penjagaGrid`), 3 karakter, ekspresi lewat baris wajah | Sprite final hasil imagegen dapat menggantikannya tanpa ubah konten |
+| Kabut | Lapisan MapLibre `fog-fill`/`fog-edge` per kecamatan | Tidak menutupi label |
 
 **Tempat ibadah tidak dijadikan landmark** pada tahap ini (pedoman budaya).
 
@@ -111,11 +110,11 @@ Bukan untuk dibangun semester ini, tetapi menjadi alasan utama mengapa ide ini r
 
 ## Belum sekarang
 
-- **Kamera `OBSERVE`:** belum ada di `main` saat ini. Kodenya dapat dipulihkan dari bundle cadangan (tiket lama 09). Sampai saat itu, fallback sketsa menjaga loop tetap lengkap. Ini kandidat langkah pertama setelah visi ini, karena tangkapan tanpa foto terasa lemah.
-- AR, Papan Arsip Bersama, mode live dengan hasil dari server, survei lapangan landmark, dan rekonstruksi 3D.
+- Kamera `OBSERVE` (tiket M3 03/09), adegan AR `ENVELOPE` (tiket 10), dan Papan Arsip Bersama (tiket 14–16) sedang dibangun. Sampai selesai, fallback sketsa menjaga loop tetap lengkap.
+- Mode live dengan hasil dari server, survei lapangan landmark, dan rekonstruksi 3D.
 
 ## Pertanyaan terbuka
 
-- Daftar final landmark awal beserta kecamatannya, termasuk siapa yang memverifikasi sumbernya.
-- Apakah satu landmark boleh ditangkap ulang untuk mengejar cap Emas (saat ini satu kartu per jalur).
+- Siapa yang memverifikasi sumber tiap landmark sebelum mode live.
+- Apakah satu landmark boleh ditangkap ulang untuk mengejar cap Emas (saat ini satu kartu per landmark).
 - Seberapa tebal kabut boleh menutupi peta tanpa mengganggu navigasi.

@@ -17,3 +17,5 @@
 ## Comments
 
 2026-11-29 — Adaptor Ollama lokal opsional, tanpa API key, default fixture. Prompt berisi referensi dan guardrail; keluaran JSON dibatasi 360 karakter. Test memakai provider terkontrol dan HTTP MockTransport untuk invalid JSON, timeout, retry dan race dengan roll. Smoke model qwen2.5-coder:7b yang sudah terpasang menghasilkan fallback sekitar 2 detik. Kecepatan dan kualitas keluaran model nyata belum lolos, jadi tiket belum dianggap selesai; deployment serta integrasi aplikasi juga belum tersedia.
+
+- 2026-12-01: Adaptor Ollama lokal + fallback selesai di backend. Sisa: kualitas model nyata dan pemanggilan dari app (butuh tiket 15).

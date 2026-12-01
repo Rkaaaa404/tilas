@@ -1,6 +1,6 @@
 # Fondasi peta, lokasi foreground, dan kocokan
 
-Status: claimed: Codex
+Status: done
 Owner: Android implementation
 Blocked by: none
 
@@ -11,3 +11,5 @@ Acceptance: build dan lint lulus; aturan geofence dan sensor diuji; input kocoka
 ## Comments
 
 28 November 2026: tujuan repo diganti oleh pengguna ke Rkaaaa404/tilas. Branch codex/m2-free-sensors berbasis main repo teman, bukan riwayat baru yang menimpa proposal.
+
+- 2026-12-01: Selesai (M2). Peta kini diorama OpenFreeMap miring (lapisan Jelajah); bukti di docs/test-results.md.

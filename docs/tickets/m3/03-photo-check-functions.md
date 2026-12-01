@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Owner:** Anggota A (Rayka)
 
@@ -14,3 +14,6 @@
 - [ ] Waktu proses satu foto ukuran kerja (mis. sisi panjang 640 px) diukur dan dicatat
 
 ## Comments
+
+- 2026-12-01: Mulai dikerjakan bersama tiket 09.
+- 2026-12-01: `PhotoCheck.kt` + `PhotoCheckTest` (9 tes, citra sintetis). Ambang konstanta bernama; kalibrasi luar ruangan masih terbuka di tiket 07.

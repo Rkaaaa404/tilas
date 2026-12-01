@@ -1,73 +1,178 @@
-# Kontrak data v2 · M3
+# Kontrak data
 
-Status: kontrak bersama untuk M3–M4. Bagian "v1 (M1–M2, sudah berjalan)" menjelaskan kode saat ini; bagian v2 adalah target yang dibekukan pada sambungan S1–S4 ([BLUEPRINT §7](BLUEPRINT.md#7-pembagian-tugas-tim-2-orang--milestone)). Backend produksi belum diimplementasikan.
+Sumber tunggal untuk skema konten, Room, dan HTTP. Bagian "sudah berjalan" menjelaskan kode di `main`. Bagian "target" adalah kontrak yang disepakati tetapi belum lengkap terimplementasi. Pembagian pemilik sambungan S1–S4 ada di [BLUEPRINT §7](BLUEPRINT.md#7-pembagian-tugas-tim-2-orang--milestone).
 
-## Konten
+## Konten (S4, sudah berjalan)
 
-### v1 (sudah berjalan)
-Fixture `content/fixtures/surabaya-demo.json` memiliki `schemaVersion`, `mode`, `place`, `chapter`, dan `sources`. Place: id, name, osmId nullable, aliases[], lat/lon nullable (Demo), radiusM, surveyedAt nullable, publishedLive, chapterId, relation, accessNote. Chapter: id, kind, title, figure, sourceIds[], localNarration, story, sprite, prompts[]. Prompt: id, label, stamp, instruction, observation, sketch. Source: id, label, url nullable, status.
+Semua berkas di `content/` dibundel ke APK dan dibaca backend. App membacanya hanya melalui `DemoContent.load` (`Content.kt`). Validatornya:
+- `LandmarkCatalog.parse` dan `Regions.parse` (`Landmarks.kt`)
+- `DialogueGraph.validate` (`Dialogue.kt`)
 
-### v2 (sambungan S4, pemilik Anggota B)
-`schemaVersion: 2`, dengan `places[]`, `chapters[]`, dan `sources[]` sebagai array agar Bab 1 dan Bab 2 berada dalam satu berkas. Field per item sama dengan v1. Setiap place menunjuk tepat satu `chapterId`. Aplikasi hanya membaca konten melalui `Content.kt` (pemilik Anggota A); backend membaca berkas yang sama.
+`LandmarksTest` (Android) dan `backend/tests/test_content.py` memuat berkas asli, sehingga konten yang rusak menggagalkan build.
 
-## Progres lokal (Room)
+### Bab template: `content/fixtures/surabaya-demo-v2.json`
 
-### v1 (sudah berjalan)
-Room schema diekspor pada `android/app/schemas`. Encounter: id UUID, mode, placeId, chapterId, phase, path nullable, evidenceKind nullable, roll nullable, rollOrigin nullable, resolvedAt nullable. Card: id, encounterId, mode, chapterId, path, stampVariant, evidenceKind, observation, createdAt (epoch milidetik). DAO saat ini hanya membaca satu encounter Demo (`WHERE mode = 'demo' LIMIT 1`).
+`schemaVersion: 2`, `mode: "demo"`, `chapters[]`, `sources[]`. Beberapa landmark boleh berbagi satu bab.
 
-Urutan aksi: belum mulai → MAP (ambil surat) → ARRIVED (dua bacaan valid) → ENVELOPE (buka) → OBSERVE (pilih/ganti jalur) → STAMP (kirim sketsa) → STAMP dengan roll tersimpan (lempar) → CARD (cap & kirim). Setiap aksi selesai setelah transaksi Room; UI baru bergerak mengikuti Flow database. Pada Demo: `rollOrigin=local`, `evidenceKind=sketch`.
+| Bagian | Field |
+|---|---|
+| Chapter | `id`, `kind` (`history` \| `legend` \| `landmark`), `title`, `figure`, `sourceIds[]`, `localNarration`, `story`, `prompts[]` |
+| Prompt | `id` (jalur: `aksara` \| `pilar` \| `arus` \| `tepian`), `label`, `stamp`, `instruction`, `observation`, `sketch` |
+| Source | `id`, `label`, `url` (nullable), `status` |
 
-`resolve` menambahkan kartu dan menandai encounter selesai dalam transaksi yang sama. Unique encounterId pada kartu, unique (mode, chapterId, path) pada kartu, foreign key encounter, dan satu encounter per (mode, chapterId). Repeated start/roll/resolve idempoten. Ketukan saat write berjalan dinonaktifkan. Angka random hanya diambil jika belum ada hasil.
+Bab saat ini:
 
-### v2 (pemilik Anggota A)
-Migrasi `1 → 2` non-destruktif (tanpa destructive migration). Perubahan:
+| Bab | Isi | Jalur |
+|---|---|---|
+| `suara-tertinggal` | Sejarah perjuangan | Aksara/Pilar |
+| `dua-bayang` | Legenda Sura & Baya | Arus/Tepian |
+| `sudut-kota` | Landmark sehari-hari, cerita netral tanpa tokoh | Aksara/Tepian |
 
-- Encounter: tambah `qualityTier` nullable, `diceBonus` nullable (`0..1`), `baseRoll` nullable (`1..6`), `narration` nullable (teks dari server atau fallback lokal).
-- Card: tambah `imagePath` nullable (file lokal gambar kartu ≤50 KB), `archiveUrl` nullable, `archiveUploadPending` (boolean, default false).
-- DAO membaca encounter dan kartu berdasarkan `(mode, chapterId)`, bukan `LIMIT 1`, dan mendukung `mode = "live"`.
-- `rarityTier` tidak disimpan; diturunkan dari `stampVariant` melalui `GameRules` (satu tabel: 1–2 Perunggu `Terbalik + panah`, 3–4 Perak `Rapi`, 5–6 Emas `Sayap`). Backend memakai tabel yang sama.
-- Satu encounter per (mode, chapterId) tetap berlaku. Replay jalur kedua tetap di luar cakupan.
+### Katalog landmark Demo: `content/places/surabaya-landmarks.json`
 
-## HTTP API (sambungan S1, pemilik Anggota B)
+`schemaVersion: 1`, `mode: "demo"`, `snapshot: {source, fetchedAt, license: "ODbL"}`, `landmarks[]`.
 
-Semua JSON UTF-8, versi kontrak 2. `encounterId` UUID dari klien. Backend menolak place yang belum diterbitkan; jangan percaya phase, hadiah, atau angka dadu kiriman klien. `mode` server ditentukan dari deployment (`TILAS_MODE=demo|live`), bukan klaim pengguna. Deployment demo menyajikan titik Demo agar endpoint bisa diuji sebelum survei; deployment live hanya menerima titik dari `surabaya-live.json`.
+| Field | Isi |
+|---|---|
+| `id`, `name`, `osmId`, `aliases[]` | Identitas; `id` dipakai sebagai `placeId` |
+| `lat`, `lon`, `radiusM` | Titik dan radius (default 50, rentang 10–150) |
+| `kecamatanId` | Kecamatan yang memuat titik |
+| `category` | `monumen` \| `museum` \| `gedung` \| `jembatan` \| `taman` \| `kapal` \| `stasiun` \| `stadion` \| `pasar` \| `air` \| `menara` |
+| `spriteId` | Kunci sprite pixel; kosong berarti sprite kategori, mis. `garuda` |
+| `keeperId` | Penjaga (nullable; null berarti Burung Pos saja) |
+| `dialogueId`, `chapterId` | Dialog VN dan bab template |
+| `blurb` | Satu kalimat netral |
+| `accessNote`, `sources[]` | Catatan akses dan sumber (minimal URL objek OSM) |
+| `surveyed` | Selalu `false` di Demo |
 
-Setiap request menyertakan header `X-Device-Id` (UUID acak per instalasi, tidak terkait identitas pengguna). Server memakainya untuk `senderAlias` (alias acak yang dibuat server, mis. "Lelana-4F2A") dan rate limit unggahan.
+Validator menolak koordinat di luar kecamatan yang disebut, `id` ganda, `surveyed: true`, dan mode selain `demo`.
+
+Isi saat ini: 44 landmark, minimal satu di setiap 31 kecamatan, 3 dengan Penjaga ([ADR-0003](adr/0003-landmark-catalog-and-regions.md)). Backend memakai katalog yang sama sebagai daftar titik Demo.
+
+### Batas kecamatan: `content/maps/surabaya-kecamatan.geojson`
+
+FeatureCollection Polygon/MultiPolygon yang disederhanakan. Properti `id`, `name`, `osmRelationId`, plus `metadata: {source, fetchedAt, license: "ODbL"}`.
+
+Diambil sekali (1 Desember 2026) lewat Nominatim, tidak pernah saat bermain. Parameternya: relasi administratif kecamatan, `polygon_threshold` 0.00025, koordinat 5 desimal.
+
+### Dialog VN: `content/dialogue/<dialogueId>.json`
+
+`schemaVersion: 1`, `id`, `start` (id node), `nodes{}`. Teks dan label boleh memakai `{place}`.
+
+Field node:
+- `speaker`: `burung-pos` \| `penjaga`.
+- `portrait`: `idle`, `happy`, `hopeful`, `sad`, `surprised`, atau `worried`.
+- `text`.
+- Lalu salah satu dari:
+  - `next`: id node berikutnya.
+  - `choices[]`: `{label, next}`.
+  - `path`: mengakhiri dialog dan memanggil `choose(path)`.
+
+Opsional `aiLine: true`: backend boleh mengganti teks node itu dengan satu kalimat AI. Belum diimplementasikan.
+
+Validator menolak node tak terjangkau, `next` yang hilang, dan dialog tanpa akhir `path`. App memuat setiap `dialogueId` yang disebut katalog.
+
+### Sprite: `content/sprites/<id>.png|json`
+
+Sheet 96×32 (tiga frame 32×32), alpha cutout, baseline 30, filter nearest. Manifest berisi `animations{name: {frames[], fps, loop}}`.
+
+### Katalog live: `content/places/surabaya-live.json`
+
+Kosong sampai survei. Divalidasi oleh `SurveyCatalog` (batas kota, metadata survei, alias tidak ambigu) sebelum titik boleh terbit.
+
+## Progres lokal (Room v3, sudah berjalan)
+
+Skema diekspor di `android/app/schemas`. Database Demo: `tilas-demo.db`, hanya untuk build debug.
+
+**Encounter (satu per `(mode, placeId)`):**
+- `id` (UUID), `mode`, `placeId`, `chapterId`, `phase`
+- `path`, `evidenceKind` (`sketch` \| `photo`), `roll`, `rollOrigin`, `resolvedAt` (semua nullable)
+- v3: `qualityTier` (`sketch` \| `standard` \| `sharp`), `diceBonus` (0..1, default 0), `baseRoll`, `photoPath` (foto JPEG ulang tanpa EXIF, dihapus setelah kartu dirender)
+
+**Postcard (unik per `encounterId`, foreign key ke encounter):**
+- `id`, `encounterId`, `mode`, `chapterId`, `path`
+- `stampVariant`, `evidenceKind`, `observation`, `createdAt` (epoch ms)
+- v3: `imagePath` (kartu JPEG ≤50 KB di `filesDir/cards`), `archiveState` (`NONE` \| `PENDING` \| `SHARED` \| `DECLINED`, default `NONE`), `archiveId`
+
+"Tertangkap" berarti ada kartu untuk `placeId` (`GameDao.observeCaptured`). Progres kecamatan dan kabut dihitung oleh `Progress.of`, tanpa kolom status.
+
+Urutan aksi (`GameRepository`), masing-masing dalam satu transaksi:
+1. `arrive`: membuat encounter, `MAP → ARRIVED`.
+2. `openLetter`: `→ ENVELOPE`.
+3. `choose`: `→ OBSERVE`. Boleh ganti jalur sebelum bukti.
+4. `useSketch` atau `usePhoto(PhotoVerdict)`: `→ STAMP`. Foto `REJECT` ditolak; bonus +1 hanya untuk `SHARP` yang cocok jalur.
+5. `roll`: sekali, idempoten. Menyimpan `baseRoll` dan `roll = GameRules.finalRoll(base, bonus)` (maksimal 6).
+6. `resolve`: menambah kartu dan `→ CARD` dalam transaksi yang sama. Gambar kartu dirender sesudahnya (`EvidenceFiles.renderCardImage`) lalu `attachImage`; bila gagal, UI menggambar ulang dari sketsa.
+
+UI mengikuti Flow database. Pada Demo: `rollOrigin = local`.
+
+`rarityTier` tidak disimpan. Nilainya diturunkan dari `stampVariant` oleh `GameRules.tier`, satu tabel dengan backend:
+
+| Dadu | Tier | `stampVariant` |
+|---|---|---|
+| 1–2 | Perunggu | `Terbalik + panah` |
+| 3–4 | Perak | `Rapi` |
+| 5–6 | Emas | `Sayap` |
+
+`MIGRATION_1_2` bersifat non-destruktif: memetakan `demo-tugu-pahlawan` v1 ke `tugu-pahlawan` dan mengganti indeks. Diuji oleh `MigrationTest`.
+
+`MIGRATION_2_3` hanya menambah kolom; kartu sketsa lama mendapat `qualityTier = sketch` dan `baseRoll = roll`. Diuji oleh `MigrationTest`.
+
+### Pemeriksaan foto (`PhotoCheck`)
+
+Fungsi murni atas piksel grayscale (sisi panjang 640). Ambang ada sebagai konstanta bernama di `PhotoCheck.kt`.
+
+| Hasil | Syarat |
+|---|---|
+| `REJECT` | Terlalu gelap/terang, atau variansi Laplacian di bawah ambang (buram/goyang) |
+| `SHARP` | Variansi Laplacian tinggi |
+| `STANDARD` | Selain itu |
+
+Sinyal jalur: `aksara` = OCR ML Kit (model bundled) membaca ≥3 huruf/angka; `pilar` = mayoritas tepi tegak; `tepian` = satu arah tepi dominan; `arus` = arah tepi menyebar. Ini heuristik untuk umpan balik dan bonus, bukan anti-curang.
+
+## HTTP API mode live (S1, target)
+
+Backend FastAPI (`backend/`) sudah mengimplementasikan empat endpoint encounter secara lokal. Android punya interface `EncounterApi` dan `FakeEncounterApi` (debug), tetapi belum punya klien Retrofit.
+
+Aturan umum:
+- Semua JSON UTF-8, versi kontrak 2.
+- `encounterId` adalah UUID dari klien.
+- Mode server ditentukan deployment (`TILAS_MODE=demo|live`), bukan klaim pengguna.
+- Backend menolak titik yang belum diterbitkan dan tidak memercayai phase, hadiah, atau dadu kiriman klien.
+- Setiap request menyertakan `X-Device-Id`: UUID acak per instalasi, tidak terkait identitas pengguna.
 
 | Endpoint | Request | Respons sukses |
 |---|---|---|
 | POST /encounter/start | `{encounterId, placeId}` | `{encounterId, chapterId, narration}` |
 | POST /encounter/observe | `{encounterId, path, qualityTier, detectedSignal}` | `{encounterId, pass, diceBonus, comment}` |
-| POST /encounter/roll | `{encounterId}` | `{encounterId, baseRoll: 1..6, bonus: 0..1, roll: 1..6, rollOrigin: "server"}` |
+| POST /encounter/roll | `{encounterId}` | `{encounterId, baseRoll, bonus, roll, rollOrigin: "server"}` |
 | POST /encounter/resolve | multipart `{encounterId, shareToArchive, cardImage?}` | `{encounterId, card: {id, chapterId, path, stampVariant, rarityTier, evidenceKind, archiveUrl?}}` |
-| POST /encounter/{encounterId}/archive-image | multipart `{cardImage}` (unggahan tertunda setelah resolve) | `{archiveUrl}` |
-| GET /places/{placeId}/archive | query `limit=20` | `{placeId, cards: [{id, senderAlias, path, stampVariant, rarityTier, comment, watermarkedImageUrl, createdAt}]}` |
-| POST /admin/archive/{cardId}/hide | header token admin (hanya di server/env) | `{cardId, hidden: true}` |
 
-- `qualityTier` dan `detectedSignal` dihasilkan HP. Server memvalidasi bentuk data, memberi `diceBonus` maksimal 1, dan membatasi `roll` maksimal 6. Server tidak dapat memverifikasi foto; bonus tidak diklaim anti-curang.
-- `cardImage` (sambungan S3, dihasilkan Anggota A) adalah gambar kartu akhir yang dirender **setelah** undian di fase `CARD`: WebP/JPEG `≤ 50 KB`, tanpa EXIF, sudah berisi watermark Tilas dan cap. Foto mentah tidak pernah dikirim.
-- AI di backend hanya menerima teks (lembar referensi tokoh, nama tempat, `detectedSignal`) dan mengembalikan narasi/catatan singkat. Bila AI gagal atau lambat, server mengembalikan narasi fallback dari fixture.
+Aturan endpoint:
+- `qualityTier` dan `detectedSignal` dihasilkan HP. Server memvalidasi bentuk data, memberi `diceBonus` maksimal 1, dan membatasi `roll` maksimal 6. Server tidak bisa memverifikasi foto, jadi bonus ini tidak diklaim anti-curang.
+- `cardImage` adalah kartu akhir yang dirender setelah undian (`renderCard`, S3): JPEG ≤50 KB, tanpa EXIF, sudah berwatermark. Foto mentah tidak pernah dikirim.
+- AI hanya menerima teks (referensi bab, nama tempat, `detectedSignal`). Bila AI gagal atau lambat, server memakai fallback dari fixture.
 
-400 untuk payload salah, 404 untuk identitas tidak dikenal, 409 untuk urutan salah/identitas dipakai dengan input berbeda, 413 untuk gambar > 50 KB, 422 untuk data tidak valid, 429 untuk rate limit. Respons error `{code, message}`. Retry start, roll, resolve memakai identitas sama dan menghasilkan data stabil. Foto hanya dikirim sesudah consent pratinjau (dengan peringatan agar tidak memotret wajah orang); hapus EXIF dan file sementara. Kunci AI dan token admin hanya di server.
+Kode error:
 
-## Jelajah & Tangkap Landmark (Demo, sudah berjalan)
+| Kode | Arti |
+|---|---|
+| 404 | Identitas tidak dikenal |
+| 409 | Urutan salah, atau identitas dipakai dengan input berbeda |
+| 413 | Gambar > 50 KB |
+| 422 | Payload tidak valid |
+| 429 | Rate limit |
 
-Bagian ini mengikuti [design/exploration-and-capture.md](design/exploration-and-capture.md) dan [ADR-0003](adr/0003-landmark-catalog-and-regions.md). Dibaca oleh `DemoContent.load` (`Content.kt`), divalidasi oleh `LandmarkCatalog.parse`, `Regions.parse` (`Landmarks.kt`) dan `DialogueGraph.validate` (`Dialogue.kt`); `LandmarksTest` memuat berkas asli sehingga konten rusak menggagalkan build. Bab template dibaca dari `fixtures/surabaya-demo-v2.json` (`suara-tertinggal`: Aksara/Pilar, `dua-bayang`: Arus/Tepian); beberapa landmark berbagi satu bab.
+Respons error berbentuk `{code, message}`. Retry dengan identitas sama menghasilkan data yang sama.
 
-### Katalog landmark Demo: `content/places/surabaya-landmarks.json`
-`schemaVersion: 1`, `mode: "demo"`, `snapshot: {source, fetchedAt, license: "ODbL"}`, `landmarks[]`. Landmark: `id`, `name`, `osmId`, `aliases[]`, `lat`, `lon`, `radiusM` (default 50), `kecamatanId`, `category` (`monumen` \| `museum` \| `gedung` \| `jembatan` \| `taman` \| `kapal`), `spriteId`, `keeperId` nullable (Penjaga; null = Burung Pos saja), `dialogueId`, `chapterId` (bab template), `blurb` (satu kalimat netral), `accessNote`, `surveyed: false`, `sources[]` (minimal URL objek OSM). Validator menolak koordinat di luar kecamatan yang disebut, `id` ganda, `surveyed: true`, dan mode selain `demo`. Isi saat ini: 12 landmark di 5 kecamatan, 3 dengan Penjaga.
+## Papan Arsip Bersama (target M3)
 
-### Batas kecamatan: `content/maps/surabaya-kecamatan.geojson`
-FeatureCollection Polygon/MultiPolygon yang disederhanakan, properti `id`, `name`, `osmRelationId`; plus `metadata: {source, fetchedAt, license: "ODbL"}`. Diambil sekali (1 Desember 2026) lewat Nominatim (relasi administratif kecamatan, `polygon_threshold` 0.00025, koordinat dibulatkan 5 desimal; sekitar 52 KB untuk 31 kecamatan), tidak pernah dari Overpass/Nominatim saat bermain.
-
-### Dialog VN: `content/dialogue/<dialogueId>.json`
-`schemaVersion: 1`, `id`, `start` (id node), `nodes{}`. Teks dan label boleh memakai `{place}` (diisi nama landmark). Node: `speaker` (`burung-pos` \| `penjaga`), `portrait` (id ekspresi), `text`, lalu `next` (id node) atau `choices[]: {label, next}`, atau `path` (id jalur pengamatan, mengakhiri dialog dan memanggil `choose(path)`). Opsional `aiLine: true` di satu node: backend boleh mengganti teks node itu dengan satu kalimat AI text-only; teks lokal tetap fallback. Validator menolak node tak terjangkau, `next` yang hilang, dan dialog tanpa akhir `path`.
-
-### Room v2 (Demo, sudah berjalan)
-- Encounter: unik per `(mode, placeId)`, bukan `(mode, chapterId)`. `GameDao.encounter(placeId)`; landmark aktif dipilih pemain di peta (`GameViewModel.selected`).
-- Card: unik per `encounterId`; indeks `(mode, chapterId, path)` dihapus karena dua landmark boleh memakai bab dan jalur yang sama. "Tertangkap" = ada kartu untuk `placeId` (`GameDao.observeCaptured`, join kartu ↔ encounter); progres kecamatan dan kabut dihitung oleh `Progress.of`, tanpa kolom status baru.
-- `MIGRATION_1_2` non-destruktif: memetakan `demo-tugu-pahlawan` v1 ke `tugu-pahlawan` dan mengganti indeks. Diuji oleh `MigrationTest` (skema `android/app/schemas/.../2.json`).
+Galeri kartu per landmark. Pemain memilih per kartu apakah kartunya dibagikan. Bentuk endpoint, penyimpanan, dan moderasi ditetapkan bersama implementasinya (tiket M3 14–16).
 
 ## Offline pada mode live
 
-Mengikuti [ADR-0002](adr/0002-live-outcomes-require-network.md): `STAMP` dan `CARD` membutuhkan backend. Jika roll request timeout, retry dengan ID sama untuk membaca hasil. Tidak ada penyelesaian lokal di mode live. Yang boleh diantrekan hanya unggahan gambar arsip setelah resolve berhasil (`archiveUploadPending = true`), dan Album lokal tidak pernah ditimpa oleh antrean ini. Mode Demo di build debug tetap memakai dadu lokal sesuai [ADR-0001](adr/0001-debug-demo-and-live-boundary.md).
+Mengikuti [ADR-0002](adr/0002-live-outcomes-require-network.md):
+- `STAMP` dan `CARD` membutuhkan backend. Jika roll timeout, retry dengan ID sama untuk membaca hasil.
+- Tidak ada penyelesaian lokal di mode live.
+- Yang boleh diantrekan hanya unggahan gambar arsip setelah kartu selesai. Album lokal tidak pernah ditimpa antrean ini.
+- Mode Demo di build debug tetap memakai dadu lokal ([ADR-0001](adr/0001-debug-demo-and-live-boundary.md)).

@@ -2,7 +2,7 @@ name: Device acceptance
 on:
   workflow_dispatch:
   push:
-    branches: ['codex/b-backend-content-visual', 'codex/b-playability-validation']
+    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -44,4 +44,4 @@ jobs:
         if: always()
         with:
           name: device-evidence
-          path: docs/evidence-art/
+          path: docs/evidence/

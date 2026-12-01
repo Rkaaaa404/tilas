@@ -1,6 +1,6 @@
 # Tilas · Kantor Pos Halimun — Blueprint Produksi (SSOT)
 
-> **Status:** Single Source of Truth (SSOT) untuk produksi aplikasi Android & Backend, cakupan kerja tim **2 pengembang (Edisi Surabaya)**; M1–M2 selesai, sisa M3–M5 dijadwalkan 5 minggu (§7).
+> **Status:** Single Source of Truth (SSOT) untuk produksi aplikasi Android & Backend, cakupan kerja tim **2 pengembang (Edisi Surabaya)**. Status milestone ada di §7; hasil uji aktual di [test-results.md](test-results.md).
 >
 > - Kamus istilah domain & pemetaan kode: [../GLOSSARY.md](../GLOSSARY.md)
 > - Kontrak skema JSON, Room DB, dan HTTP API: [data-contract.md](data-contract.md)
@@ -11,13 +11,14 @@
 
 ## 1. Apa yang Dibangun
 
-*Sang Lupa* menyebarkan *Halimun* (kabut lupa) yang melunturkan surat-surat pembawa ingatan sejarah dan legenda kota. Pemain berperan sebagai **Lelana** (kurir pengembara Kantor Pos Halimun), ditemani maskot **Burung Pos**, yang berjalan ke lokasi nyata di Surabaya untuk mengantarkan dan memulihkan **dua surat utama**:
-1. **Bab Sejarah (*Suara yang Tertinggal*)** — **Bung Tomo** (tema peringatan perjuangan 10 November Surabaya).
-2. **Bab Legenda (*Dua Bayang di Satu Kota*)** — **Sura dan Baya** (tema legenda asal-usul Surabaya).
+*Sang Lupa* menyebarkan *Halimun* (kabut lupa) yang melunturkan surat-surat pembawa ingatan sejarah dan legenda kota. Pemain berperan sebagai **Lelana** (kurir pengembara Kantor Pos Halimun), ditemani maskot **Burung Pos**, yang berjalan ke landmark nyata di Surabaya untuk memulihkan surat-surat yang luntur. Setiap landmark memakai satu dari tiga **bab template**:
+1. **Sejarah (*Suara yang Tertinggal*)**: tema perjuangan 10 November Surabaya.
+2. **Legenda (*Dua Bayang di Satu Kota*)**: legenda Sura dan Baya.
+3. **Jejak Sudut Kota**: landmark sehari-hari (kampus, taman, pasar, stasiun), cerita netral tanpa tokoh.
 
 Setiap surat meminta pemain memperhatikan sesuatu di lokasi nyata melalui kamera (**Pengamatan**), menyibak kabut dari amplop dan mengundi kualitas stempel pos dengan mengocok ponsel (**Tera Cap**), lalu mengecap dan menyimpan **Kartu Pos** dua sisi ke dalam **Album** lokal serta membagikannya ke **Papan Arsip Bersama** lokasi tersebut. Target satu pertemuan adalah **2–4 menit** setelah tiba di titik lokasi.
 
-**Arah gamifikasi (Demo berjalan sejak 1 Desember 2026):** permainan berkembang menjadi penjelajah peta bergaya *Pokémon GO*. Peta Surabaya menjadi beranda dan tertutup **Kabut Halimun** per kecamatan. Pemain berjalan ke **landmark** nyata, berbincang lewat **dialog bergaya visual novel** dengan Burung Pos atau **Penjaga** landmark, lalu **menangkap** landmark itu melalui loop surat di bawah. **Kartu pos menjadi bukti tangkap.** Setiap tangkapan menyibak kabut kecamatannya dan memunculkan bangunan pixel-art berwarna di peta, dan menu **Wilayah** merekap progres 31 kecamatan. Detail: [design/exploration-and-capture.md](design/exploration-and-capture.md) dan [ADR-0003](adr/0003-landmark-catalog-and-regions.md).
+**Arah gamifikasi (Demo berjalan sejak 1 Desember 2026):** permainan berkembang menjadi penjelajah peta bergaya *Pokémon GO*. Peta Surabaya menjadi beranda dan tertutup **Kabut Halimun** per kecamatan (44 landmark, minimal satu di setiap 31 kecamatan). Pemain berjalan ke **landmark** nyata, berbincang lewat **dialog bergaya visual novel** dengan Burung Pos atau **Penjaga** landmark, lalu **menangkap** landmark itu melalui loop surat di bawah. **Kartu pos menjadi bukti tangkap.** Setiap tangkapan menyibak kabut kecamatannya dan memunculkan bangunan pixel-art berwarna di peta, dan menu **Wilayah** merekap progres 31 kecamatan. Detail: [design/exploration-and-capture.md](design/exploration-and-capture.md) dan [ADR-0003](adr/0003-landmark-catalog-and-regions.md).
 
 ---
 
@@ -25,19 +26,19 @@ Setiap surat meminta pemain memperhatikan sesuatu di lokasi nyata melalui kamera
 
 | Syarat / Fitur | Tindakan Pemain → Akibat dalam Permainan | Bukti Saat Penilaian / Demo |
 |---|---|---|
-| **GPS, Peta OSM, Geofence** (`ArrivalGate`) | Berjalan ke titik lokasi membuka amplop surat yang terkunci (2 pembacaan GPS segar berturut-turut dalam radius `≤ 50 m`, akurasi `≤ 25 m`). | Panel lokasi menampilkan jarak, akurasi, dan status unlock; simulator lokasi tersedia pada build debug untuk demo di dalam kelas. |
+| **GPS, Peta OSM, Geofence** (`ArrivalGate`) | Berjalan ke titik lokasi membuka amplop surat yang terkunci (2 pembacaan GPS segar berturut-turut dalam radius `≤ 50 m`, akurasi `≤ 25 m`). | Lembar landmark menampilkan jarak, jumlah bacaan, dan status GPS; Teleport debug untuk demo di dalam kelas. |
 | **Sensor 1: GPS** | Mengubah fase pertemuan dari `MAP` → `ARRIVED` dan membuka tombol **Buka surat**. | Rekaman/demo transisi posisi dari luar radius ke dalam radius hingga surat terbuka. |
 | **Sensor 2: Kamera** (`CameraX` + On-Device Verification) | Memotret objek publik sesuai jalur pengamatan (*Aksara* atau *Bentuk*) → diverifikasi **on-device (0 token AI)** → memberi **bonus +1 angka dadu cap**. Foto dibersihkan dari EXIF dan dikompresi; **Watermark Kartu Pos Tilas** beserta cap ditempel di fase `CARD` setelah dadu diundi. | Pratinjau foto, indikator kualitas (*Jejak Sangat Jelas ★*), pengambilan ulang bila gelap/blur, fallback sketsa, dan hasil foto ber-watermark di kartu pos. |
 | **Sensor 3: Akselerometer** (`ShakeDetector`) | Mengocok ponsel saat fase **Tera Cap** (`STAMP`) memicu tepat satu lemparan dadu pengundi tingkat kelangkaan (*rarity*) Cap Pos. | Indikator puncak kocokan dan hasil dadu yang stabil/idempoten; tombol ketuk aksesibel menggunakan transaksi yang sama. |
-| **Penyimpanan Lokal** (`Room`) | Fase surat, pilihan jalur, hasil dadu, dan Kartu Pos di Album bertahan meskipun aplikasi di-*force-stop* atau perangkat di-restart. | Uji *force-stop* (`scripts/process_restart_smoke.py`) saat offline maupun online. |
+| **Penyimpanan Lokal** (`Room`) | Fase surat, pilihan jalur, hasil dadu, dan Kartu Pos di Album bertahan meskipun aplikasi di-*force-stop* atau perangkat di-restart. | Uji tutup/buka database dan recreate Activity (`PersistenceTest`, `OfflineJourneyTest`), plus force-stop manual di HP. |
 | **Nilai Tambah: AR & AI (Text-Only)** | Sprite 2D pixel-art tokoh & Burung Pos berdiri di bidang lantai nyata (ARCore/SceneView dengan fallback 2D); **AI di backend khusus untuk narasi & dialog teks (hemat token)**. | Demo sprite berdiri dengan bayangan di lantai, teks narasi kontekstual lokasi, dan fallback narasi lokal saat offline. |
 | **Nilai Tambah: Papan Arsip Bersama** (`Retrofit` + Backend) | Kartu pos terkompresi (`≤ 50 KB`) ber-watermark Tilas diunggah ke titik lokasi agar pemain lain dapat melihat galeri jejak Lelana sebelumnya. | Buka tab Papan Arsip Bersama di suatu titik lokasi dan tampilkan kartu pos ber-watermark kiriman pemain lain. |
 
 ---
 
-## 3. Dua Bab Surat Edisi Surabaya & Kandidat Lokasi (Pusat Kota & Area ITS)
+## 3. Bab Surat Edisi Surabaya & Kandidat Lokasi Survei
 
-Untuk memudahkan survei dan pengujian lapangan bagi tim di Surabaya (termasuk di area kampus **ITS Sukolilo**), setiap bab memiliki kandidat lokasi utama dan kandidat area kampus:
+Dua bab bertokoh di bawah menjadi inti cerita. Bab ketiga, **Jejak Sudut Kota** (`sudut-kota`, jalur Aksara/Tepian), dipakai landmark sehari-hari tanpa tokoh ([ADR-0003](adr/0003-landmark-catalog-and-regions.md)). Kandidat lokasi survei untuk mode live:
 
 | Bab & Tokoh | Kandidat Lokasi Survei | Dua Jalur Pengamatan (`OBSERVE`) | Hasil Kartu Pos & Tera Cap (`STAMP` → `CARD`) |
 |---|---|---|---|
@@ -46,7 +47,7 @@ Untuk memudahkan survei dan pengujian lapangan bagi tim di Surabaya (termasuk di
 
 ### Aturan Survei & Batas Area
 - **Katalog Terkurasi (`content/places/surabaya-live.json`):** Hanya titik di Kota Surabaya yang sudah disurvei lapangan (koordinat berdiri aman, akurasi GPS, akses publik, dua objek permanen terlihat, batas poligon kota di `SurveyCatalog.kt`) yang diterbitkan ke mode `live`.
-- **Mode Demo (`content/fixtures/surabaya-demo.json` & `geofence-demo.json`):** Digunakan untuk pengujian offline dan demo di dalam ruang kelas melalui database terpisah (`tilas-demo.db`) sesuai [ADR-0001](adr/0001-debug-demo-and-live-boundary.md).
+- **Mode Demo (`content/fixtures/surabaya-demo-v2.json` + `content/places/surabaya-landmarks.json`):** Titik snapshot OSM yang belum disurvei, untuk pengujian dan demo di kelas melalui database terpisah (`tilas-demo.db`) sesuai [ADR-0001](adr/0001-debug-demo-and-live-boundary.md).
 
 ---
 
@@ -76,13 +77,13 @@ Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([de
 - **Narator:** Burung Pos di semua landmark, Penjaga orisinal di 2–3 landmark unggulan. Teks dialog berasal dari berkas lokal; AI text-only opsional dengan fallback.
 - **Katalog Demo:** koordinat landmark dari snapshot OSM (belum disurvei, khusus build debug) dan batas 31 kecamatan dari snapshot OSM (relasi administratif kecamatan) ([ADR-0003](adr/0003-landmark-catalog-and-regions.md)).
 - **Momen tangkap layar penuh:** kabut tersobek, lalu kartu muncul dengan sinar dan hentakan cap, lalu kartu bisa diputar 3D (seret ke segala arah, ketuk dua kali untuk membalik).
-- **Kedatangan:** GPS nyata (`ArrivalGate`, lokasi mock ditolak) atau tombol *Teleport · debug* yang memberi dua bacaan simulasi. Kamera `OBSERVE` masih memakai fallback sketsa.
+- **Kedatangan:** GPS nyata (`ArrivalGate`, lokasi mock ditolak) atau tombol *Teleport · debug* yang memberi dua bacaan simulasi.
 - Aturan tetap tidak berubah: hasil live diputuskan server, tidak ada kunci di APK, pedoman budaya.
 
 ### Detail Setiap Tahap & Interaksi
-1. **Meja Pos & Peta (`MAP`):** Pemain mengambil surat, melihat pin lokasi di peta MapLibre OSM (atau daftar pengganti bila tile offline), jarak aktual, catatan akses, serta pratinjau jumlah kartu di **Papan Arsip Bersama** titik tersebut.
+1. **Peta (`MAP`):** Pemain memilih landmark di peta diorama (atau lewat Menu Wilayah), melihat jarak aktual, catatan akses, dan pintu ke **Papan Arsip Bersama** landmark tersebut.
 2. **Validasi Kedatangan (`ARRIVED`):** `ArrivalGate` memvalidasi dua pembacaan GPS segar berurutan di dalam radius `50 m` dengan akurasi `≤ 25 m`. Setelah status `ARRIVED` tersimpan di Room, keluar dari radius atau me-restart aplikasi tidak mengunci ulang surat tersebut.
-3. **Amplop & Pertemuan AR (`ENVELOPE`):** Membuka amplop dan menempatkan sprite billboard 2D dengan bayangan elips di lantai nyata (ARCore/SceneView). Bila bidang tidak terdeteksi atau perangkat tidak mendukung ARCore, tombol **"Lanjut 2D"** menampilkan sprite di atas kamera/ilustrasi dengan aset yang sama. Narator AI membawakan pengantar singkat berdasarkan lokasi dan lembar referensi tokoh. *Rencana:* tahap ini muncul otomatis saat tiba sebagai **dialog VN** (potret Burung Pos/Penjaga, teks mesin ketik, pilihan yang berujung pada jalur pengamatan).
+3. **Amplop & Pertemuan AR (`ENVELOPE`):** Membuka amplop dan menempatkan sprite billboard 2D dengan bayangan elips di lantai nyata (ARCore/SceneView). Bila bidang tidak terdeteksi atau perangkat tidak mendukung ARCore, tombol **"Lanjut 2D"** menampilkan sprite di atas kamera/ilustrasi dengan aset yang sama. Setelah adegan ini, **dialog VN** (potret Burung Pos/Penjaga, teks mesin ketik, pilihan) membawakan pengantar dan berujung pada jalur pengamatan. Narator AI text-only opsional di mode live.
 4. **Pengamatan On-Device & Watermark (`OBSERVE`):**
    - Pemain memilih satu dari dua sudut pandang pengamatan pada bab tersebut, lalu memotret objek dengan `CameraX`.
    - **Verifikasi On-Device (Tanpa LLM Vision / 0 Token AI):**
@@ -156,15 +157,9 @@ sequenceDiagram
 | **UI & Cap Pos** | Amplop tertutup/terbuka, dadu 6 sisi, 2 pin peta, 4 motif cap (*Aksara, Pilar, Arus, Tepian*) × 3 tier kelangkaan (*Perunggu/Terbalik, Perak/Rapi, Emas/Sayap*). | Status dibedakan dengan warna, bentuk, dan label teks Compose yang mendukung penskalaan ukuran huruf. |
 | **Kartu Pos & Watermark** | Bingkai kartu pos `320×200 px` (rasio `8:5`), 4 sketsa fallback, template overlay watermark `TILAS · KANTOR POS HALIMUN`, dan 1 komposisi panorama gabungan 2 kartu. | Kompresi akhir kartu pos foto `≤ 50 KB` (WebP/JPEG) dengan watermark dan cap terbaca jelas. |
 
-**Rencana aset Jelajah & Tangkap** ([design/exploration-and-capture.md](design/exploration-and-capture.md#aset-visual-rencana)):
+Aset lapisan Jelajah & Tangkap (sprite landmark per kategori, Penjaga, kabut peta): [design/exploration-and-capture.md](design/exploration-and-capture.md#aset-visual).
 
-| Paket Aset | Spesifikasi | Syarat Diterima |
-|---|---|---|
-| **Sprite Landmark** | 5 sprite generik per kategori (`monumen`, `museum`, `gedung`, `jembatan`, `taman`) + sprite khusus landmark unggulan; masing-masing versi berwarna dan versi abu-abu terkunci. | Terbaca di zoom peta kota, nearest-neighbor, palet ≤16 warna. |
-| **Penjaga** | 2–3 karakter orisinal: potret VN besar (beberapa ekspresi) + sprite peta kecil. | Bukan tokoh nyata/religius; dicatat di `art/credits.csv`. |
-| **Kabut Halimun (peta)** | Tekstur kabut berulang untuk lapisan kecamatan. | Tidak menutupi label dan posisi pemain. |
-
-- **Palet Warna Utama:** Kertas Krem `#F4E8CE`, Tinta `#20333D`, Merah Cap `#A23A35`, Hijau Peta `#49766B`, Aksen Emas Cap Sayap `#C8963E`.
+- **Palet warna:** lihat [PRODUCT.md](../PRODUCT.md#brand-commitments).
 - Semua sumber dan lisensi aset wajib dicatat di [../art/credits.csv](../art/credits.csv).
 
 ---
@@ -220,7 +215,7 @@ Setiap anggota memiliki file secara utuh, sehingga keduanya hanya bergantung sat
 |---|---|---|
 | **M1. Fondasi & Putaran Offline** | Instalasi bersih → alur surat Demo offline dari `MAP` sampai `CARD` & `Album` tersimpan di Room dan tahan *force-stop* / restart. | **SELESAI** ([test-results.md](test-results.md)) |
 | **M2. Peta OSM Gratis, GPS & Sensor Kocok** | Peta MapLibre OSM, lokasi foreground `LocationManager`, `ArrivalGate` (2 pembacaan valid), `ShakeDetector` (3 puncak), validator `SurveyCatalog` & `AliasMatcher`, CI GitHub Actions. | **SELESAI** ([design/m2-foundation.md](design/m2-foundation.md)) |
-| **M3. Kamera On-Device, Watermark, AR/2D, Backend & Survei** | Room schema v2, integrasi `CameraX` + verifikasi on-device (OCR/Edge/Blur) + bonus dadu + kompresi & watermark Tilas, adegan AR/2D bab 1, backend FastAPI (deployment demo) + Text AI + endpoint Papan Arsip Bersama, survei lapangan titik Bab 1. | **BERIKUTNYA (Aktif)** |
+| **M3. Jelajah, Kamera On-Device, AR/2D, Arsip & Survei** | Selesai: Room v3 per landmark, konten v2, lapisan Jelajah & Tangkap (44 landmark, kabut, dialog VN, Wilayah), backend FastAPI lokal + narator opsional, `CameraX` + verifikasi on-device + bonus dadu + kartu foto ber-watermark. Berjalan: adegan AR/2D, Papan Arsip Bersama. Belum: klien Retrofit/mode live, survei lapangan. | **AKTIF** |
 | **M4. Bab Kedua, Haptic Stamp, Panorama & Katalog Live** | Konten Bab 2 (*Sura & Baya*), 4 motif cap × 3 tier rarity, *long-press haptic stamp*, panorama 2 kartu, penerbitan koordinat hasil survei Surabaya/ITS di `surabaya-live.json`. | Direncanakan |
 | **M5. Pengujian Perangkat Fisik & Penyerahan FP** | Uji lapangan di HP fisik, verifikasi keamanan APK (0 kunci API di APK), video demo 3 menit, laporan uji akhir, dan rilis APK. | Direncanakan |
 

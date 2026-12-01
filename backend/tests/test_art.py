@@ -24,7 +24,7 @@ def test_sprite_frames_are_crisp_and_feet_aligned(sprite):
 
 def test_observation_family_is_complete_and_density_independent():
     for name in ['sign','pillar','flow','edge']:
-        image=Image.open(ROOT/f'android/app/src/main/res/drawable-nodpi/observation_{name}.png')
+        image=Image.open(ROOT/f'android/app/src/main/res/drawable-nodpi/observation_{name}.webp')
         assert image.size==(640,320)
         assert image.mode=='RGB'
 

@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (bekukan sambungan)
 
-**Status:** ready-for-agent
+**Status:** claimed: Rayka (A)
 
 **Owner:** Anggota A (Rayka)
 
@@ -15,3 +15,5 @@
 - [ ] Diuji di HP fisik bernama (yang mendukung ARCore dan, bila ada, yang tidak)
 
 ## Comments
+
+- 2026-12-01: Mulai dikerjakan untuk semua landmark (Penjaga atau Burung Pos), bukan hanya Bab 1.

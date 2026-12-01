@@ -1,76 +1,73 @@
 # Tilas: agent guide
 
-Mobile Programming final project: **Tilas · Kantor Pos Halimun**, a location-based Android adventure game (Kotlin + Jetpack Compose + MapLibre OSM + ARCore/SceneView) with GPS, camera (on-device verification + watermarked postcards) and accelerometer gameplay, a text-only AI narrator and pixel-art AR sprites.
-- **Production Blueprint (SSOT):** [docs/BLUEPRINT.md](docs/BLUEPRINT.md)
-- **Domain Glossary (SSOT):** [GLOSSARY.md](GLOSSARY.md)
-- **Data & API Contract (SSOT):** [docs/data-contract.md](docs/data-contract.md)
-- **Academic Proposals:** [idea-id.md](idea-id.md) / [idea-en.md](idea-en.md) (kept in sync)
+Tilas · Kantor Pos Halimun is the final project for the Mobile Programming course. It is a location-based Android map explorer built with Kotlin, Jetpack Compose, and MapLibre:
+- Surabaya is fogged per kecamatan.
+- The player walks to real landmarks, talks with the Burung Pos or a Penjaga in VN dialogue, observes one detail, shakes the phone for Tera Cap, and captures the landmark as a postcard.
 
-**Always load the `tilas` skill**: its rules override generic skill advice.
+**Running now (debug Demo):**
+- The map, fog, and 44 landmarks.
+- GPS `ArrivalGate` plus a Teleport debug button.
+- VN dialogue, camera observation with on-device checks (sketch fallback), `ShakeDetector`, capture, Wilayah, and Album, all on Room v3.
+- A local FastAPI backend.
 
-This folder is its own project inside `D:\main\Documents`. Follow `D:\main\Documents\AGENTS.md` (no Documents-wide git, keep nested repos intact).
+**In progress (M3):**
+- An AR/2D envelope scene.
+- The Shared Archive, running as a Cloudflare Worker.
 
-## Skill routing by phase
+**Not yet built:** live mode (an HTTP client to the backend) and surveyed points.
 
-Project skills live in `.claude/skills/` (provenance and local changes: `.claude/skills/SOURCES.md`).
+Single sources of truth (read before changing their area):
+- [docs/BLUEPRINT.md](docs/BLUEPRINT.md): scope, the 6-phase flow, team split, and milestone status.
+- [GLOSSARY.md](GLOSSARY.md): terms and code identifiers.
+- [docs/data-contract.md](docs/data-contract.md): content JSON, Room, and HTTP.
+- [docs/adr/](docs/adr/): decisions. ADR-0001 is the debug Demo boundary; ADR-0003 is the landmark catalog.
+- [docs/test-results.md](docs/test-results.md): what was actually verified, and on which device.
 
-| Phase | Use | What it does here |
-|---|---|---|
-| **Discover** | `grilling` + `domain-modeling` (use together) | Interview the team about a feature. `domain-modeling` writes `GLOSSARY.md` and ADRs in `docs/adr/` as decisions settle. |
-| **Design** | `game-docs` | GDD and feature notes in `docs/design/`, starting from the proposal. |
-| | `architect` | Two sketches of types and modules, pick one, before non-trivial code. |
-| | `impeccable` | Visual direction and critique for non-game screens (reads `PRODUCT.md`). |
-| | `game-ui-ux`, `game-feel`, `rpg`, `dialogue-systems` | Game HUD, juice, stats/dice/loot numbers, AI-narrator dialogue flow. |
-| **Spike** | `prototype-fast` | Throwaway answer to one question (shake threshold, sprite scale). Lives in `prototypes/`. |
-| **Plan** | `to-tickets` | Tracer-bullet tickets in `docs/tickets/` (see `docs/agents/issue-tracker.md`). |
-| **Build** | `android-dev` (always) + `compose`, `kotlin-coroutines`, `kotlin-flows`, `android-data-layer`, `android-retrofit`, `camerax`, `android-permissions-security` | Android implementation. |
-| | `ar-pixel-sprites`, `sensor-shake` | Project-specific AR rendering and shake input. |
-| | `create-game-assets` | Sprite sheets, palette, manifests; validate with its scripts. |
-| | `tdd` + `testing-setup` | Test-first for pure game logic; Android test tooling. |
-| | `ponytail` (always on) + `tilas-principles` | Smallest complete change; prove it works, fix root causes, boundary discipline, experience first. |
-| **Review** | `ponytail-review` | The project's code review (correct → safe → load → tested → fast → lean). |
-| | `opengame-playability` | OpenGame-inspired asset wiring, runtime visual checks, and complete Demo/restart acceptance; local adaptation for Android. |
-| | `impeccable` (`critique`, `audit`, `polish`) | UI quality pass on device screenshots. |
-| | `compose` (`references/performance.md`) | Jank and recomposition problems. |
-| **Debug** | `diagnosing-bugs` + `android-debugging` | Feedback loop first; Logcat, ANR, profiler. |
-| **Handoff** | `handoff` | Hand a session to a teammate or a fresh agent. |
+**Always load the `tilas` skill.** Its rules override generic skill advice.
 
-## Precedence (when skills disagree)
+This folder is its own project inside `D:\main\Documents`. Follow `D:\main\Documents\AGENTS.md` (no git across all of Documents; keep nested repos intact).
 
-1. `tilas` rules beat everything else (server decides outcomes, no secrets in the APK, cultural guardrails).
-2. `ponytail` beats `architect` and the gamedev skills on scope: sketch and build only what the current ticket needs.
-3. `tdd` applies to pure domain logic (dice resolver, geofence math, OSM/hero mapping, shake detector). `prototype-fast` spikes are exempt. AR, camera and GPS behaviour is verified on a real device (`tilas-principles` §1), not with mocks.
-4. `game-ui-ux` owns the encounter view and HUD. `impeccable` owns non-game screens and final polish. Material 3 applies to non-game screens; the pixel-art brief in `PRODUCT.md` wins on look.
-5. `ponytail-review` is the default review. Claude Code's built-in `/code-review` and `/simplify` are hidden from the model here and stay available only when typed (optional second pass).
-6. Overlapping global skills are switched off for this folder in `.claude/settings.json` (`skillOverrides`): `karpathy-guidelines` (→ `ponytail` + `tilas-principles`), `design-dna` (→ `impeccable`), and the web/video skills (Vercel, Next.js, Tailwind, Remotion, bang-motion) that don't apply to a native Android app. Your global setup is unchanged; other folders still see them.
+## Skill routing
 
-## Engine-skill mapping
+Project skills live in `.claude/skills/`. Provenance is in `.claude/skills/SOURCES.md`.
 
-The gamedev skills mention engine skills that aren't installed. Map them like this:
-
-| Mentioned | Use here |
+| Phase | Use |
 |---|---|
-| `godot-*`, `unity-*`, `phaser-*`, `pixijs-*`, `threejs-*`, `roblox-*` | `android-dev` + `compose` (UI), `ar-pixel-sprites` (3D scene) |
-| `save-systems` | `android-data-layer` (Room) |
-| `input-systems` | `sensor-shake` (shake), Compose input (taps) |
-| `camera-systems`, `shader-programming` | `ar-pixel-sprites` (the AR camera is the phone; effects are material parameters) |
-| `performance-optimization` | `compose` (performance reference), `android-debugging` (profiler) |
-| `level-design` | `tilas` (point placement on real places) |
-| `audio-design` | not installed; add it back when sound work starts |
-| `game-jam`, `steam-publish`, `itch-publish`, `roguelike`, `visual-novel`, `game-ai`, `router` | not used |
+| Discover | `grilling` + `domain-modeling` (writes `GLOSSARY.md` and ADRs) |
+| Design | `architect` (two sketches before non-trivial code); `impeccable` for non-game screens; `game-ui-ux`, `game-feel`, `dialogue-systems` for the HUD, juice, and VN flow |
+| Plan | `to-tickets` (user-typed only) → `docs/tickets/` |
+| Build | `android-dev` (always) plus `compose`, `kotlin-coroutines`, `kotlin-flows`, `android-data-layer`, `android-retrofit`, `camerax`, `android-permissions-security`; `ar-pixel-sprites`, `sensor-shake`; `create-game-assets` for art |
+| Test | `tdd` for pure logic; `testing-setup` for Android tooling |
+| Always | `ponytail` (smallest complete change) + `tilas-principles` (prove it works, root causes, boundaries) |
+| Review | `ponytail-review` |
+| Debug | `diagnosing-bugs` + `android-debugging` |
+| Handoff | `handoff` (user-typed only) |
 
-## Agent skills
+When a gamedev skill names an engine skill that isn't installed (Godot, Unity, …), use `android-dev` + `compose` for UI and `ar-pixel-sprites` for the 3D scene.
 
-### Issue tracker
+## Precedence
 
-Local markdown tickets under `docs/tickets/`. See `docs/agents/issue-tracker.md`.
+1. `tilas` rules beat everything else: the server decides live outcomes, no secrets go in the APK, and the cultural guardrails apply.
+2. `ponytail` beats `architect` and the gamedev skills on scope.
+3. `tdd` covers pure domain logic (dice, geofence math, photo checks, shake detector). Verify AR, camera, and GPS on a named physical device, not with mocks.
+4. `game-ui-ux` owns the HUD and capture screens. `impeccable` owns non-game screens and final polish. On look, the pixel-art brief in `PRODUCT.md` wins.
+5. Built-in `/code-review` and `/simplify` stay user-typed only. Overlapping global skills (web, video, `karpathy-guidelines`, `design-dna`) are switched off here in `.claude/settings.json`.
 
-### Domain docs
+## Tickets and domain docs
 
-Single-context: `GLOSSARY.md` and `docs/adr/` at this folder's root, created lazily. See `docs/agents/domain.md`.
+- Tickets are local markdown files under `docs/tickets/`; see `docs/agents/issue-tracker.md`.
+- `GLOSSARY.md` and `docs/adr/` are the domain docs; see `docs/agents/domain.md`.
 
 ## Commands
 
-Android app code now lives in `android/` (single module for the current milestone). From that directory use `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` (Windows: `.\gradlew.bat`), and `./gradlew connectedDebugAndroidTest` with an emulator/device. Install `app/build/outputs/apk/debug/app-debug.apk` using `adb install -r`.
+From `android/`:
 
-Current user-directed scope and the debug-only offline exception are recorded in `docs/adr/0001-debug-demo-and-live-boundary.md`. See `README.md`, `docs/BLUEPRINT.md`, and `docs/test-results.md` for actual verification; field GPS/shake/AR claims still require a named physical device.
+```
+./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest
+```
+
+On Windows, use `.\gradlew.bat`. Instrumented tests on a connected device run with `bash scripts/device_acceptance.sh` from the repo root.
+
+- Backend tests: `py -m pytest -c backend/pytest.ini backend/tests -q`.
+- Archive Worker: `cd archive-worker && npx vitest run`.
+- Cloudflare: use `cf.cmd` or Wrangler. A bare `cf` here is Cloud Foundry.

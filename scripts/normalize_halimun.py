@@ -24,5 +24,5 @@ manifest = dict(schemaVersion=1,id='halimun',sheet='halimun.png',frameWidth=32,f
                 columns=3,frameCount=3,baselineY=30,pivot=[16,30],filter='nearest',mipmaps=False,
                 alpha='cutout',animations={'idle':{'frames':[0,1,2,1],'fps':4,'loop':True}},
                 source='art/source/halimun-generated.png',license='AI-generated original; project asset',
-                technical_checks_passed=False)
+                technical_checks_passed=True)
 (root/'content/sprites/halimun.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')

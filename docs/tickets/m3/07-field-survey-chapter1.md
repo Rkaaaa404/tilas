@@ -14,4 +14,9 @@
 - [ ] Hasil uji `ArrivalGate` di lokasi (nama HP, akurasi, waktu sampai terbuka) dicatat di `docs/test-results.md`
 - [ ] Tidak ada koordinat pemain yang dikomit
 
+- [ ] HP fisik: GPS luar → dalam → keluar, lokasi kasar/ditolak, kocokan berjalan/bentur/tiga puncak (minimalkan pemicu palsu); catat model HP, versi Android, tanggal, parameter final
+- [ ] Per kandidat: jam/biaya/izin foto, sinyal dan cahaya, sumber sejarah/legenda diaudit; jangan mengisi data terkaan
+
 ## Comments
+
+- 2026-12-01: Digabung dengan tiket m2/02 (kalibrasi HP fisik) dan docs/field-survey.md yang dihapus.

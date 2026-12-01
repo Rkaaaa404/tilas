@@ -1,0 +1,46 @@
+{
+ "schemaVersion": 1,
+ "id": "pos-landmark",
+ "start": "a",
+ "nodes": {
+  "a": {
+   "speaker": "burung-pos",
+   "portrait": "idle",
+   "text": "Kita sampai di {place}! Banyak orang singgah di sini setiap hari.",
+   "next": "b"
+  },
+  "b": {
+   "speaker": "burung-pos",
+   "portrait": "worried",
+   "text": "Tapi Halimun mulai memudarkan kenangan kecilnya. Suratku untuk tempat ini nyaris kosong.",
+   "next": "c"
+  },
+  "c": {
+   "speaker": "burung-pos",
+   "portrait": "happy",
+   "text": "Bantu aku mengisinya. Simpan nama tempat ini, atau garis batas yang membentuknya?",
+   "choices": [
+    {
+     "label": "Simpan nama · jalur Aksara",
+     "next": "aksara"
+    },
+    {
+     "label": "Simpan batas · jalur Tepian",
+     "next": "tepian"
+    }
+   ]
+  },
+  "aksara": {
+   "speaker": "burung-pos",
+   "portrait": "happy",
+   "text": "Cari papan nama atau tulisan publik di sekitar {place}. Tetap di area yang aman ya.",
+   "path": "aksara"
+  },
+  "tepian": {
+   "speaker": "burung-pos",
+   "portrait": "happy",
+   "text": "Cari tempat dua permukaan bertemu: rumput dan jalan, air dan tanggul. Jangan terlalu dekat ke air.",
+   "path": "tepian"
+  }
+ }
+}

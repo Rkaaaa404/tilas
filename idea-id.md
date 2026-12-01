@@ -82,7 +82,7 @@ Penelitian tentang pendidikan sejarah menemukan bahwa **tidak semua pahlawan nas
 4. **Pengamatan Kamera (`OBSERVE`) + Tera Cap (`STAMP`)** → memotret objek nyata sesuai jalur pengamatan (diverifikasi *on-device* lewat OCR/ketajaman untuk bonus +1 dadu, lalu dikompresi & diberi watermark Kartu Pos Tilas) dan mengocok ponsel (akselerometer) untuk mengundi kelangkaan Cap Pos.
 5. **Kartu Pos & Arsip (`CARD`)** → pemain mengecap kartu (*long-press haptic stamp*), menyimpan **Kartu Pos** dua sisi ke dalam **Album**, dan membagikannya ke **Papan Arsip Bersama** lokasi tersebut.
 
-**Lapisan jelajah & tangkap (rencana, lihat [docs/design/exploration-and-capture.md](docs/design/exploration-and-capture.md)):** alur di atas dibungkus menjadi penjelajah peta bergaya *Pokémon GO*.
+**Lapisan jelajah & tangkap (Demo berjalan sejak 1 Desember 2026, lihat [docs/design/exploration-and-capture.md](docs/design/exploration-and-capture.md)):** alur di atas dibungkus menjadi penjelajah peta bergaya *Pokémon GO*.
 - Peta kota menjadi beranda dan tertutup **Kabut Halimun** per kecamatan.
 - Setiap **landmark** bersejarah adalah satu surat. Tiba di landmark memicu **dialog bergaya visual novel** dengan Burung Pos atau **Penjaga** (karakter orisinal yang mempersonifikasikan tempat itu).
 - Menyelesaikan kartu pos berarti **menangkap** landmark tersebut: kabut kecamatannya tersibak dan bangunan pixel-art berwarna muncul di peta, sehingga kota yang sudah dijelajahi terlihat makin hidup.

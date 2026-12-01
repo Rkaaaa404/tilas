@@ -12,8 +12,8 @@ Dokumen ini adalah **Single Source of Truth (SSOT)** untuk kosakata domain perma
 | **Kantor Pos Halimun** | — | Latar kerangka permainan edisi Surabaya: layanan pos penjaga ingatan kota yang surat-suratnya luntur karena kabut. |
 | **Lelana** | *Player / User* (`senderAlias`) | Peran pemain sebagai pengembara/kurir yang mengantarkan surat ke tempat nyata dan memulihkan arsip ingatan kota. |
 | **Sang Lupa & Halimun** | — | Antagonis abstrak: *Sang Lupa* menyebarkan *Halimun* (kabut lupa) yang melunturkan isi surat dan menahan prangko/cap pos. Tidak pernah berupa hantu, bangsa, atau suku nyata. |
-| **Burung Pos** | `placeholder-postbird` (`sprite`) | Maskot pendamping pembawa suasana ringan/jenaka yang memandu Lelana membuka surat. |
-| **Tokoh Sejarah / Legenda** | `Chapter.figure`, `Chapter.kind` (`"history"` \| `"legend"`) | Sosok pahlawan nasional (misal: *Bung Tomo*) atau tokoh legenda daerah (misal: *Sura dan Baya*) yang kisahnya dipulihkan melalui surat di lokasi terkait. |
+| **Burung Pos** | `Postbird` (`content/sprites/postbird.png`), `speaker = "burung-pos"` | Maskot pendamping pembawa suasana ringan/jenaka yang memandu Lelana membuka surat. |
+| **Bab (template)** | `Chapter` (`id`, `kind`: `"history"` \| `"legend"` \| `"landmark"`) | Cerita dan dua jalur pengamatan yang dipakai bersama oleh beberapa landmark: `suara-tertinggal` (sejarah), `dua-bayang` (legenda Sura & Baya), `sudut-kota` (landmark sehari-hari, tanpa tokoh). |
 
 ---
 
@@ -21,9 +21,9 @@ Dokumen ini adalah **Single Source of Truth (SSOT)** untuk kosakata domain perma
 
 | Istilah Game (UI / Cerita) | Identifier Kode / Data | Arti dalam Domain |
 |---|---|---|
-| **Titik / Pos Tujuan** | `PlaceInfo`, `SurveyPlace`, `GeoPoint` | Lokasi fisik di dunia nyata (dari OpenStreetMap & survei lapangan) tempat sebuah surat dapat dibuka. |
+| **Titik / Pos Tujuan** | `Landmark` (Demo), `SurveyPlace` (live), `GeoPoint` | Lokasi fisik di dunia nyata (dari OpenStreetMap & survei lapangan) tempat sebuah surat dapat dibuka. |
 | **Katalog Live** | `SurveyCatalog` (`content/places/surabaya-live.json`) | Daftar titik lokasi nyata di dalam batas administratif Kota Surabaya (termasuk area kampus ITS Sukolilo) yang telah lulus validasi survei lapangan (`publishedLive = true`). |
-| **Mode Demo** | `mode = "demo"` (`content/fixtures/surabaya-demo.json`, `geofence-demo.json`) | Mode simulasi offline berlabel *Demo* (khusus build debug di `tilas-demo.db`, sesuai [ADR-0001](docs/adr/0001-debug-demo-and-live-boundary.md)) untuk pengujian dan presentasi di dalam ruangan. |
+| **Mode Demo** | `mode = "demo"` (`content/fixtures/surabaya-demo-v2.json`, `content/places/surabaya-landmarks.json`), Teleport debug | Mode berlabel *Demo* dengan hasil lokal (khusus build debug di `tilas-demo.db`, sesuai [ADR-0001](docs/adr/0001-debug-demo-and-live-boundary.md)) untuk pengujian dan presentasi di dalam ruangan. |
 | **Pencocokan Nama / Alias** | `AliasMatcher.normalize()`, `AliasMatcher.match()` | Fungsi murni yang menormalisasi nama jalan/monumen OSM (menghapus tanda baca, awalan *Jalan/Jl./Monumen*, gelar) dan mencocokkannya dengan daftar alias titik tanpa ambiguitas. |
 | **Gerbang Kedatangan (Geofence)** | `ArrivalGate`, `PositionFix`, `ArrivalStatus` | Aturan pembuka surat di foreground: membutuhkan **2 pembacaan GPS segar berurutan** di dalam radius titik (`radiusM`, default `50 m`) dengan akurasi `≤ 25 m`. |
 
@@ -31,16 +31,16 @@ Dokumen ini adalah **Single Source of Truth (SSOT)** untuk kosakata domain perma
 
 ## 3. Alur Pertemuan (6 Fase Pengiriman Surat)
 
-Setiap pengiriman surat direpresentasikan oleh `EncounterEntity` (`Encounter`) yang bergerak maju melalui 6 nilai `enum class Phase`:
+Setiap surat (satu per landmark) direpresentasikan oleh `Encounter` (Room) yang bergerak maju melalui 6 nilai `enum class Phase`. Aksi repository: `arrive`, `openLetter`, `choose`, `useSketch`, `roll`, `resolve` (`GameRepository`).
 
 | Urutan & Fase (`Phase`) | Nama Tahap di UI | Arti & Aturan Transisi |
 |---|---|---|
-| 1. `Phase.MAP` | **Meja Pos / Peta** | Surat sudah diambil (`startEncounter`), tetapi pemain masih berjalan menuju radius titik tujuan. |
-| 2. `Phase.ARRIVED` | **Tiba di Lokasi** | `ArrivalGate` telah memvalidasi 2 pembacaan lokasi di dalam radius. Status ini dikunci (*latched*) di Room sehingga surat siap dibuka (`openEnvelope`). |
-| 3. `Phase.ENVELOPE` | **Amplop & Pertemuan AR/2D** | Amplop dibuka; sprite tokoh & Burung Pos tampil di lantai nyata (ARCore/SceneView atau mode 2D) bersama pengantar **Narator AI (Text-Only)**, dan pemain memilih salah satu jalur pengamatan (`choosePath`). *Rencana:* disajikan sebagai **Dialog VN** dengan Penjaga/Burung Pos ([§5](#5-jelajah--tangkap-landmark-rencana-belum-diimplementasikan)). |
-| 4. `Phase.OBSERVE` | **Jejak Pengamatan** | Pemain mengamati objek nyata sesuai jalur yang dipilih menggunakan kamera (`CameraX`) atau memilih sketsa cadangan (`submitSketch` / `POST /encounter/observe`). |
-| 5. `Phase.STAMP` | **Tera Cap (Stempel Pos)** |*(Menggantikan istilah lama "Duel Dadu / Duel Cap")* Pemain mengocok ponsel (`ShakeDetector`) atau mengetuk tombol untuk mengundi dadu 6 sisi penentu kelangkaan Cap Pos (`rollStamp`). |
-| 6. `Phase.CARD` | **Kartu Pos Selesai** | Pemain menekan-tahan (*long-press haptic stamp*) untuk mengecap dan menyelesaikan surat (`resolveCard`). Menghasilkan `CardEntity` dua sisi di dalam **Album** dan opsional diunggah ke **Papan Arsip Bersama**. |
+| 1. `Phase.MAP` | **Meja Pos / Peta** | Pemain memilih landmark di peta dan masih berjalan menuju radiusnya. Encounter baru dibuat saat tiba. |
+| 2. `Phase.ARRIVED` | **Tiba di Lokasi** | `ArrivalGate` telah memvalidasi 2 pembacaan lokasi di dalam radius. Status ini dikunci (*latched*) di Room (`arrive`) sehingga surat siap dibuka. |
+| 3. `Phase.ENVELOPE` | **Amplop & Pertemuan AR/2D** | Amplop dibuka (`openLetter`). Saat ini berupa **Dialog VN** dengan Burung Pos/Penjaga ([§5](#5-jelajah--tangkap-landmark-demo-sudah-berjalan)) yang berakhir dengan pilihan jalur (`choose`). Adegan AR/2D sprite di lantai sedang dibangun (M3). |
+| 4. `Phase.OBSERVE` | **Jejak Pengamatan** | Pemain mengamati objek nyata sesuai jalur yang dipilih. Kamera `CameraX` (`CameraObserve`) diperiksa di HP oleh `PhotoCheck` lalu `usePhoto`; sketsa cadangan lewat `useSketch`. Mode live: `POST /encounter/observe`. |
+| 5. `Phase.STAMP` | **Tera Cap (Stempel Pos)** | Pemain mengocok ponsel (`ShakeDetector`) atau mengetuk tombol untuk mengundi dadu 6 sisi penentu kelangkaan Cap Pos (`roll`). |
+| 6. `Phase.CARD` | **Kartu Pos Selesai** | Pemain menera cap (`resolve`); landmark tertangkap. Menghasilkan `Postcard` dua sisi di dalam **Album**, opsional dibagikan ke **Papan Arsip Bersama**. Long-press haptic stamp direncanakan (M4). |
 
 ---
 
@@ -48,13 +48,13 @@ Setiap pengiriman surat direpresentasikan oleh `EncounterEntity` (`Encounter`) y
 
 | Istilah Game (UI / Cerita) | Identifier Kode / Data | Arti dalam Domain |
 |---|---|---|
-| **Jalur Pengamatan** | `PromptInfo` (`path`: `"aksara"`, `"pilar"`, `"arus"`, `"tepian"`) | Dua pilihan sudut pandang pengamatan pada setiap bab surat. Setiap jalur memberikan motif **Cap Pos** yang berbeda. |
+| **Jalur Pengamatan** | `Prompt` (`path`: `"aksara"`, `"pilar"`, `"arus"`, `"tepian"`) | Dua pilihan sudut pandang pengamatan pada setiap bab surat. Setiap jalur memberikan motif **Cap Pos** yang berbeda. |
 | **Verifikasi On-Device** | `qualityTier`, `detectedSignal`, `diceBonus` (`0..1`) | Pemeriksaan foto secara lokal di HP (**0 token AI**): mengecek kecerahan & ketajaman (*anti-blur*), ditambah **ML Kit Text Recognition (OCR)** untuk jalur *Aksara* atau **Sobel Edge Density** untuk jalur *Bentuk*. Foto tajam & valid memberi **+1 bonus dadu**. |
 | **Jejak Foto vs Jejak Sketsa** | `evidenceKind` (`"photo"` \| `"sketch"`) | Jenis bukti pengamatan yang tercatat di Kartu Pos. Keduanya sama-sama mengizinkan penyelesaian surat, namun hanya `photo` yang tajam yang memberikan bonus +1 dadu dan foto ber-watermark. |
 | **Tera Cap & Kelangkaan Cap** | `GameRules.variant(roll)`, `stampVariant`, `rarityTier` | Hasil undian dadu (`1..6`, termasuk bonus +1 dari foto tajam, maks 6) yang menentukan bentuk dan *rarity* Cap Pos:<br/>• 🎲 **1–2 → Perunggu:** `"Terbalik + panah"`<br/>• 🎲 **3–4 → Perak:** `"Rapi"`<br/>• 🎲 **5–6 → Emas:** `"Sayap"` |
-| **Kartu Pos** | `CardEntity` (`Card`) | Arsip dua sisi hasil pengiriman satu surat (Sisi Depan: foto ber-watermark/sketsa + lokasi + cap; Sisi Belakang: pengamatan, fakta sejarah/legenda, dan sumber). |
-| **Watermark Kartu Pos Tilas** | `watermarkedCardImage` | Bingkai visual krem `#F4E8CE` + stempel merah `#A23A35` + teks identitas `TILAS · KANTOR POS HALIMUN` yang ditempelkan pada foto pengamatan yang telah dihapus EXIF-nya dan dikompresi (`≤ 50 KB`). |
-| **Album** | `GameDao.observeCards()` | Koleksi permanen Kartu Pos dan Cap milik pemain yang tersimpan secara lokal di Room (`TilasDatabase`). *(Menggantikan istilah lama "Codex & Inventaris Pusaka")*. |
+| **Kartu Pos** | `Postcard` | Arsip dua sisi hasil pengiriman satu surat (Sisi Depan: foto ber-watermark/sketsa + lokasi + cap; Sisi Belakang: pengamatan, fakta sejarah/legenda, dan sumber). |
+| **Watermark Kartu Pos Tilas** | `renderCard` (`card/CardRenderer.kt`) | Bingkai kertas + cap + teks identitas `TILAS · KANTOR POS HALIMUN` yang ditempelkan pada foto pengamatan (atau sketsa) tanpa EXIF, dikompresi `≤ 50 KB`. |
+| **Album** | `GameDao.observeCaptured()`, `AlbumScreen` | Koleksi permanen Kartu Pos dan Cap milik pemain yang tersimpan secara lokal di Room (`TilasDatabase`). *(Menggantikan istilah lama "Codex & Inventaris Pusaka")*. |
 | **Papan Arsip Bersama** | `GET /places/{placeId}/archive` | Galeri publik per lokasi di server yang menampilkan Kartu Pos terkompresi ber-watermark yang ditinggalkan oleh Lelana-Lelana sebelumnya di titik tersebut. |
 
 ---
@@ -65,7 +65,7 @@ Lihat [docs/design/exploration-and-capture.md](docs/design/exploration-and-captu
 
 | Istilah Game (UI / Cerita) | Identifier Kode / Data | Arti dalam Domain |
 |---|---|---|
-| **Landmark** | `Landmark`, `LandmarkCatalog` (`content/places/surabaya-landmarks.json`) | Bangunan atau tempat bersejarah publik di peta yang bisa ditangkap. Satu landmark = satu surat/encounter (`placeId`). Kategori (`LandmarkCategory`): `monumen`, `museum`, `gedung`, `jembatan`, `taman`, `kapal`. |
+| **Landmark** | `Landmark`, `LandmarkCatalog` (`content/places/surabaya-landmarks.json`) | Bangunan, tempat bersejarah, atau tempat publik khas di peta yang bisa ditangkap. Satu landmark = satu surat/encounter (`placeId`). Kategori (`LandmarkCategory`): `monumen`, `museum`, `gedung`, `jembatan`, `taman`, `kapal`, `stasiun`, `stadion`, `pasar`, `air`, `menara`. Landmark biasa memakai bab netral `sudut-kota` (Jejak Sudut Kota). |
 | **Wilayah / Kecamatan** | `Region`, `Regions`, `RegionProgress`, `Progress.of`, `kecamatanId` (`content/maps/surabaya-kecamatan.geojson`) | Unit koleksi peta: 31 kecamatan Kota Surabaya dari snapshot OSM `admin_level=6`. Setiap landmark masuk tepat satu kecamatan. |
 | **Menu Wilayah** | `WilayahScreen` | Daftar kecamatan bergaya Pokédex: progres `x/y landmark`, sprite tertangkap, dan siluet yang belum. |
 | **Tangkap (*Capture*)** | `CapturedCard` (`GameDao.observeCaptured`): kartu pos ada untuk `placeId` | Menyelesaikan loop surat di sebuah landmark. **Kartu Pos adalah bukti tangkap**; tidak ada flag status terpisah. |
@@ -82,4 +82,4 @@ Lihat [docs/design/exploration-and-capture.md](docs/design/exploration-and-captu
 |---|---|---|
 | *Sesaji / Tempa Pusaka via AI Vision* | **Jejak Pengamatan (`OBSERVE`) + Verifikasi On-Device** | Menghindari kesan mistis/gimik dan menghemat kuota token AI dengan memverifikasi foto di HP (OCR/Edge/Blur). |
 | *Duel Dadu / Duel Cap* | **Tera Cap / Stempel Pos (`STAMP`)** | Tidak ada pertarungan menang/kalah; lemparan dadu menyibak kabut amplop dan menentukan tingkat kelangkaan (*rarity*) Cap Pos. |
-| *Codex & Inventaris Pusaka* | **Album Kartu Pos & Koleksi Cap (`CardEntity`)** | Selaras dengan tema pengarsipan sejarah dan Kartu Pos dua sisi. |
+| *Codex & Inventaris Pusaka* | **Album Kartu Pos & Koleksi Cap (`Postcard`)** | Selaras dengan tema pengarsipan sejarah dan Kartu Pos dua sisi. |

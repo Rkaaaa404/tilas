@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (fungsi verifikasi foto), 04 (Room v2)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Owner:** Anggota A (Rayka)
 
@@ -16,3 +16,6 @@
 - [ ] Diuji di HP fisik bernama (siang hari dan ruang gelap)
 
 ## Comments
+
+- 2026-12-01: Mulai dikerjakan. Bonus dan foto disimpan di Room v3.
+- 2026-12-01: `ui/CameraObserve.kt` (CameraX + OCR ML Kit bundled), Room v3, `usePhoto`, bonus maks 6. Diuji di HP 25069PTEBG (lihat test-results).

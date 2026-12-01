@@ -17,7 +17,7 @@ def test_generated_text_is_persisted_and_cannot_change_dice(tmp_path):
         return json.dumps({'text':'Burung Pos menjaga jejak Demo yang kamu temukan.'})
     with TestClient(create_app(db_path=tmp_path/'n.db',mode='demo',dice=lambda:3,narrator=Narrator(provider))) as client:
         h={'X-Device-Id':str(uuid4())}; eid=str(uuid4())
-        intent={'encounterId':eid,'placeId':'demo-tugu-pahlawan'}
+        intent={'encounterId':eid,'placeId':'tugu-pahlawan'}
         first=client.post('/encounter/start',json=intent,headers=h)
         assert first.status_code==200
         assert first.json()['narration']=='Burung Pos menjaga jejak Demo yang kamu temukan.'
@@ -41,7 +41,7 @@ def test_invalid_generation_falls_back_without_changing_outcome(tmp_path,respons
     async def provider(context): return response
     with TestClient(create_app(db_path=tmp_path/'invalid.db',mode='demo',dice=lambda:1,narrator=Narrator(provider))) as c:
         eid=str(uuid4()); h={'X-Device-Id':str(uuid4())}
-        start=c.post('/encounter/start',json={'encounterId':eid,'placeId':'demo-tugu-pahlawan'},headers=h)
+        start=c.post('/encounter/start',json={'encounterId':eid,'placeId':'tugu-pahlawan'},headers=h)
         assert start.status_code==200 and 'Burung pos mematuk' in start.json()['narration']
         observed=c.post('/encounter/observe',json={'encounterId':eid,'path':'pilar','qualityTier':'sketch','detectedSignal':'none'},headers=h)
         assert observed.json()['comment']=='Pada sketsa Demo, saya menemukan garis tegak pada siluet monumen.'
@@ -99,7 +99,7 @@ def test_slow_observation_cannot_overwrite_a_roll_that_finished_while_waiting(tm
         app=create_app(db_path=tmp_path/'race.db',mode='demo',dice=lambda:3,narrator=Narrator(provider))
         h={'X-Device-Id':str(uuid4())}; eid=str(uuid4())
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test',headers=h) as c:
-            await c.post('/encounter/start',json={'encounterId':eid,'placeId':'demo-tugu-pahlawan'})
+            await c.post('/encounter/start',json={'encounterId':eid,'placeId':'tugu-pahlawan'})
             observation={'encounterId':eid,'path':'aksara','qualityTier':'sketch','detectedSignal':'none'}
             await c.post('/encounter/observe',json=observation)
             pending=asyncio.create_task(c.post('/encounter/observe',json={**observation,'path':'pilar'}))

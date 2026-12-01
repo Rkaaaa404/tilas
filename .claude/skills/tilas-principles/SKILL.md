@@ -31,7 +31,7 @@ Fix the fault, not the place where it surfaced.
 
 Validate where data crosses a boundary. Trust types inside.
 
-- **Boundaries in this project:** location fixes and sensor events (noisy hardware), OSM/backend JSON (Retrofit DTOs), AI service output (structured JSON that may be malformed), camera frames, user input.
+- **Boundaries in this project:** location fixes and sensor events (noisy hardware), OSM/backend JSON (HTTP DTOs), AI service output (structured JSON that may be malformed), camera frames, user input.
 - Parse raw data into domain types at the boundary (DTO → domain model in the repository). Keep transport and framework types out of the domain layer.
 - Game rules (dice resolution, geofence distance, point-type mapping, encounter outcome) are **pure Kotlin functions** with no Android dependencies. The ViewModel, the sensor listener and the AR node are thin shells around them.
 - Two tests. Is this data crossing a boundary right now? If not, the validation is redundant. Can this be a pure function the shell just calls? If yes, extract it.
@@ -40,7 +40,7 @@ Validate where data crosses a boundary. Trust types inside.
 
 When implementation convenience conflicts with the player's experience, choose the experience. Keep within `ponytail` scope: polish what exists rather than adding features.
 
-- Ship fewer, polished features. A tight walk → encounter → duel → reward loop beats ten rough systems.
+- Ship fewer, polished features. A tight walk → arrive → observe → Tera Cap → capture loop beats ten rough systems.
 - Every feature, option and screen must serve the core loop or get out of the way.
-- Get the feel right: dice-roll feedback, QTE timing, sprite sharpness, haptics (`game-feel`).
+- Get the feel right: dice-roll feedback, capture moment, sprite sharpness, haptics (`game-feel`).
 - The next engineer is a user too. A teammate taking over a ticket should understand the code in one read.

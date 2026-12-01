@@ -16,4 +16,6 @@
 
 ## Comments
 
-2026-11-29 — Burung Pos dan Halimun sudah dikirim sebagai sheet 96×32 + manifest S2; Halimun tampil pada meja cap dan hilang sesudah roll. Sumber/prompt/QA ada di art/. Bung Tomo belum final, referensi dan uji outdoor masih terbuka; tiket belum selesai. Lihat ../../world-assets-status.md.
+2026-11-29 — Burung Pos dan Halimun sudah dikirim sebagai sheet 96×32 + manifest S2; Halimun tampil pada meja cap dan hilang sesudah roll. Sumber/prompt/QA ada di art/. Bung Tomo belum final, referensi dan uji outdoor masih terbuka; tiket belum selesai.
+
+- 2026-12-01: Sprite landmark per kategori dan 3 Penjaga orisinal dibuat sebagai grid pixel di kode (ui/Paper.kt) untuk lapisan Jelajah. Sprite tokoh Bab 1 final tetap terbuka.

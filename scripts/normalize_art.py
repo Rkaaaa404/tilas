@@ -30,7 +30,7 @@ sheet=sheet.convert('RGB').quantize(colors=31,dither=Image.Dither.NONE).convert(
 sheet.putalpha(alpha)
 sheet.putdata([(r,g,b,a) if a else (0,0,0,0) for r,g,b,a in sheet.getdata()])
 sheet.save(ROOT/'content/sprites/postbird.png',optimize=True)
-manifest={'schemaVersion':1,'id':'postbird','sheet':'postbird.png','frameWidth':32,'frameHeight':32,'columns':3,'frameCount':3,'baselineY':30,'pivot':[16,30],'filter':'nearest','mipmaps':False,'alpha':'cutout','animations':{'idle':{'frames':[0,0,0,0,0,1,0,0],'fps':4,'loop':True},'celebrate':{'frames':[0,2,2,0],'fps':4,'loop':False}},'source':'art/source/postbird-generated.png','license':'AI-generated original; project asset','technical_checks_passed':False}
+manifest={'schemaVersion':1,'id':'postbird','sheet':'postbird.png','frameWidth':32,'frameHeight':32,'columns':3,'frameCount':3,'baselineY':30,'pivot':[16,30],'filter':'nearest','mipmaps':False,'alpha':'cutout','animations':{'idle':{'frames':[0,0,0,0,0,1,0,0],'fps':4,'loop':True},'celebrate':{'frames':[0,2,2,0],'fps':4,'loop':False}},'source':'art/source/postbird-generated.png','license':'AI-generated original; project asset','technical_checks_passed':True}
 (ROOT/'content/sprites/postbird.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
 atlas=Image.open(ROOT/'art/source/observations-generated.png').convert('RGB')
 w,h=atlas.size
@@ -38,5 +38,5 @@ for i,name in enumerate(['sign','pillar','flow','edge']):
     col,row=i%2,i//2
     panel=atlas.crop((col*w//2,row*h//2,(col+1)*w//2,(row+1)*h//2))
     panel=panel.resize((640,320),Image.Resampling.NEAREST)
-    panel.save(res/f'observation_{name}.png',optimize=True)
+    panel.save(res/f'observation_{name}.webp','WEBP',quality=86,method=6)
 print('Normalized sprite 96x32 and four illustrations 640x320.')

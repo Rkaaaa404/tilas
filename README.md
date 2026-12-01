@@ -1,57 +1,86 @@
 # Tilas · Kantor Pos Halimun
 
-Aplikasi Android Kotlin/Compose dengan satu surat **Demo · Surabaya** yang dapat diselesaikan offline dan disimpan di Room. Fondasi M2 menambahkan peta OpenStreetMap melalui MapLibre, lokasi foreground, validasi kedatangan, dan kocokan untuk dadu dengan tombol alternatif. Repo tim: https://github.com/Rkaaaa404/tilas.
+Game petualangan Android berbasis lokasi (Kotlin + Jetpack Compose). Peta Surabaya tertutup **Kabut Halimun** per kecamatan. Pemain mendatangi landmark, berbincang lewat dialog bergaya visual novel, lalu **menangkap** landmark itu: amati satu detail, kocok HP untuk Tera Cap, dan simpan Kartu Pos ke Album. Setiap tangkapan menyibak kabut kecamatannya.
 
-Fondasi B menyediakan backend Demo SQLite, interface/fake API, renderer JPEG kartu, dan fixture dua bab v2. Android belum terhubung ke backend/v2. Burung Pos tiga pose, empat ilustrasi pengamatan, dan 12 kombinasi cap sudah tersedia. AR, kamera, AI eksternal, sprite tokoh sejarah/legenda, dan arsip bersama belum diimplementasikan. Katalog live masih kosong sampai survei. Hasil lokal hanya tersedia pada build debug; lihat [keputusan arsitektur](docs/adr/0001-debug-demo-and-live-boundary.md).
+Repo tim: https://github.com/Rkaaaa404/tilas. Proyek akhir Pemrograman Mobile.
+
+## Status
+
+| Sudah berjalan (build debug, mode Demo) | Belum |
+|---|---|
+| Peta diorama MapLibre + OpenFreeMap, kabut 31 kecamatan, 44 landmark (minimal satu per kecamatan) | Adegan AR/2D amplop |
+| GPS `ArrivalGate` + Teleport debug, dialog VN dengan 3 Penjaga orisinal | Adegan AR `ENVELOPE` |
+| Sketsa pengamatan, `ShakeDetector` + tombol, momen tangkap dengan kartu 3D | Papan Arsip Bersama |
+| Kamera `OBSERVE` + pemeriksaan foto di HP (OCR ML Kit, ketajaman, arah tepi), bonus +1 dadu, kartu foto ≤50 KB tanpa EXIF |  Papan Arsip Bersama (Cloudflare Worker) |
+| Menu Wilayah, Album, Room v3 tahan force-stop | Mode live (Retrofit ke backend), katalog hasil survei |
+| Backend FastAPI Demo + narator lokal opsional (belum dipanggil app) | |
+
+Hasil Demo dihitung lokal dan hanya ada di build debug ([ADR-0001](docs/adr/0001-debug-demo-and-live-boundary.md)). Titik landmark berasal dari snapshot OpenStreetMap dan **belum disurvei**, jadi bukan petunjuk navigasi ([ADR-0003](docs/adr/0003-landmark-catalog-and-regions.md)).
 
 ## Mencoba di HP
 
-Panduan membuka proyek di Android Studio, memasang APK, dan checklist validasi: [Android Studio + HP](docs/android-hp-validation.md).
+1. Siapkan HP Android 8.0 (API 26) atau lebih baru. Aktifkan Developer options dan USB debugging, sambungkan kabel, lalu terima dialog sidik jari komputer.
+2. Pasang APK debug dengan salah satu cara:
+   - Tekan **Run** di Android Studio (lihat bawah).
+   - Unduh artifact dari workflow *Android debug*, lalu pasang lewat `adb install -r app-debug.apk`.
+3. Ketuk **Mulai menjelajah**, lalu ketuk satu landmark di peta (atau buka **Wilayah**).
+4. Di lembar landmark, ketuk **Aktifkan lokasi** untuk GPS nyata, atau **Teleport · debug** untuk mensimulasikan dua bacaan.
+5. Dialog Burung Pos muncul. Pilih jalur, ketuk **Potret jejak** (atau **Gunakan sketsa ini**), lalu kocok HP tiga kali atau ketuk **Lempar dadu**.
+6. Ketuk **Tera cap & tangkap**. Kabut tersobek, kartu muncul dan bisa diputar. Kabut kecamatan itu tersibak dan kartunya masuk Album.
 
-1. Gunakan Android 8.0/API 26 atau lebih baru. Build APK debug, atau unduh artifact APK dari workflow GitHub yang berhasil. APK lokal berada di `android/app/build/outputs/apk/debug/app-debug.apk`.
-2. Salin dan instal APK di HP, atau gunakan `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` melalui USB debugging.
-3. Buka **Tilas · Demo → Ambil surat pertama**. Buka **Kontrol Demo**, coba **Bacaan di luar (Demo)**, lalu **Bacaan di dalam (Demo)** dua kali sampai **Buka surat** aktif. Ini koordinat sintetis berlabel Demo, bukan bukti kunjungan lapangan.
-4. Buka surat, pilih kata/bentuk, gunakan sketsa. Goyangkan HP tiga kali atau ketuk **Lempar dadu**, lalu **Cap & kirim surat**. Baca kedua sisi kartu dan **Album (1)**.
-5. Paksa berhenti aplikasi lewat Pengaturan Android, lalu buka lagi. Kartu dan hasil dadu harus tetap tersimpan. Jangan hapus data atau uninstall bila ingin mempertahankan koleksi.
-6. Untuk peta nyata, ketuk tab **Peta**, pilih **Aktifkan lokasi**, lalu **Muat peta OSM (internet)**. Demo tetap bisa dimainkan tanpa izin lokasi. Belum ada titik live yang diterbitkan.
+Kalau ingin mempertahankan koleksi, pasang versi baru sebagai update dengan signing key yang sama, jangan uninstall atau clear data. Tes instrumented menghapus database Demo, jadi jangan jalankan di HP yang menyimpan koleksi penting.
 
-Penyelesaian bersifat idempoten: satu encounter menghasilkan satu kartu. Mencoba jalur alternatif dari awal memerlukan perangkat lain atau penghapusan data Demo secara sengaja.
+### Android Studio
+
+Buka folder `android/` (yang berisi `settings.gradle.kts`). Atur Gradle JDK ke 21 di *Settings → Build Tools → Gradle*. Pasang Android SDK Platform 36 dan Build Tools 36.0.0. Pilih variant **debug**, lalu **Run**.
+
+Jika `adb devices -l` menampilkan `unauthorized`, dialog izin di HP belum diterima. Di Windows mungkin perlu driver USB vendor.
 
 ## Build dan pengujian
-
-Prasyarat: JDK 21, Android SDK Platform 36 dan Build Tools 36.0.0. Atur ANDROID_HOME atau `android/local.properties` dengan sdk.dir. Dependensi pertama memerlukan internet.
 
 ```powershell
 cd android
 .\gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest
-# Emulator atau HP pengujian terhubung:
-.\gradlew.bat connectedDebugAndroidTest
 ```
 
-Linux/macOS: gunakan `sh gradlew`. Tes instrumentasi menghapus database Demo; jalankan pada perangkat pengujian. Pemeriksaan force-stop terpisah, dari root repo setelah APK terinstal:
+Untuk menjalankan tes instrumented di emulator atau HP uji (dari root repo, Git Bash):
+
+```bash
+bash scripts/device_acceptance.sh
+```
+
+Backend:
 
 ```powershell
-py scripts/process_restart_smoke.py --adb C:/path/to/Android/Sdk/platform-tools/adb.exe --serial emulator-5554 --clear-demo-data --output docs/evidence-m2
+py -m pytest -c backend/pytest.ini backend/tests -q
 ```
 
-Hasil aktual: [Laporan Uji M1 & M2](docs/test-results.md). Workflow GitHub membangun APK, unit test dan lint. Workflow Device acceptance menjalankan instrumentation dan force-stop pada emulator bersih; ini tidak menggantikan uji sensor pada HP fisik. Fondasi B dan bukti baru: [laporan B](docs/test-results-b.md).
+Cara menjalankan server ada di [backend/README.md](backend/README.md).
 
-## Dokumen Utama (Single Source of Truth)
+Hasil aktual tercatat di [docs/test-results.md](docs/test-results.md). CI (`.github/workflows/`) menjalankan build, unit test, dan lint, serta tes backend. Device acceptance di emulator dijalankan manual atau saat push ke `main`. Emulator tidak menggantikan uji sensor di HP fisik.
 
-- **[docs/BLUEPRINT.md](docs/BLUEPRINT.md)**: Blueprint produksi Edisi Surabaya (2 pengembang, pembagian tugas & jadwal M3–M5), alur 6 fase (`MAP → ARRIVED → ENVELOPE → OBSERVE → STAMP → CARD`), verifikasi kamera *on-device* + watermark Kartu Pos, **Tera Cap**, dan **Papan Arsip Bersama**.
-- **[GLOSSARY.md](GLOSSARY.md)**: Kamus istilah permainan dan pemetaannya ke kode Kotlin/API.
-- **[docs/data-contract.md](docs/data-contract.md)**: Skema fixture JSON, Room database, dan kontrak endpoint HTTP M3.
-- **[PRODUCT.md](PRODUCT.md)**: Arahan visual, palet warna *Kantor Pos Halimun*, dan prinsip UX.
-- **[idea-id.md](idea-id.md) / [idea-en.md](idea-en.md)**: Proposal akademik proyek akhir dan kajian HKI.
+## Dokumen
 
-## Data dan batas implementasi
+| Topik | Sumber tunggal |
+|---|---|
+| Lingkup, alur 6 fase, pembagian tim, milestone | [docs/BLUEPRINT.md](docs/BLUEPRINT.md) |
+| Istilah dan pemetaan ke kode | [GLOSSARY.md](GLOSSARY.md) |
+| Skema konten, Room, HTTP API | [docs/data-contract.md](docs/data-contract.md) |
+| Lapisan Jelajah & Tangkap | [docs/design/exploration-and-capture.md](docs/design/exploration-and-capture.md) |
+| Keputusan arsitektur | [docs/adr/](docs/adr/) |
+| Arah visual, palet, aksesibilitas | [PRODUCT.md](PRODUCT.md) |
+| Komponen gratis tanpa API key | [docs/free-stack.md](docs/free-stack.md) |
+| Tiket kerja | [docs/tickets/](docs/tickets/) |
+| Proposal akademik dan kajian HKI | [idea-id.md](idea-id.md) / [idea-en.md](idea-en.md) |
 
-`android/` aplikasi/tests; `content/` fixture, style OSM dan katalog live; `art/` kredit placeholder; `backend/` FastAPI Demo dan tes kontrak; `docs/` blueprint, desain, bukti dan survei. Proposal dan skill tim dipertahankan. Blueprint merupakan acuan produksi untuk milestone berjalan.
+## Struktur repo
 
-Room menyimpan fase surat, hasil dadu sekali, dan kartu dalam transaksi dengan unique constraints. Tidak memakai destructive migration. Narasi berasal dari fixture bundled; rilis konten berikutnya perlu menetapkan strategi versi/snapshot narasi kartu lama.
-
-MapLibre dan OSM tidak memerlukan API key. Tile publik tetap mengikuti atribusi, cache, dan batas penggunaan; bukan layanan tanpa batas. Lihat [stack gratis](docs/free-stack.md), [survei lapangan](docs/field-survey.md), dan [validasi perangkat](docs/tickets/m2/02-field-validation.md). Landing memakai ilustrasi orisinal dan font Fraunces berlisensi OFL. Ilustrasi pengamatan bersifat imajinatif; teks fiksi Demo bukan fakta sejarah terverifikasi. Kredit ada di art/.
-
-Aset mengikuti ilustrasi kantor pos: [preview keluarga aset](art/observations-preview.png), [sprite Burung Pos](art/postbird-preview.png), [manifest S2](content/sprites/postbird.json), dan [catatan produksi/prompt](art/asset-prompts.md). Hasil validasi: [laporan aset](docs/test-results-art.md) dan [validasi pengalaman, variasi kartu, serta batas fitur](docs/playability-validation.md).
-
-Kelanjutan world: [inventaris aset dan batas integrasi](docs/world-assets-status.md). Halimun tiga frame kini muncul sebelum undian dan hilang setelah hasil disimpan; motif cap ditampilkan langsung di meja cap. Backend memiliki narator Ollama lokal opsional dengan deadline dua detik dan fallback fixture; Android belum memanggil layanan itu. Detail ada di [stack gratis](docs/free-stack.md) dan [hasil validasi world/narator](docs/test-results-world.md).
+| Folder | Isi |
+|---|---|
+| `android/` | Aplikasi dan tesnya (satu modul) |
+| `content/` | Konten yang dibundel ke APK dan dibaca backend ([content/README.md](content/README.md)) |
+| `backend/` | FastAPI Demo dan tes kontrak |
+| `art/` | Sumber aset, prompt, QA, dan [kredit](art/credits.csv) |
+| `design/` | Wireframe FigCraft |
+| `scripts/` | Normalisasi aset, smoke narator, device acceptance |
+| `docs/` | Dokumen di atas |

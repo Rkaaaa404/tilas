@@ -15,3 +15,5 @@
 - [ ] APK di-grep: tidak ada kunci API
 
 ## Comments
+
+- 2026-12-01: Klien arsip memakai OkHttp langsung (`ArchiveApi`), tanpa Retrofit. Klien encounter live tetap terbuka.

@@ -1,93 +1,90 @@
-# Hasil aktual M1 & M2 · 27–28 November 2026
+# Hasil pengujian (log bertanggal)
 
-## Lingkungan
+Hanya hasil yang benar-benar dijalankan. Entri terbaru di atas. Klaim GPS lapangan, kocokan, kamera, dan AR butuh nama perangkat fisik. Emulator dan Teleport debug tidak membuktikannya.
 
-Windows, Java 21.0.11, Gradle 9.6.0, AGP 9.4.1, compile/target SDK 36. Emulator `Medium_Phone_API_36.1`, serial `emulator-5554`, Android 16 / API 36, x86_64. Tidak ada HP fisik terhubung.
+Cara menjalankan pemeriksaan ada di [README](../README.md#build-dan-pengujian).
 
-## Jelajah & Tangkap Landmark di HP fisik (1 Desember 2026)
+## 1 Desember 2026 (malam) · Kamera Amati dan Room v3
 
-Perangkat: HP Xiaomi model `25069PTEBG` (codename `goya`), Android 16, USB debugging, layar 1280×2772.
+Perangkat: Xiaomi `25069PTEBG`, Android 16.
 
-| Pemeriksaan | Hasil aktual |
+| Pemeriksaan | Hasil |
 |---|---|
-| `assembleDebug`, `testDebugUnitTest`, `lintDebug`, `assembleDebugAndroidTest` | LULUS; lint 0 error, 21 warning (versi dependensi, saran KTX) |
-| Unit test (termasuk `LandmarksTest`, `DialogueTest` yang memuat konten asli) | LULUS, 29 tes |
-| Instrumented di HP (`am instrument`) | LULUS, `OK (20 tests)`: `CardRendererTest`, `CatalogTest`, `MigrationTest` (Room 1→2), `OfflineJourneyTest` (Wilayah → Teleport → dialog VN → sketsa → dadu → tangkap → kabut tersibak → recreate → Album), `PersistenceTest` (per landmark), `PostalArtworkTest` |
-| Peta diorama nyata (`adb exec-out screencap`) | LULUS: kamera miring, gedung ekstrusi warna kertas, kabut menutup 30 kecamatan, Bubutan tersibak setelah Tugu Pahlawan tertangkap, standee landmark tampil |
+| Build, unit test, lint | LULUS; unit test bertambah `PhotoCheckTest` (9) dan `GameRulesTest.finalRoll` |
+| Instrumented test di HP | LULUS, `OK (24 tests)`: `MigrationTest` 2→3, `PersistenceTest` bonus foto (maks 6, foto `REJECT` ditolak) |
+| Alur kamera nyata (adb, Tugu Pahlawan, jalur Aksara, objek berisi tulisan di dalam ruangan) | LULUS: pratinjau tampil, foto 960×1280 dianalisis 877 ms, `SHARP` + OCR cocok → "Jejak sangat jelas ★ · +1 dadu"; dadu 1 + 1 = 2; kartu 24,8 KB tanpa EXIF (JFIF); foto mentah terhapus setelah kartu dirender |
+
+Catatan:
+- APK debug sekarang 113 MB (MapLibre semua ABI + model OCR bundled).
+- Ambang ketajaman dan arah tepi belum dikalibrasi di luar ruangan, dan foto gelap belum diuji di HP.
+- `am instrument` gagal "No compose hierarchies" saat HP dozing. Bangunkan layar dulu.
+
+## 1 Desember 2026 (sore) · Perapian repo, 44 landmark, versi 0.3.0
+
+Perangkat: Xiaomi `25069PTEBG`, Android 16.
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` | LULUS; lint 0 error |
+| Unit test | LULUS, 32 tes (tambahan `GameRulesTest` untuk tier dan varian tak dikenal) |
+| Instrumented test di HP (`am instrument`, APK 0.3.0) | LULUS, `OK (21 tests)` dengan katalog 44 landmark |
+| Backend `pytest` | LULUS, 42 tes |
+
+Catatan: MIUI menolak `adb install` (`INSTALL_FAILED_USER_RESTRICTED`) sampai dialog "Install via USB" di HP disetujui. Tanpa itu, tes berjalan pada APK lama dan gagal.
+
+## 1 Desember 2026 · Jelajah & Tangkap Landmark di HP fisik
+
+Perangkat: Xiaomi `25069PTEBG` (codename `goya`), Android 16, layar 1280×2772, USB debugging.
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` | LULUS; lint 0 error, 21 warning (versi dependensi, saran KTX) |
+| Unit test (termasuk `LandmarksTest` dan `DialogueTest` yang memuat konten asli) | LULUS, 29 tes |
+| Instrumented test di HP (`am instrument`) | LULUS, `OK (20 tests)`. Mencakup `CardRendererTest`, `CatalogTest`, `MigrationTest` (Room 1→2), `OfflineJourneyTest` (Wilayah → Teleport → dialog VN → sketsa → dadu → tangkap → kabut tersibak → recreate → Album), `PersistenceTest` (per landmark), dan `PostalArtworkTest` |
+| Peta diorama nyata (`adb exec-out screencap`) | LULUS: peta miring, gedung terekstrusi, kabut di 30 kecamatan, Bubutan tersibak setelah Tugu Pahlawan ditangkap |
 
 Masalah yang ditemukan di HP lalu diperbaiki:
-- Header Menu Wilayah tidak berjarak dari "Tertangkap" pada teks besar (spacer 12 dp).
-- Kartu kecamatan bertinggi tetap memotong "Berkabut" dan chip tier pada skala font HP (kini tinggi minimum, mengikuti isi).
-- Chip GPS dan chip lembar landmark membungkus jadi beberapa baris (chip satu baris + `FlowRow`; chip GPS memakai label pendek).
-- Overlay inspektur Album tembus pandang sehingga grid di belakangnya terlihat (latar kini opak).
-- Thumbnail grid Album kehilangan gambar dan memotong judul di sel sempit (kini `CardFace` ringkas: gambar saja, nama dan cap di bawah kartu). Diverifikasi dengan screencap di HP.
-- `connectedDebugAndroidTest` melaporkan 0 tes saat HP tersambung ulang di tengah run; APK dipasang manual lalu dijalankan lewat `am instrument`.
+- Jarak header Menu Wilayah.
+- Kartu kecamatan terpotong pada font besar.
+- Chip membungkus jadi beberapa baris.
+- Overlay Album tembus pandang.
+- Thumbnail Album tanpa gambar.
+- Kredit OSM terlalu menonjol (sekarang chip kecil di pojok, bisa ditutup).
 
-Catatan: snapshot `captureToImage` dari UI test tidak merekam permukaan MapLibre (peta tampak kosong/hitam); peta diverifikasi dengan screencap nyata. GPS lapangan di landmark sungguhan belum diuji; kedatangan diuji lewat Teleport debug.
+Catatan:
+- `captureToImage` tidak merekam permukaan MapLibre, jadi peta diperiksa dengan screencap.
+- `connectedDebugAndroidTest` melaporkan 0 tes saat HP tersambung ulang. Solusinya pasang APK manual lalu jalankan `am instrument`.
 
-## Tambahan Verifikasi M2 (28 November 2026)
+## 29 November 2026 · Aset, Halimun, dan narator lokal (emulator API 35, CI)
 
-- **Unit Tests (`GameRulesTest` & `SensorRulesTest`):** LULUS (`ArrivalGate` dua pembacaan GPS segar dalam radius ≤50 m dengan akurasi ≤25 m, penolakan lokasi kedaluwarsa/mock/di luar radius; `ShakeDetector` tiga puncak ≥14 m/s² dengan lembah <7 m/s² dalam 1.2 detik dan pencegahan lempar ganda; `AliasMatcher` normalisasi nama jalan/monumen; `SurveyBoundary` & `SurveyCatalog` penolakan titik belum disurvei/di luar batas kota).
-- **Instrumented Tests (`CatalogTest`, `OfflineJourneyTest`, `PersistenceTest`):** LULUS (perjalanan UI Demo dari fase `MAP → ARRIVED → ENVELOPE → OBSERVE → STAMP → CARD`, ketahanan data Room terhadap restart proses, dan penguncian katalog live sebelum survei).
-- **GitHub Actions CI (`.github/workflows/android.yml`):** LULUS (`assembleDebug`, `testDebugUnitTest`, `lintDebug`, `assembleDebugAndroidTest`).
+- Sprite Burung Pos dan Halimun: 96×32, tiga frame, alpha cutout, baseline 30. Diuji oleh `backend/tests/test_art.py`.
+- 12 kombinasi kartu (4 jalur × 3 cap) dibuat oleh satu renderer: JPEG 320×200, ≤50 KB, tanpa EXIF.
+- Narator backend: 42 tes backend lulus. Cakupannya: skema teks, JSON rusak, field terlarang, timeout, URL non-lokal ditolak, retry stabil, dan respons AI yang tiba setelah roll.
+- Smoke dengan model lokal `qwen2.5-coder:7b` jatuh ke fallback setelah sekitar 2 detik. Ini membuktikan deadline dan fallback bekerja, bukan kualitas narasi.
+- Device acceptance CI (emulator Pixel 2 API 35): 18 tes instrumented lulus. Force-stop pada portrait dan landscape dengan font 150% tidak mengubah dadu maupun kartu.
 
-## Hasil
+## 28 November 2026 · M2: peta, GPS, sensor kocok (emulator API 36, CI)
 
-| Pemeriksaan | Hasil aktual |
-|---|---|
-| `assembleDebug` | LULUS; APK debug dapat diinstal pada emulator |
-| `testDebugUnitTest` | LULUS, 3/3: enam sisi dadu, penolakan angka salah, penolakan fase salah |
-| `lintDebug` | LULUS, 0 error, 11 warning tentang versi Gradle/SDK/dependensi yang lebih baru; tidak disembunyikan dengan baseline |
-| `assembleDebugAndroidTest` | LULUS |
-| AndroidJUnitRunner di emulator | LULUS, 6/6, `OK (6 tests)`; 11,587 detik |
-| Instalasi/data bersih → surat → kartu | LULUS lewat UI test dan skrip adb |
-| Ganti pilihan sebelum bukti | LULUS: pilih Aksara, ganti Pilar, selesaikan, baca pengamatan Pilar |
-| Recreate Activity | LULUS; album dan kartu tetap terbaca |
-| Tutup/buka database di fase MAP, OBSERVE, STAMP, CARD | LULUS; identitas, pilihan, dadu, dan kartu tetap sama |
-| Sepuluh panggilan roll dan resolve | LULUS; generator hanya sekali, satu kartu, hasil stabil |
-| Gagal di antara insert kartu dan update encounter | LULUS; trigger abort simulasi membatalkan seluruh transaksi; retry menghasilkan satu kartu |
-| Resolve sebelum bukti/dadu | LULUS; ditolak, album tetap kosong |
-| Database terpisah | LULUS; database lain tidak berisi progres Demo. Ini bukan pengujian mode live yang belum diimplementasikan |
-| Force-stop setelah roll | LULUS; dadu 5 sebelum dan sesudah proses dihentikan |
-| Force-stop setelah selesai | LULUS; Album (1), kartu Aksara, jenis sketsa, dan pengamatan yang sama tetap terbaca |
-| Pemeriksaan visual | Landing, dadu, depan kartu, dan belakang kartu pada emulator diperiksa; teks dan tombol utama terbaca, konten panjang dapat digulir |
+- 17 unit test lulus: `GameRulesTest` dan `SensorRulesTest`.
+  - `ArrivalGate`: dua bacaan segar, akurasi ≤ min(25 m, radius), mock ditolak.
+  - `ShakeDetector`: tiga puncak ≥14 m/s², lembah <7 m/s², dalam 1,2 detik, satu event per arm.
+  - `AliasMatcher` dan `SurveyBoundary`.
+- Regresi akurasi 20 m pada radius 10 m gagal sebelum perbaikan, lalu lulus.
+- Backend: 9 tes kontrak lulus. Mencakup retry setelah restart server, isolasi perangkat, 12 roll bersamaan menghasilkan satu undian, dan batas gambar 50 KB.
 
-APK final: `android/app/build/outputs/apk/debug/app-debug.apk`.
+## 27 November 2026 · M1: putaran offline (emulator API 36)
 
-SHA-256: `97AB708574FE14D1F90E1BD903D06F5F3B0938C086575EA5666215E88AE91023`.
+- Instalasi bersih → surat → kartu → Album, lewat UI test dan adb.
+- Tutup/buka database pada setiap fase: identitas, pilihan, dadu, dan kartu tetap sama.
+- Sepuluh panggilan roll/resolve paralel: generator dipanggil sekali, satu kartu.
+- Trigger abort di tengah resolve membatalkan seluruh transaksi.
+- Force-stop setelah roll dan setelah kartu selesai: hasil tetap sama.
 
-## Perintah yang benar-benar dijalankan
+## Belum diuji
 
-```powershell
-cd android
-.\gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest --console=plain '-Dorg.gradle.jvmargs=-Xmx1024m -Dfile.encoding=UTF-8' --no-daemon
-cd ..
-adb -s emulator-5554 install -r android/app/build/outputs/apk/debug/app-debug.apk
-adb -s emulator-5554 install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb -s emulator-5554 shell am instrument -w -r id.tilas.demo.test/androidx.test.runner.AndroidJUnitRunner
-py scripts/process_restart_smoke.py --adb C:/Users/LOQ/AppData/Local/Android/Sdk/platform-tools/adb.exe --serial emulator-5554 --clear-demo-data
-```
-
-`adb` pada eksekusi memakai path SDK absolut yang sama. Runner dipanggil langsung setelah build agar daemon Gradle tidak bersaing RAM dengan emulator. Task `connectedDebugAndroidTest` tersedia tetapi tidak dipakai dalam run ini; log instrumentasi tersimpan di `evidence/instrumentation.txt`, bukan laporan HTML connected Gradle. Uji unit HTML dan lint HTML tersedia di folder build.
-
-## Bukti tersimpan
-
-- [Unit test XML](evidence/unit-tests.xml)
-- [Lint akhir](evidence/lint-results.txt)
-- [Enam instrumented tests](evidence/instrumentation.txt)
-- [Hasil force-stop terstruktur](evidence/process-restart-result.json)
-- [Dadu sebelum force-stop](evidence/01-roll-before-stop.png) dan [sesudahnya](evidence/02-roll-after-stop.png)
-- [Kartu selesai](evidence/03-completed-card.png)
-- [Kartu dibaca setelah restart proses](evidence/04-card-after-process-restart.png)
-
-## Masalah yang ditemukan dan diperbaiki
-
-KSP memerlukan opsi kompatibilitas generated source dengan built-in Kotlin AGP; opsi `android.disallowKotlinSourceSets=false` tetap memunculkan peringatan eksperimental. Kesalahan sintaks pembaca JSON dan format path Windows pada local.properties diperbaiki. Ikon serta aturan backup ditambahkan.
-
-Run instrumentasi pertama: 5/6 lulus; uji UI gagal pada Espresso lama (`InputManager.getInstance`), sebelum alur diuji. Pin Espresso 3.7.0, runner 1.7.0 dan test JUnit 1.3.0 memperbaikinya; run ulang 6/6 lulus. Perbaikan API input tercatat di [rilis AndroidX Test](https://developer.android.com/jetpack/androidx/releases/test). Log awal dipertahankan di `evidence/instrumentation-initial-failure.txt`.
-
-## Belum diuji / belum tersedia
-
-HP fisik, reboot penuh HP, Android API 26, font besar, TalkBack, kondisi luar ruangan, tekanan penyimpanan nyata, dan playtest lima pemain belum diuji. Simulasi kegagalan transaksi bukan uji disk penuh sungguhan. Force-stop bukan reboot perangkat.
-
-M1 memakai konten APK dan dadu lokal; tidak memakai jaringan, lokasi, kamera, akselerometer, AR, atau AI. Belum ada uji sensor/geofence atau koordinat survei. Bab kedua dan koleksi jalur ulang belum tersedia. Rincian lapangan ada di [checklist survei](field-survey.md).
+- GPS di landmark sungguhan.
+- Kalibrasi kocokan di beberapa HP.
+- Kamera: foto gelap/goyang dan jalur Pilar/Arus/Tepian di landmark sungguhan; kalibrasi ambang `PhotoCheck`.
+- AR (belum diimplementasikan).
+- Reboot penuh HP, Android API 26, TalkBack.
+- Kondisi luar ruangan dan playtest lima pemain.

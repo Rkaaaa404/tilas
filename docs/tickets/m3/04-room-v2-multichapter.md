@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 (berkas konten schema v2)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Owner:** Anggota A (Rayka)
 
@@ -15,3 +15,5 @@
 - [ ] Tes instrumentasi perjalanan Demo dan smoke test force-stop tetap lulus
 
 ## Comments
+
+- 2026-12-01: Room v2 dikunci per (mode, placeId), bukan (mode, chapterId), karena satu surat per landmark (ADR-0003). MIGRATION_1_2 diuji MigrationTest. Kolom kamera/arsip menyusul di v3.
