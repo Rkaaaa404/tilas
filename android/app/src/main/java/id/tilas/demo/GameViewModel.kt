@@ -4,7 +4,11 @@ import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import android.util.Log
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -92,7 +96,17 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun choose(path: String) = action { repo.choose(requireNotNull(_selected.value), path) }
     fun sketch() = action { repo.useSketch(requireNotNull(_selected.value)) }
     fun roll() = action { repo.roll(requireNotNull(_selected.value)) }
-    fun resolve() = action { repo.resolve(requireNotNull(_selected.value)) }
+    fun usePhoto(verdict: PhotoVerdict, file: File) = action { repo.usePhoto(requireNotNull(_selected.value), verdict, file.path) }
+    fun resolve() = action {
+        val id = requireNotNull(_selected.value)
+        val card = repo.resolve(id)
+        if (card.imagePath != null) return@action
+        // The card is already saved; a failed render only falls back to the on-screen sketch art.
+        try {
+            val path = withContext(Dispatchers.IO) { EvidenceFiles.renderCardImage(getApplication(), repo.encounter(id), card, content.landmark(id).name.substringBefore(" (")) }
+            repo.attachImage(card.id, path)
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w("TilasCard", "card image not rendered", e) }
+    }
     fun clearError() { _error.value = null }
     override fun onCleared() { db.close() }
 }

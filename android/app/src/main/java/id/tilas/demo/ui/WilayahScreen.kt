@@ -51,7 +51,7 @@ fun WilayahScreen(content: DemoContent, state: GameState, onLandmark: (String) -
                     items(content.catalog.landmarks.sortedByDescending { it.id in state.capturedIds }, key = { it.id }) { l ->
                         val got = l.id in state.capturedIds
                         Column(Modifier.clickable { onLandmark(l.id) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            PixelStandee(l.category, got, Modifier.size(84.dp, 100.dp), tilt = if (l.id.hashCode() % 2 == 0) -3f else 3f)
+                            PixelStandee(l.sprite, got, Modifier.size(84.dp, 100.dp), tilt = if (l.id.hashCode() % 2 == 0) -3f else 3f)
                             Text(if (got) l.name.substringBefore(" (") else "???", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -107,14 +107,13 @@ fun WilayahScreen(content: DemoContent, state: GameState, onLandmark: (String) -
 }
 
 @Composable private fun RegionCard(p: RegionProgress, capturedIds: Set<String>, onClick: () -> Unit) {
-    val empty = p.total == 0
-    val fog = !empty && p.fogged
+    val fog = p.fogged
     val shape = RoundedCornerShape(14.dp)
-    val bg = when { fog -> FogInk; empty -> Color(0xFFE3D8C0); else -> Color.White }
-    val panel = when { fog -> Color(0xFF2C3B44); empty -> Color(0xFFD6CAAE); else -> Color(0xFFF2E6CB) }
+    val bg = if (fog) FogInk else Color.White
+    val panel = if (fog) Color(0xFF2C3B44) else Color(0xFFF2E6CB)
     val text = if (fog) Color(0xFF8FA0A8) else Ink
-    Box(Modifier.fillMaxWidth().heightIn(min = 116.dp).alpha(if (empty) .75f else 1f).paperShadow(shape, if (fog) 4.dp else 3.dp).clip(shape).background(bg)
-        .border(1.2.dp, Ink.copy(alpha = if (fog) .6f else .35f), shape).clickable(enabled = !empty, role = Role.Button, onClick = onClick)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 116.dp).paperShadow(shape, if (fog) 4.dp else 3.dp).clip(shape).background(bg)
+        .border(1.2.dp, Ink.copy(alpha = if (fog) .6f else .35f), shape).clickable(role = Role.Button, onClick = onClick)) {
         // Diagonal panel with halftone and the airmail edge.
         Canvas(Modifier.matchParentSize()) {
             val x0 = size.width * .46f
@@ -122,7 +121,7 @@ fun WilayahScreen(content: DemoContent, state: GameState, onLandmark: (String) -
             drawPath(panelPath, panel)
             var y = 8.dp.toPx()
             while (y < size.height) { var x = x0 + 60.dp.toPx(); while (x < size.width) { drawCircle(if (fog) Color(0xFF4A5D68) else Color(0xFFE3D3AE), 1.3.dp.toPx(), Offset(x, y)); x += 12.dp.toPx() }; y += 10.dp.toPx() }
-            if (!fog && !empty) {
+            if (!fog) {
                 val band = 10.dp.toPx(); val n = (size.height / band).toInt() + 1
                 for (i in 0 until n) {
                     val yy = i * band; val xx = x0 + 40.dp.toPx() * (1 - yy / size.height) - 4.dp.toPx()
@@ -132,22 +131,19 @@ fun WilayahScreen(content: DemoContent, state: GameState, onLandmark: (String) -
         }
         Row(Modifier.align(Alignment.CenterEnd).padding(end = 10.dp), horizontalArrangement = Arrangement.spacedBy((-14).dp)) {
             p.landmarks.take(3).forEachIndexed { i, l ->
-                PixelStandee(l.category, l.id in capturedIds, Modifier.padding(top = if (i % 2 == 1) 22.dp else 0.dp).size(56.dp, 68.dp), tilt = if (i % 2 == 1) 5f else -4f, dark = fog)
+                PixelStandee(l.sprite, l.id in capturedIds, Modifier.padding(top = if (i % 2 == 1) 22.dp else 0.dp).size(56.dp, 68.dp), tilt = if (i % 2 == 1) 5f else -4f, dark = fog)
             }
         }
         Column(Modifier.padding(16.dp).fillMaxWidth(.52f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(p.region.name.uppercase(), fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = if (p.region.name.length > 11) 15.sp else 17.sp, color = text, maxLines = 1)
-            if (empty) Text("Belum ada landmark", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ink)
-            else {
-                Box(Modifier.fillMaxWidth().height(7.dp).background(if (fog) Color(0xFF4A5D68) else Color(0xFFE6DCC6), RoundedCornerShape(50))) {
-                    if (p.got > 0) Box(Modifier.fillMaxWidth(p.got.toFloat() / p.total).fillMaxHeight().background(Green, RoundedCornerShape(50)))
-                }
-                Text("${p.got} / ${p.total}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = text)
-                if (fog) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.size(26.dp).border(1.5.dp, text, CircleShape), contentAlignment = Alignment.Center) { Lock(text) }
-                    Text("Berkabut", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = text)
-                } else p.bestStamp?.let { TierChip(it) }
+            Box(Modifier.fillMaxWidth().height(7.dp).background(if (fog) Color(0xFF4A5D68) else Track, RoundedCornerShape(50))) {
+                if (p.got > 0) Box(Modifier.fillMaxWidth(p.got.toFloat() / p.total).fillMaxHeight().background(Green, RoundedCornerShape(50)))
             }
+            Text("${p.got} / ${p.total}", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = text)
+            if (fog) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(26.dp).border(1.5.dp, text, CircleShape), contentAlignment = Alignment.Center) { Lock(text) }
+                Text("Berkabut", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = text)
+            } else p.bestStamp?.let { TierChip(it) }
         }
     }
 }

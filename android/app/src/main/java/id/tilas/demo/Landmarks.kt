@@ -42,17 +42,21 @@ class Regions(val list: List<Region>, val geoJson: String) {
     }
 }
 
-enum class LandmarkCategory { monumen, museum, gedung, jembatan, taman, kapal }
+enum class LandmarkCategory { monumen, museum, gedung, jembatan, taman, kapal, stasiun, stadion, pasar, air, menara }
 
 data class Landmark(
     val id: String, val name: String, val point: GeoPoint, val radiusM: Double, val kecamatanId: String,
     val category: LandmarkCategory, val keeperId: String?, val dialogueId: String, val chapterId: String,
-    val blurb: String, val accessNote: String, val sources: List<String>
+    val blurb: String, val accessNote: String, val sources: List<String>,
+    /** Pixel sprite key; defaults to the category sprite. */
+    val sprite: String = category.name
 )
 
-class LandmarkCatalog(val landmarks: List<Landmark>, val snapshotNote: String) {
+class LandmarkCatalog(val landmarks: List<Landmark>) {
     private val byId = landmarks.associateBy { it.id }
     operator fun get(id: String) = byId[id]
+    /** Mean of all landmark points: the map's home view. */
+    val center: GeoPoint get() = GeoPoint(landmarks.sumOf { it.point.lat } / landmarks.size, landmarks.sumOf { it.point.lon } / landmarks.size)
 
     companion object {
         /** Demo-only catalog (ADR-0003). Rejects anything that could pass as a surveyed live point. */
@@ -74,11 +78,12 @@ class LandmarkCatalog(val landmarks: List<Landmark>, val snapshotNote: String) {
                     o.getString("id"), o.getString("name"), p, o.optDouble("radiusM", 50.0).also { require(it in 10.0..150.0) }, kec,
                     LandmarkCategory.valueOf(o.getString("category")), o.optString("keeperId").ifBlank { null },
                     o.getString("dialogueId"), o.getString("chapterId"), o.getString("blurb"), o.getString("accessNote"),
-                    List(src.length()) { src.getString(it) }.also { require(it.isNotEmpty()) }
+                    List(src.length()) { src.getString(it) }.also { require(it.isNotEmpty()) },
+                    o.optString("spriteId").ifBlank { o.getString("category") }
                 )
             }
             require(list.map { it.id }.toSet().size == list.size) { "id landmark ganda" }
-            return LandmarkCatalog(list, "${snap.getString("source")} · ${snap.getString("fetchedAt")} · ODbL")
+            return LandmarkCatalog(list)
         }
     }
 }
@@ -91,14 +96,13 @@ data class RegionProgress(val region: Region, val landmarks: List<Landmark>, val
 }
 
 object Progress {
-    private val rank = listOf("Terbalik + panah", "Rapi", "Sayap")
     /** [captured] maps placeId → stamp variant, derived from saved postcards (no separate flag). */
     fun of(regions: Regions, catalog: LandmarkCatalog, captured: Map<String, String>): List<RegionProgress> =
         regions.list.map { r ->
             val here = catalog.landmarks.filter { it.kecamatanId == r.id }
             val got = here.filter { it.id in captured }
-            RegionProgress(r, here, got, got.mapNotNull { captured[it.id] }.maxByOrNull { rank.indexOf(it) })
+            RegionProgress(r, here, got, got.mapNotNull { captured[it.id] }.maxByOrNull { GameRules.VARIANTS.indexOf(it) })
         }.sortedWith(compareByDescending<RegionProgress> { it.got }.thenByDescending { it.total }.thenBy { it.region.name })
 
-    fun stampTier(variant: String) = when (variant) { "Sayap" -> "Emas"; "Rapi" -> "Perak"; else -> "Perunggu" }
+    fun stampTier(variant: String) = GameRules.tier(variant)
 }

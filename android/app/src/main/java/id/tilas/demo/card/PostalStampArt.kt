@@ -12,7 +12,7 @@ fun drawPostalStamp(canvas: Canvas, bounds: RectF, path: String, variant: String
     canvas.translate(bounds.left, bounds.top)
     canvas.scale(bounds.width() / 64f, bounds.height() / 64f)
     val ink = Color.rgb(32, 51, 61)
-    val accent = when (variant) { "Sayap" -> Color.rgb(151, 101, 31); "Rapi" -> Color.rgb(73, 118, 107); else -> Color.rgb(162, 58, 53) }
+    val accent = when (variant) { "Sayap" -> Color.rgb(151, 101, 31); "Rapi" -> Color.rgb(65, 106, 94); else -> Color.rgb(162, 58, 53) }
     val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(244, 232, 206) }
     canvas.drawRect(5f, 3f, 59f, 61f, p)
     p.color = accent; p.style = Paint.Style.STROKE; p.strokeWidth = 2f

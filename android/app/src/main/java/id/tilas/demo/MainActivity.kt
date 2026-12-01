@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
         previousRoll = e?.roll
     }
     ObserveShake(route == "letter" && e?.phase == Phase.STAMP.name && e.roll == null && !busy, { shakeDebug = it }, vm::roll)
-    BackHandler(route != "map") { if (route == "album" && albumOpen != null) albumOpen = null else route = "map" }
+    BackHandler(route != "map") { route = when { route == "album" && albumOpen != null -> { albumOpen = null; route }; route == "camera" -> "letter"; else -> "map" } }
 
     if (!state.loaded) {
         Box(Modifier.fillMaxSize().background(Cream), contentAlignment = Alignment.Center) {
@@ -95,16 +95,18 @@ class MainActivity : ComponentActivity() {
                     val l = c.landmark(id)
                     LetterStage(l, c.regions[l.kecamatanId]!!.name, e.phase, { route = "map" }) {
                         when (e.phase) {
-                            Phase.OBSERVE.name -> Observation(c.chapter(e.chapterId), requireNotNull(e.path), busy, vm::choose, vm::sketch)
+                            Phase.OBSERVE.name -> Observation(c.chapter(e.chapterId), requireNotNull(e.path), busy, vm::choose, { route = "camera" }, vm::sketch)
                             Phase.STAMP.name -> StampDesk(e, busy, shakeDebug, vm::roll, vm::resolve)
-                            else -> Text("Membaca surat…")
+                            else -> {}
                         }
                     }
                 }
+                r == "camera" && id != null && e?.phase == Phase.OBSERVE.name -> CameraObserve(c.chapter(e.chapterId).prompt(requireNotNull(e.path)), id, busy,
+                    onUse = { verdict, file -> vm.usePhoto(verdict, file); route = "letter" }) { route = "letter" }
                 r == "capture" && id != null && state.cardFor(id) != null -> CaptureScreen(c, state.cardFor(id)!!,
                     onAlbum = { albumOpen = id; route = "album" },
                     onExplore = { route = "map"; vm.select(null); camera = CameraRequest(c.regions[c.landmark(id).kecamatanId]!!.center, 14.2) })
-                r == "wilayah" -> WilayahScreen(c, state, onLandmark = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS); route = "map" }) { route = "map" }
+                r == "wilayah" -> WilayahScreen(c, state, onLandmark = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS_ZOOM); route = "map" }) { route = "map" }
                 r == "album" -> AlbumScreen(c, state, albumOpen, { albumOpen = it }) { route = "map" }
                 else -> Spacer(Modifier)
             }

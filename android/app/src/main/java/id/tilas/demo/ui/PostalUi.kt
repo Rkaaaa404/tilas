@@ -25,19 +25,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.tilas.demo.*
 
-val PostalInk = Ink
-val PostalCream = Cream
-val PostalRed = Red
-val PostalGreen = Color(0xFF376357)
-private val Paper = Color(0xFFFFFAEE)
 
 @Composable fun PostalTheme(content: @Composable () -> Unit) {
     val base = Typography()
     MaterialTheme(colorScheme = lightColorScheme(primary = Red, onPrimary = Color.White,
-        secondary = PostalGreen, background = Cream, surface = Paper, onSurface = Ink,
+        secondary = Green, background = Cream, surface = PaperWhite, onSurface = Ink,
         onBackground = Ink, outline = Color(0xFF887F6A)),
-        typography = base.copy(headlineLarge = base.headlineLarge.copy(fontFamily = Fraunces, fontSize = 36.sp, lineHeight = 40.sp),
-            headlineMedium = base.headlineMedium.copy(fontFamily = Fraunces, fontSize = 28.sp, lineHeight = 33.sp)), content = content)
+        typography = base.copy(headlineMedium = base.headlineMedium.copy(fontFamily = Fraunces, fontSize = 28.sp, lineHeight = 33.sp)), content = content)
 }
 
 @Composable fun PostalHeading(text: String) { Text(text, style = MaterialTheme.typography.headlineMedium) }
@@ -53,7 +47,7 @@ private val Paper = Color(0xFFFFFAEE)
 }
 
 @Composable fun LetterPaper(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().paperShadow(RoundedCornerShape(8.dp), 2.dp).background(Paper, RoundedCornerShape(8.dp)).border(1.dp, Color(0xFFCCBFA5), RoundedCornerShape(8.dp))) {
+    Column(Modifier.fillMaxWidth().paperShadow(RoundedCornerShape(8.dp), 2.dp).background(PaperWhite, RoundedCornerShape(8.dp)).border(1.dp, Color(0xFFCCBFA5), RoundedCornerShape(8.dp))) {
         AirmailStripe(Modifier.fillMaxWidth().height(6.dp))
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
     }
@@ -82,7 +76,7 @@ private val Paper = Color(0xFFFFFAEE)
                     Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Ink)
                     Text("Kec. $kecamatan", fontSize = 12.sp, color = Green)
                 }
-                PixelStandee(l.category, false, Modifier.size(40.dp, 48.dp), tilt = 4f)
+                PixelStandee(l.sprite, false, Modifier.size(40.dp, 48.dp), tilt = 4f)
             }
             Box(Modifier.padding(horizontal = 20.dp)) { JourneyProgress(phase) }
             key(phase) {
@@ -93,16 +87,17 @@ private val Paper = Color(0xFFFFFAEE)
     }
 }
 
-@Composable fun Observation(c: Chapter, path: String, busy: Boolean, choose: (String) -> Unit, sketch: () -> Unit) {
+@Composable fun Observation(c: Chapter, path: String, busy: Boolean, choose: (String) -> Unit, camera: () -> Unit, sketch: () -> Unit) {
     val p = c.prompt(path)
     PostalHeading("Amati satu detail.")
     Text(p.instruction, color = Ink)
-    LetterPaper { PostalSketch(p.sketch); Text(p.observation, color = Ink); Text("Sketsa Demo · Cap ${p.stamp}", color = PostalGreen, style = MaterialTheme.typography.labelMedium) }
-    PostalAction("Gunakan sketsa ini", enabled = !busy, action = sketch)
+    LetterPaper { PostalSketch(p.sketch); Text(p.observation, color = Ink); Text("Sketsa Demo · Cap ${p.stamp}", color = Green, style = MaterialTheme.typography.labelMedium) }
+    PostalAction("Potret jejak", enabled = !busy, action = camera)
+    OutlinedButton(onClick = sketch, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Gunakan sketsa ini") }
     c.prompts.filter { it.id != path }.forEach { other ->
         OutlinedButton(onClick = { choose(other.id) }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Ganti: ${other.label}") }
     }
-    Text("Kamera belum aktif di Demo ini; sketsa menjaga loop tetap lengkap.", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .6f))
+    Text("Foto diperiksa di HP ini saja. Foto tajam yang cocok dengan jalur memberi +1 dadu (maksimal 6).", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .7f))
 }
 
 @Composable fun StampDesk(e: Encounter, busy: Boolean, debug: String, roll: () -> Unit, resolve: () -> Unit) {
@@ -118,12 +113,13 @@ private val Paper = Color(0xFFFFFAEE)
                 }
                 Text(e.roll?.toString() ?: "?", fontFamily = Fraunces, fontSize = 80.sp, color = Red)
                 Text(e.roll?.let { GameRules.variant(it) + " · Cap " + Progress.stampTier(GameRules.variant(it)) } ?: "Menunggu tera cap", style = MaterialTheme.typography.titleMedium, color = Ink)
-                if (e.roll == null) Text("Halimun menunggu capmu.", style = MaterialTheme.typography.bodySmall, color = PostalGreen)
+                if (e.roll != null && e.diceBonus > 0) Text("Dadu ${e.baseRoll} + 1 jejak jelas", style = MaterialTheme.typography.bodySmall, color = Green)
+                if (e.roll == null) Text(if (e.diceBonus > 0) "Jejak jelas ★ · dadumu nanti +1" else "Halimun menunggu capmu.", style = MaterialTheme.typography.bodySmall, color = Green)
                 else PostalStamp(requireNotNull(e.path), GameRules.variant(e.roll))
             }
         }
     }
-    if (e.roll == null) { PostalAction("Lempar dadu", enabled = !busy, action = roll); Text(debug, style = MaterialTheme.typography.bodySmall, color = PostalGreen) }
+    if (e.roll == null) { PostalAction("Lempar dadu", enabled = !busy, action = roll); Text(debug, style = MaterialTheme.typography.bodySmall, color = Green) }
     else PostalAction("Tera cap & tangkap", enabled = !busy, color = Gold, action = resolve)
 }
 

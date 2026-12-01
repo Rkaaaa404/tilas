@@ -11,12 +11,7 @@ class GameRepository(private val db: TilasDatabase, val content: DemoContent, pr
     val encounters = dao.observeEncounters()
     val captured = dao.observeCaptured()
 
-    private suspend fun encounter(placeId: String) = requireNotNull(dao.encounter(placeId)) { "Belum ada surat untuk $placeId" }
-
-    suspend fun start(placeId: String) = db.withTransaction {
-        val l = content.landmark(placeId)
-        if (dao.encounter(placeId) == null) dao.insert(Encounter(UUID.randomUUID().toString(), placeId = l.id, chapterId = l.chapterId))
-    }
+    suspend fun encounter(placeId: String) = requireNotNull(dao.encounter(placeId)) { "Belum ada surat untuk $placeId" }
 
     suspend fun arrive(placeId: String, status: ArrivalStatus) = db.withTransaction {
         check(status.unlocked) { "Dua posisi valid diperlukan" }
@@ -44,15 +39,26 @@ class GameRepository(private val db: TilasDatabase, val content: DemoContent, pr
         if (e.phase == Phase.STAMP.name) return@withTransaction
         GameRules.requirePhase(e.phase, Phase.OBSERVE)
         content.chapter(e.chapterId).prompt(requireNotNull(e.path))
-        dao.update(e.copy(evidenceKind = "sketch", phase = Phase.STAMP.name))
+        dao.update(e.copy(evidenceKind = "sketch", qualityTier = "sketch", diceBonus = 0, phase = Phase.STAMP.name))
+    }
+
+    /** Camera evidence. The +1 bonus is a heuristic reward (PhotoVerdict), not proof; the roll stays capped at 6. */
+    suspend fun usePhoto(placeId: String, verdict: PhotoVerdict, photoPath: String) = db.withTransaction {
+        val e = encounter(placeId)
+        if (e.phase == Phase.STAMP.name) return@withTransaction
+        GameRules.requirePhase(e.phase, Phase.OBSERVE)
+        require(verdict.tier != PhotoTier.REJECT) { "Foto ditolak tidak bisa dipakai" }
+        content.chapter(e.chapterId).prompt(requireNotNull(e.path))
+        dao.update(e.copy(evidenceKind = "photo", qualityTier = verdict.tier.name.lowercase(), diceBonus = verdict.diceBonus,
+            photoPath = photoPath, phase = Phase.STAMP.name))
     }
 
     suspend fun roll(placeId: String): Int = db.withTransaction {
         val e = encounter(placeId)
         GameRules.requirePhase(e.phase, Phase.STAMP)
-        e.roll ?: rollDice().also {
-            GameRules.variant(it)
-            dao.update(e.copy(roll = it, rollOrigin = "local"))
+        e.roll ?: rollDice().let { base ->
+            GameRules.variant(base)
+            GameRules.finalRoll(base, e.diceBonus).also { dao.update(e.copy(baseRoll = base, roll = it, rollOrigin = "local")) }
         }
     }
 
@@ -60,12 +66,16 @@ class GameRepository(private val db: TilasDatabase, val content: DemoContent, pr
         val e = encounter(placeId)
         dao.card(e.id)?.let { return@withTransaction it }
         GameRules.requirePhase(e.phase, Phase.STAMP)
-        check(e.evidenceKind == "sketch" && e.rollOrigin == "local")
+        check(e.evidenceKind in listOf("sketch", "photo") && e.rollOrigin == "local")
         val path = requireNotNull(e.path)
-        val card = Postcard(e.id, e.id, e.mode, e.chapterId, path, GameRules.variant(requireNotNull(e.roll)), "sketch",
-            content.chapter(e.chapterId).prompt(path).observation, System.currentTimeMillis())
+        val card = Postcard(e.id, e.id, e.mode, e.chapterId, path, GameRules.variant(requireNotNull(e.roll)), requireNotNull(e.evidenceKind),
+            if (e.evidenceKind == "photo") "Saya memotret jejak ${path.replaceFirstChar { it.uppercase() }} di lokasi ini." else content.chapter(e.chapterId).prompt(path).observation,
+            System.currentTimeMillis())
         dao.insert(card)
         dao.update(e.copy(phase = Phase.CARD.name, resolvedAt = card.createdAt))
         card
     }
+
+    /** The card image is rendered after resolve and attached; the card itself never depends on it. */
+    suspend fun attachImage(cardId: String, imagePath: String) = dao.setImage(cardId, imagePath)
 }

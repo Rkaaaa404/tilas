@@ -35,9 +35,15 @@ class OfflineJourneyTest {
         val file = java.io.File(context.getExternalFilesDir(null), "$name.png")
         ui.onRoot().captureToImage().asAndroidBitmap().let { bitmap -> file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
     }
+    /** With every kecamatan listed, Bubutan may be off-screen: use the Wilayah search. */
+    private fun pickBubutan() {
+        clickDesc("Cari kecamatan")
+        ui.onNode(hasSetTextAction()).performTextInput("Bubutan")
+        click("BUBUTAN")
+    }
     private fun openTuguSheet() {
         clickDesc("Wilayah")
-        click("BUBUTAN")
+        pickBubutan()
         waitText("Tugu Pahlawan")
     }
     private fun captureTugu() {
@@ -57,7 +63,7 @@ class OfflineJourneyTest {
         snapshot("02-map")
         clickDesc("Wilayah")
         snapshot("05-wilayah-empty")
-        click("BUBUTAN")
+        pickBubutan()
         waitText("Teleport · debug")
         snapshot("03-sheet")
         click("Teleport · debug")
@@ -82,7 +88,7 @@ class OfflineJourneyTest {
         click("Lanjut jelajah")
         waitText("Kabut tersibak di 1 kecamatan", substring = true)
         ui.activityRule.scenario.recreate()
-        waitText("1/12 landmark", substring = true)
+        waitText("1/${DemoContent.load(ApplicationProvider.getApplicationContext()).catalog.landmarks.size} landmark", substring = true)
         clickDesc("Wilayah")
         waitText("1 / 2")
         snapshot("09-wilayah-progress")

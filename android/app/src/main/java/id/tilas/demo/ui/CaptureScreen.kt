@@ -62,7 +62,7 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> U
     LaunchedEffect(Unit) { delay(350); t.animateTo(1f, tween(1200, easing = FastOutSlowInEasing)) }
     Box(Modifier.fillMaxSize().background(Cream)) {
         Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            PixelStandee(l.category, true, Modifier.size(110.dp, 136.dp).graphicsLayer { scaleX = .8f + .2f * t.value; scaleY = .8f + .2f * t.value })
+            PixelStandee(l.sprite, true, Modifier.size(110.dp, 136.dp).graphicsLayer { scaleX = .8f + .2f * t.value; scaleY = .8f + .2f * t.value })
             Text("Halimun tersibak!", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Ink, textAlign = TextAlign.Center)
             Text("Kec. $kecamatan mulai pulih", fontSize = 15.sp, color = Green)
         }
@@ -196,7 +196,7 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
     Column(Modifier.fillMaxWidth().aspectRatio(1.42f).background(PaperWhite, shape).border(1.5.dp, Ink.copy(alpha = .5f), shape)) {
         AirmailStripe(Modifier.fillMaxWidth().height(7.dp))
         if (!back) {
-            Box(Modifier.weight(1f).padding(if (compact) 6.dp else 10.dp)) { PostcardArtwork(captured.card.path, captured.card.stampVariant, l.name.substringBefore(" ("), Modifier.fillMaxSize()) }
+            Box(Modifier.weight(1f).padding(if (compact) 6.dp else 10.dp)) { PostcardArtwork(captured.card.path, captured.card.stampVariant, l.name.substringBefore(" ("), Modifier.fillMaxSize(), captured.card.imagePath) }
             if (!compact) Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(l.name, Modifier.weight(1f), fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text("Dadu ${captured.roll ?: "–"} · ${chapter.prompt(captured.card.path).stamp}", fontSize = 11.sp, color = Green)

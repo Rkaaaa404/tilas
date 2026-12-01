@@ -50,7 +50,7 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, onPath:
         .clickable(remember { MutableInteractionSource() }, null) { tap() }) {
         // Backdrop: the landmark's paper silhouette under thinning Halimun.
         Canvas(Modifier.fillMaxSize()) { halftone(Ink.copy(alpha = .06f), 18f, 1.6f) }
-        PixelArt(spriteFor(l.category), Modifier.align(Alignment.TopCenter).padding(top = 120.dp).size(260.dp).alpha(.22f), mono = Ink)
+        PixelArt(spriteFor(l.sprite), Modifier.align(Alignment.TopCenter).padding(top = 120.dp).size(260.dp).alpha(.22f), mono = Ink)
         Row(Modifier.statusBarsPadding().padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             RoundPaperButton("Kembali ke peta", size = 44.dp, onClick = onBack) { Glyph("back") }
             Column(Modifier.weight(1f)) {
@@ -63,7 +63,13 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, onPath:
         }
         val portraitMod = Modifier.align(Alignment.BottomCenter).padding(bottom = 250.dp).size(230.dp).graphicsLayer { translationY = bob.value.dp.toPx() }
         if (node.speaker == "penjaga") PixelArt(penjagaGrid(l.keeperId ?: "penjaga-balai", node.portrait), portraitMod, description = "Penjaga ${l.name}, tokoh orisinal")
-        else Postbird(portraitMod, celebrate = node.portrait == "happy")
+        // The Postbird sheet has idle/celebrate only; surprised and worried are posed with the same frames.
+        else Postbird(portraitMod.graphicsLayer {
+            when (node.portrait) {
+                "surprised" -> { scaleX = 1.06f; scaleY = 1.1f; translationY = -14.dp.toPx() }
+                "worried" -> { rotationZ = -7f; translationX = -6.dp.toPx() }
+            }
+        }, celebrate = node.portrait == "happy")
         Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PaperCard(Modifier.fillMaxWidth()) {
                 AirmailStripe(Modifier.fillMaxWidth().height(6.dp))

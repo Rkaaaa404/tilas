@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import id.tilas.demo.GameRules
 import java.io.ByteArrayOutputStream
 
 sealed interface CardEvidence {
@@ -17,8 +18,8 @@ sealed interface CardEvidence {
 
 /** B-owned S3. Call after a successful roll. Returns a new opaque JPEG, never source EXIF. */
 fun renderCard(evidence: CardEvidence, placeName: String, path: String, stampVariant: String): ByteArray {
-    require(path in setOf("aksara", "pilar", "arus", "tepian"))
-    require(stampVariant in setOf("Terbalik + panah", "Rapi", "Sayap"))
+    require(path in GameRules.PATHS)
+    require(stampVariant in GameRules.VARIANTS)
     require(placeName.isNotBlank())
     val bitmap = Bitmap.createBitmap(320, 200, Bitmap.Config.ARGB_8888)
     try {

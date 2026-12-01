@@ -18,6 +18,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
+fun hasLocationPermission(context: Context) =
+    context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+        context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
 @Composable
 fun ObservePosition(permissionVersion: Int, onStatus: (String) -> Unit, onFix: (PositionFix) -> Unit) {
     val context = LocalContext.current
@@ -38,8 +42,7 @@ fun ObservePosition(permissionVersion: Int, onStatus: (String) -> Unit, onFix: (
         fun start() {
             stop()
             val fine = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            val coarse = context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            if (!fine && !coarse) { status("Izin lokasi belum diberikan. Album dan Demo tetap tersedia."); return }
+            if (!hasLocationPermission(context)) { status("Izin lokasi belum diberikan. Album dan Demo tetap tersedia."); return }
             val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
                 .filter { (fine || it != LocationManager.GPS_PROVIDER) && manager.isProviderEnabled(it) }
             if (providers.isEmpty()) { status("Lokasi HP nonaktif atau penyedia tidak tersedia"); return }

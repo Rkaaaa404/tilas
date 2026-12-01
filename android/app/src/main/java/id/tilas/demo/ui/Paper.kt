@@ -40,12 +40,14 @@ import android.graphics.Canvas as AndroidCanvas
 val Cream = Color(0xFFF4E8CE)
 val Ink = Color(0xFF20333D)
 val Red = Color(0xFFA23A35)
-val Green = Color(0xFF49766B)
+val Green = Color(0xFF416A5E)
 val Gold = Color(0xFFC8963E)
 val PaperWhite = Color(0xFFFBF6EA)
 val AirBlue = Color(0xFF3E6A8A)
 val Vellum = Color(0xFFDCE3DD)
 val FogInk = Color(0xFF3A4B55)
+/** Empty track behind progress bars. */
+val Track = Color(0xFFE6DCC6)
 val Fraunces = FontFamily(Font(R.font.fraunces))
 
 /** Hard pixel shadow, the "cut paper" offset used across the frames. */
@@ -108,9 +110,15 @@ val SPRITES: Map<String, List<String>> = mapOf(
     "kapal" to listOf("....k....", "...kkk...", "kkkkkkkkk", ".sssssss.", "bbbbbbbbb"),
     "museum" to listOf("...rrr...", "..rrrrr..", ".rrrrrrr.", "wkwwkwwkw", "wkwwkwwkw", "kkkkkkkkk"),
     "taman" to listOf("...nnn...", "..nnnnn..", ".nnnnnnn.", "...ss....", "...ss....", "nnnnnnnnn"),
+    "stasiun" to listOf("..kkkkk..", ".kwwgwwk.", "rrrrrrrrr", "wkwwkwwkw", "wkwwkwwkw", "kkkkkkkkk", "s.s.s.s.s"),
+    "stadion" to listOf(".........", "..rrrrr..", ".rwwwwwr.", "rwnnnnnwr", "rwnnwnnwr", ".rwwwwwr.", "kkkkkkkkk"),
+    "pasar" to listOf("rwrwrwrwr", "rwrwrwrwr", ".k.....k.", ".k.ogy.k.", ".kssssskk", "kkkkkkkkk"),
+    "air" to listOf(".........", "..nn.....", ".nnnn..n.", "bbbbbbbbb", "blbbblbbb", "bbbblbbbl", "bbbbbbbbb"),
+    "menara" to listOf("...yyy...", "...kgk...", "...rrr...", "...www...", "...rrr...", "..wwwww..", "..rrrrr..", "kkkkkkkkk"),
+    "garuda" to listOf("....g....", "g..ggg..g", "gg.gkg.gg", ".ggggggg.", "...ggg...", "..g.g.g..", "...www...", ".kkkkkkk."),
 )
 
-fun spriteFor(c: LandmarkCategory) = SPRITES.getValue(c.name)
+fun spriteFor(sprite: String): List<String> = SPRITES[sprite] ?: SPRITES.getValue("monumen")
 
 /** Penjaga: an original paper-lantern spirit of the place (never a real or religious figure). Mood swaps the face rows. */
 fun penjagaGrid(keeperId: String, mood: String): List<String> {
@@ -147,20 +155,20 @@ fun DrawScope.drawPixels(grid: List<String>, cell: Float, origin: Offset, mono: 
 }
 
 /** A paper standee: white card, sprite, tilt. Grey silhouette with "?" until captured. */
-@Composable fun PixelStandee(category: LandmarkCategory, captured: Boolean, modifier: Modifier = Modifier, tilt: Float = 0f, dark: Boolean = false) {
+@Composable fun PixelStandee(sprite: String, captured: Boolean, modifier: Modifier = Modifier, tilt: Float = 0f, dark: Boolean = false) {
     val shape = RoundedCornerShape(6.dp)
     Box(modifier.rotate(tilt).then(if (dark) Modifier else Modifier.paperShadow(shape, 2.dp))
         .background(if (dark) Color(0xFF4A5D68) else Color.White, shape).border(1.dp, Ink.copy(alpha = if (dark) .5f else .4f), shape)
         .padding(5.dp)) {
-        PixelArt(spriteFor(category), Modifier.fillMaxSize().padding(top = 10.dp), mono = when { captured -> null; dark -> Color(0xFF5E717C); else -> Color(0xFFC9C2B2) })
+        PixelArt(spriteFor(sprite), Modifier.fillMaxSize().padding(top = 10.dp), mono = when { captured -> null; dark -> Color(0xFF5E717C); else -> Color(0xFFC9C2B2) })
         if (!captured && !dark) Text("?", Modifier.align(Alignment.TopCenter), fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Ink.copy(alpha = .45f))
     }
 }
 
 /** Map icon bitmap of the same standee (MapLibre needs Android bitmaps). */
-fun standeeBitmap(category: LandmarkCategory, captured: Boolean, selected: Boolean, fogged: Boolean): Bitmap {
+fun standeeBitmap(sprite: String, captured: Boolean, selected: Boolean, fogged: Boolean): Bitmap {
     val s = if (selected) 7 else 5
-    val grid = spriteFor(category)
+    val grid = spriteFor(sprite)
     val cols = 9; val pad = 2 * s; val top = 3 * s
     val w = cols * s + pad * 2; val h = grid.size * s + pad + top + 3 * s
     val bmp = Bitmap.createBitmap(w + 6, h + 6, Bitmap.Config.ARGB_8888)

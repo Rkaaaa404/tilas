@@ -25,4 +25,19 @@ class MigrationTest {
             db.execSQL("INSERT INTO cards (id, encounterId, mode, chapterId, path, stampVariant, evidenceKind, observation, createdAt) VALUES ('e2','e2','demo','suara-tertinggal','pilar','Rapi','sketch','obs',2)")
         }
     }
+
+    @Test fun v2CardKeepsItsDataAndGainsCameraAndArchiveColumns() {
+        helper.createDatabase("migration-test-3", 2).use { db ->
+            db.execSQL("INSERT INTO encounters (id, mode, placeId, chapterId, phase, path, evidenceKind, roll, rollOrigin, resolvedAt) VALUES ('e1','demo','tugu-pahlawan','suara-tertinggal','CARD','pilar','sketch',4,'local',1)")
+            db.execSQL("INSERT INTO cards (id, encounterId, mode, chapterId, path, stampVariant, evidenceKind, observation, createdAt) VALUES ('e1','e1','demo','suara-tertinggal','pilar','Rapi','sketch','obs',1)")
+        }
+        helper.runMigrationsAndValidate("migration-test-3", 3, true, TilasDatabase.MIGRATION_2_3).use { db ->
+            db.query("SELECT roll, baseRoll, diceBonus, qualityTier, photoPath FROM encounters").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals(4, c.getInt(0)); assertEquals(4, c.getInt(1)); assertEquals(0, c.getInt(2)); assertEquals("sketch", c.getString(3)); assertTrue(c.isNull(4))
+            }
+            db.query("SELECT stampVariant, archiveState, imagePath, archiveId FROM cards").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals("Rapi", c.getString(0)); assertEquals("NONE", c.getString(1)); assertTrue(c.isNull(2)); assertTrue(c.isNull(3))
+            }
+        }
+    }
 }

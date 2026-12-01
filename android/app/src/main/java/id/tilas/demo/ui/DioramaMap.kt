@@ -48,7 +48,7 @@ private object MapNetworking {
         val client = OkHttpClient.Builder()
             .cache(Cache(File(context.applicationContext.cacheDir, "osm-http"), 64L * 1024 * 1024))
             .addInterceptor { chain ->
-                chain.proceed(chain.request().newBuilder().header("User-Agent", "Tilas/0.3.0 (Android; https://github.com/Rkaaaa404/tilas)").build())
+                chain.proceed(chain.request().newBuilder().header("User-Agent", "Tilas/${BuildConfig.VERSION_NAME} (Android; https://github.com/Rkaaaa404/tilas)").build())
             }
             .addNetworkInterceptor { chain ->
                 val response = chain.proceed(chain.request())
@@ -62,15 +62,15 @@ private object MapNetworking {
 }
 
 private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
-const val MAP_TILT = 60.0
-private const val HOME_ZOOM = 14.4
-private const val FOCUS_ZOOM = 16.4
+private const val MAP_TILT = 60.0
+const val HOME_ZOOM = 14.4
+const val FOCUS_ZOOM = 16.4
 
 /** Where the camera should go next; a new [nonce] re-triggers the same target. */
 data class CameraRequest(val target: GeoPoint, val zoom: Double, val nonce: Long = System.nanoTime())
 
 private fun iconId(l: Landmark, captured: Boolean, selected: Boolean, fogged: Boolean) =
-    "lm-${l.category}-${if (captured) "c" else "u"}-${if (selected) "s" else "n"}-${if (fogged) "f" else "o"}"
+    "lm-${l.sprite}-${if (captured) "c" else "u"}-${if (selected) "s" else "n"}-${if (fogged) "f" else "o"}"
 
 private fun ring(center: GeoPoint, radiusM: Double): String {
     val dLat = radiusM / 111_320.0
@@ -128,7 +128,7 @@ fun DioramaMap(
     }
     LaunchedEffect(mapView) {
         mapView.getMapAsync { m ->
-            val home = content.catalog.landmarks.let { ls -> LatLng(ls.sumOf { it.point.lat } / ls.size, ls.sumOf { it.point.lon } / ls.size) }
+            val home = content.catalog.center.let { LatLng(it.lat, it.lon) }
             m.cameraPosition = CameraPosition.Builder().target(home).zoom(HOME_ZOOM).tilt(MAP_TILT).bearing(-12.0).build()
             m.setMinZoomPreference(11.0); m.setMaxZoomPreference(18.5)
             m.uiSettings.isAttributionEnabled = false
@@ -144,10 +144,9 @@ fun DioramaMap(
                 centerRegion(content.regions.at(GeoPoint(t.latitude, t.longitude)))
             }
             m.setStyle(Style.Builder().fromJson(context.assets.open("maps/tilas-postal.json").bufferedReader().use { it.readText() })) { ready ->
-                content.catalog.landmarks.map { it.category }.distinct().forEach { cat ->
-                    val l = content.catalog.landmarks.first { it.category == cat }
+                content.catalog.landmarks.distinctBy { it.sprite }.forEach { l ->
                     for (c in listOf(false, true)) for (s in listOf(false, true)) for (f in listOf(false, true))
-                        ready.addImage(iconId(l, c, s, f), standeeBitmap(cat, c, s, f), false)
+                        ready.addImage(iconId(l, c, s, f), standeeBitmap(l.sprite, c, s, f), false)
                 }
                 ready.addImage("player", playerBitmap(context), false)
                 ready.addSource(GeoJsonSource("kecamatan", content.regions.geoJson))
@@ -214,5 +213,3 @@ fun DioramaMap(
     }
 }
 
-val FOCUS = FOCUS_ZOOM
-val HOME = HOME_ZOOM

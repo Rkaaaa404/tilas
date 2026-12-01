@@ -86,17 +86,19 @@ fun observationResource(kind: String): Int = when(kind) {
         }
         Column {
             Text(path.replaceFirstChar { it.uppercase() },style=MaterialTheme.typography.titleMedium)
-            Text(variant,style=MaterialTheme.typography.bodySmall,color=PostalGreen)
+            Text(variant,style=MaterialTheme.typography.bodySmall,color=Green)
         }
     }
 }
 
-@Composable fun PostcardArtwork(path: String, variant: String, placeName: String, modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(1.6f)) {
+@Composable fun PostcardArtwork(path: String, variant: String, placeName: String, modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(1.6f), imagePath: String? = null) {
     val context=LocalContext.current
     // Reset the loading state with the identity so a previous card is never labelled as the next one.
-    key(path, variant, placeName, context) {
+    key(path, variant, placeName, imagePath, context) {
         val bitmap by produceState<ImageBitmap?>(null) {
             value = withContext(Dispatchers.Default) {
+                // A rendered card (photo or sketch) wins; older cards are drawn from the sketch art.
+                imagePath?.let { BitmapFactory.decodeFile(it) }?.let { return@withContext it.asImageBitmap() }
                 val source=BitmapFactory.decodeResource(context.resources,observationResource(path))
                 try {
                     val bytes=renderCard(CardEvidence.IllustratedSketch(source),placeName,path,variant)

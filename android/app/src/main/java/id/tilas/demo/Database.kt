@@ -6,7 +6,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
-/** One encounter per landmark (v2). */
+/** One encounter per landmark (v2+). */
 @Entity(tableName = "encounters", indices = [Index(value = ["mode", "placeId"], unique = true)])
 data class Encounter(
     @PrimaryKey val id: String,
@@ -18,7 +18,13 @@ data class Encounter(
     val evidenceKind: String? = null,
     val roll: Int? = null,
     val rollOrigin: String? = null,
-    val resolvedAt: Long? = null
+    val resolvedAt: Long? = null,
+    /** v3: `sketch` | `standard` | `sharp`. */
+    val qualityTier: String? = null,
+    @ColumnInfo(defaultValue = "0") val diceBonus: Int = 0,
+    val baseRoll: Int? = null,
+    /** v3: re-encoded observation photo (no EXIF) until the card is rendered. */
+    val photoPath: String? = null
 )
 
 @Entity(tableName = "cards", indices = [Index(value = ["encounterId"], unique = true)],
@@ -32,8 +38,14 @@ data class Postcard(
     val stampVariant: String,
     val evidenceKind: String,
     val observation: String,
-    val createdAt: Long
+    val createdAt: Long,
+    /** v3: rendered card JPEG (≤50 KB) in filesDir/cards. */
+    val imagePath: String? = null,
+    @ColumnInfo(defaultValue = "NONE") val archiveState: String = ArchiveState.NONE.name,
+    val archiveId: String? = null
 )
+
+enum class ArchiveState { NONE, PENDING, SHARED, DECLINED }
 
 /** A saved postcard with its landmark. "Captured" is derived from this join (ADR-0003); there is no status column. */
 data class CapturedCard(@Embedded val card: Postcard, val placeId: String, val roll: Int?)
@@ -48,9 +60,10 @@ interface GameDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(encounter: Encounter): Long
     @Update suspend fun update(encounter: Encounter)
     @Insert suspend fun insert(card: Postcard)
+    @Query("UPDATE cards SET imagePath = :path WHERE id = :id") suspend fun setImage(id: String, path: String)
 }
 
-@Database(entities = [Encounter::class, Postcard::class], version = 2, exportSchema = true)
+@Database(entities = [Encounter::class, Postcard::class], version = 3, exportSchema = true)
 abstract class TilasDatabase : RoomDatabase() {
     abstract fun game(): GameDao
     companion object {
@@ -64,7 +77,20 @@ abstract class TilasDatabase : RoomDatabase() {
                 db.execSQL("DROP INDEX IF EXISTS index_cards_mode_chapterId_path")
             }
         }
+        /** v3 adds camera evidence and archive sharing columns; existing rows keep their values. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE encounters ADD COLUMN qualityTier TEXT")
+                db.execSQL("ALTER TABLE encounters ADD COLUMN diceBonus INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE encounters ADD COLUMN baseRoll INTEGER")
+                db.execSQL("ALTER TABLE encounters ADD COLUMN photoPath TEXT")
+                db.execSQL("UPDATE encounters SET qualityTier = 'sketch', baseRoll = roll WHERE evidenceKind = 'sketch'")
+                db.execSQL("ALTER TABLE cards ADD COLUMN imagePath TEXT")
+                db.execSQL("ALTER TABLE cards ADD COLUMN archiveState TEXT NOT NULL DEFAULT 'NONE'")
+                db.execSQL("ALTER TABLE cards ADD COLUMN archiveId TEXT")
+            }
+        }
         fun open(context: Context, name: String = DEMO_NAME): TilasDatabase =
-            Room.databaseBuilder(context.applicationContext, TilasDatabase::class.java, name).addMigrations(MIGRATION_1_2).build()
+            Room.databaseBuilder(context.applicationContext, TilasDatabase::class.java, name).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
     }
 }

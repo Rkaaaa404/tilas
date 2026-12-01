@@ -33,10 +33,10 @@ class PersistenceTest {
     }
 
     @Test fun phasesAndCardSurviveDatabaseReopen() = runBlocking {
-        repo.start(tugu); repo.start(tugu)
+        repo.arrive(tugu, ArrivalStatus(unlocked = true)); repo.arrive(tugu, ArrivalStatus(unlocked = true))
         val id = db.game().encounter(tugu)!!.id
         db.close(); reopen()
-        assertEquals(Phase.MAP.name, db.game().encounter(tugu)!!.phase)
+        assertEquals(Phase.ARRIVED.name, db.game().encounter(tugu)!!.phase)
         arriveAndOpen(); repo.choose(tugu, "aksara"); repo.choose(tugu, "pilar")
         db.close(); reopen()
         assertEquals("pilar", db.game().encounter(tugu)!!.path)
@@ -70,9 +70,15 @@ class PersistenceTest {
         assertNull(db.game().encounter("balai-pemuda"))
     }
 
+    @Test fun everydayLandmarkCapturesThroughNeutralChapter() = runBlocking {
+        val card = capture("infinits-park", "aksara")
+        assertEquals("sudut-kota", card.chapterId)
+        val progress = Progress.of(content.regions, content.catalog, mapOf("infinits-park" to card.stampVariant)).associateBy { it.region.id }
+        assertFalse(progress["sukolilo"]!!.fogged)
+    }
+
     @Test fun cannotResolveBeforeEvidenceAndRoll() = runBlocking {
-        repo.start(tugu)
-        try { repo.resolve(tugu); fail("Resolve must reject MAP") } catch (_: IllegalStateException) { }
+        try { repo.resolve(tugu); fail("Resolve must reject a landmark without a letter") } catch (_: IllegalArgumentException) { }
         arriveAndOpen(); repo.choose(tugu, "aksara"); repo.useSketch(tugu)
         try { repo.resolve(tugu); fail("Resolve must reject missing roll") } catch (_: IllegalStateException) { }
         assertTrue(repo.captured.first().isEmpty())
@@ -104,13 +110,33 @@ class PersistenceTest {
     }
 
     @Test fun arrivalPersistsAcrossRestartAndCannotBeSkipped() = runBlocking {
-        repo.start(tugu)
-        try { repo.openLetter(tugu); fail("Arrival must be validated") } catch (_: IllegalStateException) { }
+        try { repo.openLetter(tugu); fail("Arrival must be validated") } catch (_: IllegalArgumentException) { }
         try { repo.arrive(tugu, ArrivalStatus(count = 1)); fail("One fix is insufficient") } catch (_: IllegalStateException) { }
         repo.arrive(tugu, ArrivalStatus(count = 2, unlocked = true))
         db.close(); reopen()
         assertEquals(Phase.ARRIVED.name, db.game().encounter(tugu)!!.phase)
         repo.openLetter(tugu)
         assertEquals(Phase.ENVELOPE.name, db.game().encounter(tugu)!!.phase)
+    }
+
+    @Test fun sharpMatchedPhotoAddsOneCappedAtSix() = runBlocking {
+        arriveAndOpen(); repo.choose(tugu, "pilar")
+        repo.usePhoto(tugu, PhotoVerdict(PhotoTier.SHARP, emptyList(), signalMatched = true), "/dev/null")
+        val e = db.game().encounter(tugu)!!
+        assertEquals("photo", e.evidenceKind); assertEquals("sharp", e.qualityTier); assertEquals(1, e.diceBonus)
+        assertEquals(6, repo.roll(tugu))
+        assertEquals(6, db.game().encounter(tugu)!!.baseRoll)
+        assertEquals("photo", repo.resolve(tugu).evidenceKind)
+    }
+
+    @Test fun standardPhotoGivesNoBonusAndRejectedPhotoIsRefused() = runBlocking {
+        db.close(); context.deleteDatabase(name)
+        db = TilasDatabase.open(context, name); repo = GameRepository(db, content) { 3 }
+        arriveAndOpen(); repo.choose(tugu, "pilar")
+        try { repo.usePhoto(tugu, PhotoVerdict(PhotoTier.REJECT, listOf(PhotoCheck.BLURRY), true), "/dev/null"); fail() } catch (_: IllegalArgumentException) {}
+        assertEquals(Phase.OBSERVE.name, db.game().encounter(tugu)!!.phase)
+        repo.usePhoto(tugu, PhotoVerdict(PhotoTier.STANDARD, emptyList(), signalMatched = true), "/dev/null")
+        assertEquals(3, repo.roll(tugu))
+        assertEquals(3, db.game().encounter(tugu)!!.baseRoll)
     }
 }

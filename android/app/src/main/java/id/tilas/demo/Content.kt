@@ -14,7 +14,6 @@ data class Chapter(val id: String, val kind: String, val title: String, val narr
 /** Everything the Demo reads from content/: chapters, kecamatan, landmarks and VN dialogues. */
 class DemoContent(val chapters: Map<String, Chapter>, val regions: Regions, val catalog: LandmarkCatalog, private val dialogueJson: Map<String, String>) {
     fun chapter(id: String) = requireNotNull(chapters[id]) { "Bab $id tidak ada" }
-    fun chapterOf(placeId: String) = chapter(landmark(placeId).chapterId)
     fun landmark(placeId: String) = requireNotNull(catalog[placeId]) { "Landmark $placeId tidak ada" }
     fun dialogue(placeId: String): DialogueGraph {
         val l = landmark(placeId)
@@ -29,12 +28,17 @@ class DemoContent(val chapters: Map<String, Chapter>, val regions: Regions, val 
     }
 
     companion object {
-        val DIALOGUES = listOf("pos-history", "pos-legend", "penjaga-tugu", "penjaga-jembatan", "penjaga-balai")
-
         fun load(context: Context): DemoContent {
             fun read(path: String) = context.assets.open(path).bufferedReader().use { it.readText() }
-            return parse(read("fixtures/surabaya-demo-v2.json"), read("maps/surabaya-kecamatan.geojson"),
-                read("places/surabaya-landmarks.json"), DIALOGUES.associateWith { read("dialogue/$it.json") })
+            val landmarks = read("places/surabaya-landmarks.json")
+            return parse(read("fixtures/surabaya-demo-v2.json"), read("maps/surabaya-kecamatan.geojson"), landmarks,
+                dialogueIds(landmarks).associateWith { read("dialogue/$it.json") })
+        }
+
+        /** Dialogue files are whatever the catalog names; no hand-kept list to drift. */
+        fun dialogueIds(landmarksJson: String): Set<String> {
+            val arr = JSONObject(landmarksJson).getJSONArray("landmarks")
+            return List(arr.length()) { arr.getJSONObject(it).getString("dialogueId") }.toSet()
         }
 
         fun parse(chaptersJson: String, regionsJson: String, landmarksJson: String, dialogues: Map<String, String>): DemoContent {

@@ -32,10 +32,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.tilas.demo.*
 
-private fun hasLocation(context: Context) =
-    context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-        context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-
 /** 01 Peta: the tilted paper diorama is home; everything else opens on top of it. */
 @Composable
 fun HomeScreen(
@@ -45,18 +41,19 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     var permissionVersion by remember { mutableIntStateOf(0) }
-    var granted by remember { mutableStateOf(hasLocation(context)) }
+    var granted by remember { mutableStateOf(hasLocationPermission(context)) }
     var rationale by remember { mutableStateOf(false) }
     var region by remember { mutableStateOf<Region?>(null) }
     val request = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        permissionVersion++; granted = hasLocation(context)
+        permissionVersion++; granted = hasLocationPermission(context)
     }
     fun askLocation() {
         if ((context as? Activity)?.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) == true) rationale = true
         else launcher.launch(request)
     }
-    ObservePosition(permissionVersion, onStatus = {}, onFix = onFix)
+    var gpsStatus by remember { mutableStateOf<String?>(null) }
+    ObservePosition(permissionVersion, onStatus = { gpsStatus = it }, onFix = onFix)
 
     val fogged = state.progress.filter { it.fogged }.map { it.region.id }.toSet()
     val total = content.catalog.landmarks.size
@@ -76,7 +73,7 @@ fun HomeScreen(
             }
             region?.let { r ->
                 val p = state.progress.firstOrNull { it.region.id == r.id }
-                PaperChip("Kec. ${r.name}" + when { p == null || p.total == 0 -> " · belum ada landmark"; p.fogged -> " · berkabut"; else -> " · ${p.got}/${p.total}" },
+                PaperChip("Kec. ${r.name}" + when { p == null -> ""; p.fogged -> " · berkabut"; else -> " · ${p.got}/${p.total}" },
                     color = if (p?.fogged == false) Green else FogInk, textColor = PaperWhite)
             }
         }
@@ -87,19 +84,18 @@ fun HomeScreen(
             RoundPaperButton("Wilayah", onClick = onWilayah) { Glyph("wilayah") }
             RoundPaperButton("Pusatkan peta", size = 64.dp, color = Red, onClick = {
                 if (!granted) askLocation()
-                val target = position?.point ?: content.catalog.landmarks.let { ls -> GeoPoint(ls.sumOf { it.point.lat } / ls.size, ls.sumOf { it.point.lon } / ls.size) }
-                onCamera(CameraRequest(target, if (position != null) FOCUS else HOME))
+                onCamera(CameraRequest(position?.point ?: content.catalog.center, if (position != null) FOCUS_ZOOM else HOME_ZOOM))
             }) { Glyph("pusat", PaperWhite) }
             RoundPaperButton("Album", onClick = onAlbum) { Glyph("album") }
         }
         AnimatedVisibility(selected != null, Modifier.align(Alignment.BottomCenter), enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
             val id = selected ?: return@AnimatedVisibility
-            LandmarkSheet(content, content.landmark(id), state, position, arrival, busy, granted, ::askLocation,
-                { onCamera(CameraRequest(content.landmark(id).point, FOCUS)) }, onTeleport, { onContinue(id) }, { onOpenCard(id) }, { onSelect(null) })
+            LandmarkSheet(content, content.landmark(id), state, position, arrival, gpsStatus, busy, granted, ::askLocation,
+                { onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM)) }, onTeleport, { onContinue(id) }, { onOpenCard(id) }, { onSelect(null) })
         }
     }
     var welcomed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    if (!welcomed && state.encounters.isEmpty()) Welcome { welcomed = true }
+    if (!welcomed && state.encounters.isEmpty()) Welcome(total) { welcomed = true }
     if (rationale) AlertDialog(onDismissRequest = { rationale = false }, title = { Text("Lokasi untuk kedatangan") },
         text = { Text("Lokasi presisi mengukur jarakmu ke landmark. Pembacaan berhenti saat app ditinggalkan dan tidak dikirim ke server. Demo tetap bisa dimainkan dengan Teleport.") },
         confirmButton = { TextButton(onClick = { rationale = false; launcher.launch(request) }) { Text("Lanjutkan") } },
@@ -121,7 +117,7 @@ fun HomeScreen(
 /** 02 Lembar landmark. */
 @Composable
 private fun LandmarkSheet(
-    content: DemoContent, l: Landmark, state: GameState, position: PositionFix?, arrival: ArrivalStatus, busy: Boolean, granted: Boolean,
+    content: DemoContent, l: Landmark, state: GameState, position: PositionFix?, arrival: ArrivalStatus, gpsStatus: String?, busy: Boolean, granted: Boolean,
     askLocation: () -> Unit, onFocus: () -> Unit, onTeleport: () -> Unit, onContinue: () -> Unit, onOpenCard: () -> Unit, onClose: () -> Unit,
 ) {
     val captured = l.id in state.capturedIds
@@ -132,7 +128,7 @@ private fun LandmarkSheet(
         .navigationBarsPadding().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).background(Ink.copy(alpha = .25f), RoundedCornerShape(50)))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            PixelStandee(l.category, captured, Modifier.size(76.dp, 92.dp), tilt = -4f)
+            PixelStandee(l.sprite, captured, Modifier.size(76.dp, 92.dp), tilt = -4f)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Ink, lineHeight = 26.sp)
                 @OptIn(ExperimentalLayoutApi::class)
@@ -159,6 +155,7 @@ private fun LandmarkSheet(
             }
         } else {
             DistanceBar(arrival, l.radiusM, position != null)
+            if (position == null && gpsStatus != null) Text(gpsStatus, fontSize = 11.sp, color = Ink.copy(alpha = .7f))
             Text("Belum disurvei · bukan petunjuk navigasi", fontSize = 11.sp, color = Ink.copy(alpha = .6f))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!granted) PostalAction("Aktifkan lokasi", Modifier.weight(1f), action = askLocation)
@@ -179,14 +176,13 @@ private fun LandmarkSheet(
             Text("Radius ${radius.toInt()} m", fontSize = 12.sp, color = Ink.copy(alpha = .7f))
         }
         val frac = if (d == null) 0f else (1f - ((d - radius) / 1500.0).toFloat()).coerceIn(0.02f, 1f)
-        Box(Modifier.fillMaxWidth().height(8.dp).background(Color4, RoundedCornerShape(50))) {
+        Box(Modifier.fillMaxWidth().height(8.dp).background(Track, RoundedCornerShape(50))) {
             Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(if (d != null && d <= radius) Green else Red, RoundedCornerShape(50)))
         }
         Text("${a.message} · ${a.count}/2 bacaan", fontSize = 11.sp, color = Ink.copy(alpha = .7f))
     }
 }
 
-private val Color4 = androidx.compose.ui.graphics.Color(0xFFE6DCC6)
 
 /** Tiny ink glyphs for the round buttons. */
 @Composable fun Glyph(kind: String, color: androidx.compose.ui.graphics.Color = Ink) {
@@ -207,7 +203,7 @@ private val Color4 = androidx.compose.ui.graphics.Color(0xFFE6DCC6)
 }
 
 /** First launch: the courtyard, the premise, one button. */
-@Composable private fun Welcome(onStart: () -> Unit) {
+@Composable private fun Welcome(total: Int, onStart: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Ink.copy(alpha = .55f)).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { }, contentAlignment = Alignment.Center) {
         PaperCard(Modifier.padding(24.dp)) {
             AirmailStripe(Modifier.fillMaxWidth().height(7.dp))
@@ -218,7 +214,7 @@ private val Color4 = androidx.compose.ui.graphics.Color(0xFFE6DCC6)
                 Text("Halimun menelan kota.", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Ink)
                 Text("Jadilah Lelana. Datangi landmark Surabaya, dengarkan ceritanya, lalu tangkap dalam kartu pos untuk menyibak kabut kecamatannya.", color = Ink, fontSize = 15.sp)
                 PostalAction("Mulai menjelajah", action = onStart)
-                Text("Demo · 12 landmark · titik dari OpenStreetMap, belum disurvei", fontSize = 11.sp, color = Green)
+                Text("Demo · $total landmark · titik dari OpenStreetMap, belum disurvei", fontSize = 11.sp, color = Green)
             }
         }
     }

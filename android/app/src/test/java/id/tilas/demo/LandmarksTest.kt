@@ -52,10 +52,17 @@ class LandmarksTest {
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "content/places").isDirectory }
         fun read(p: String) = File(root, "content/$p").readText()
         val c = DemoContent.parse(read("fixtures/surabaya-demo-v2.json"), read("maps/surabaya-kecamatan.geojson"),
-            read("places/surabaya-landmarks.json"), DemoContent.DIALOGUES.associateWith { read("dialogue/$it.json") })
+            read("places/surabaya-landmarks.json"), DemoContent.dialogueIds(read("places/surabaya-landmarks.json")).associateWith { read("dialogue/$it.json") })
         assertEquals(31, c.regions.list.size)
-        assertEquals(12, c.catalog.landmarks.size)
+        assertTrue(c.catalog.landmarks.size >= 40)
         assertTrue(c.catalog.landmarks.count { it.keeperId != null } in 2..3)
+        // Every kecamatan has at least one landmark, so no Wilayah card is empty.
+        val progress = Progress.of(c.regions, c.catalog, emptyMap())
+        assertEquals(emptyList<String>(), progress.filter { it.total == 0 }.map { it.region.id })
+        // The neutral everyday-landmark chapter is in use and resolves its own dialogue paths (validate() ran in parse).
+        assertEquals("sudut-kota", c.landmark("infinits-park").chapterId)
+        assertEquals("garuda", c.landmark("garuda-mukti").sprite)
+        assertEquals(setOf("aksara", "tepian"), c.chapter("sudut-kota").prompts.map { it.id }.toSet())
         assertTrue(c.dialogue("kebun-binatang")["a"].text.startsWith("Kebun Binatang Surabaya"))
         assertTrue(c.dialogue("tugu-pahlawan").nodes.values.any { it.speaker == "penjaga" })
     }
