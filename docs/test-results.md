@@ -4,6 +4,27 @@
 
 Windows, Java 21.0.11, Gradle 9.6.0, AGP 9.4.1, compile/target SDK 36. Emulator `Medium_Phone_API_36.1`, serial `emulator-5554`, Android 16 / API 36, x86_64. Tidak ada HP fisik terhubung.
 
+## Jelajah & Tangkap Landmark di HP fisik (1 Desember 2026)
+
+Perangkat: HP Xiaomi model `25069PTEBG` (codename `goya`), Android 16, USB debugging, layar 1280×2772.
+
+| Pemeriksaan | Hasil aktual |
+|---|---|
+| `assembleDebug`, `testDebugUnitTest`, `lintDebug`, `assembleDebugAndroidTest` | LULUS; lint 0 error, 21 warning (versi dependensi, saran KTX) |
+| Unit test (termasuk `LandmarksTest`, `DialogueTest` yang memuat konten asli) | LULUS, 29 tes |
+| Instrumented di HP (`am instrument`) | LULUS, `OK (20 tests)`: `CardRendererTest`, `CatalogTest`, `MigrationTest` (Room 1→2), `OfflineJourneyTest` (Wilayah → Teleport → dialog VN → sketsa → dadu → tangkap → kabut tersibak → recreate → Album), `PersistenceTest` (per landmark), `PostalArtworkTest` |
+| Peta diorama nyata (`adb exec-out screencap`) | LULUS: kamera miring, gedung ekstrusi warna kertas, kabut menutup 30 kecamatan, Bubutan tersibak setelah Tugu Pahlawan tertangkap, standee landmark tampil |
+
+Masalah yang ditemukan di HP lalu diperbaiki:
+- Header Menu Wilayah tidak berjarak dari "Tertangkap" pada teks besar (spacer 12 dp).
+- Kartu kecamatan bertinggi tetap memotong "Berkabut" dan chip tier pada skala font HP (kini tinggi minimum, mengikuti isi).
+- Chip GPS dan chip lembar landmark membungkus jadi beberapa baris (chip satu baris + `FlowRow`; chip GPS memakai label pendek).
+- Overlay inspektur Album tembus pandang sehingga grid di belakangnya terlihat (latar kini opak).
+- Thumbnail grid Album kehilangan gambar dan memotong judul di sel sempit (kini `CardFace` ringkas: gambar saja, nama dan cap di bawah kartu). Diverifikasi dengan screencap di HP.
+- `connectedDebugAndroidTest` melaporkan 0 tes saat HP tersambung ulang di tengah run; APK dipasang manual lalu dijalankan lewat `am instrument`.
+
+Catatan: snapshot `captureToImage` dari UI test tidak merekam permukaan MapLibre (peta tampak kosong/hitam); peta diverifikasi dengan screencap nyata. GPS lapangan di landmark sungguhan belum diuji; kedatangan diuji lewat Teleport debug.
+
 ## Tambahan Verifikasi M2 (28 November 2026)
 
 - **Unit Tests (`GameRulesTest` & `SensorRulesTest`):** LULUS (`ArrivalGate` dua pembacaan GPS segar dalam radius ≤50 m dengan akurasi ≤25 m, penolakan lokasi kedaluwarsa/mock/di luar radius; `ShakeDetector` tiga puncak ≥14 m/s² dengan lembah <7 m/s² dalam 1.2 detik dan pencegahan lempar ganda; `AliasMatcher` normalisasi nama jalan/monumen; `SurveyBoundary` & `SurveyCatalog` penolakan titik belum disurvei/di luar batas kota).

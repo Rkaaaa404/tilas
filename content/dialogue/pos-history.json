@@ -1,0 +1,46 @@
+{
+ "schemaVersion": 1,
+ "id": "pos-history",
+ "start": "a",
+ "nodes": {
+  "a": {
+   "speaker": "burung-pos",
+   "portrait": "idle",
+   "text": "Kita sampai di {place}! Tapi lihat… Halimun menutupi sudut ini sampai abu-abu.",
+   "next": "b"
+  },
+  "b": {
+   "speaker": "burung-pos",
+   "portrait": "worried",
+   "text": "Ada surat yang alamatnya masih terbaca, tapi pesannya luntur. Kalau tidak ada yang mengingat, tempat ini ikut memudar.",
+   "next": "c"
+  },
+  "c": {
+   "speaker": "burung-pos",
+   "portrait": "happy",
+   "text": "Ayo isi lagi dengan satu jejak yang benar-benar ada di sini. Mau simpan kata, atau bentuk?",
+   "choices": [
+    {
+     "label": "Simpan kata · jalur Aksara",
+     "next": "aksara"
+    },
+    {
+     "label": "Simpan bentuk · jalur Pilar",
+     "next": "pilar"
+    }
+   ]
+  },
+  "aksara": {
+   "speaker": "burung-pos",
+   "portrait": "happy",
+   "text": "Cari tulisan publik di sekitar {place}. Satu kata cukup!",
+   "path": "aksara"
+  },
+  "pilar": {
+   "speaker": "burung-pos",
+   "portrait": "happy",
+   "text": "Cari garis yang tegak: tiang, pilar, atau siluet bangunan. Bentuk juga bisa bercerita.",
+   "path": "pilar"
+  }
+ }
+}

@@ -1,0 +1,222 @@
+package id.tilas.demo.ui
+
+import android.animation.ValueAnimator
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import id.tilas.demo.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** 04 Tangkap: 04a fog tears, 04b card reveal with rays and stamp slam, 04c rotate the card in 3D. Tap skips ahead. */
+@Composable
+fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> Unit, onExplore: () -> Unit) {
+    val l = content.landmark(captured.placeId)
+    val region = content.regions[l.kecamatanId]!!
+    val animate = remember { ValueAnimator.areAnimatorsEnabled() }
+    var stage by remember { mutableIntStateOf(if (animate) 0 else 2) }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(stage) {
+        when (stage) { 0 -> { delay(1900); stage = 1 }; 1 -> { delay(2600); stage = 2 } }
+    }
+    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, enabled = stage < 2) { stage++ }) {
+        when (stage) {
+            0 -> FogTear(l, region.name)
+            1 -> Reveal(content, captured, l) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+            else -> Inspect(content, captured, l, onAlbum, onExplore)
+        }
+    }
+}
+
+@Composable private fun FogTear(l: Landmark, kecamatan: String) {
+    val t = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { delay(350); t.animateTo(1f, tween(1200, easing = FastOutSlowInEasing)) }
+    Box(Modifier.fillMaxSize().background(Cream)) {
+        Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            PixelStandee(l.category, true, Modifier.size(110.dp, 136.dp).graphicsLayer { scaleX = .8f + .2f * t.value; scaleY = .8f + .2f * t.value })
+            Text("Halimun tersibak!", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Ink, textAlign = TextAlign.Center)
+            Text("Kec. $kecamatan mulai pulih", fontSize = 15.sp, color = Green)
+        }
+        // Two vellum halves with a torn edge slide apart.
+        Canvas(Modifier.fillMaxSize()) {
+            val shift = size.width * .6f * t.value
+            val teeth = 14
+            fun half(left: Boolean): Path = Path().apply {
+                val mid = size.width / 2
+                if (left) { moveTo(-shift, 0f); lineTo(mid - shift, 0f) } else { moveTo(size.width + shift, 0f); lineTo(mid + shift, 0f) }
+                for (i in 1..teeth) {
+                    val y = size.height * i / teeth
+                    val jag = (if (i % 2 == 0) 18f else -18f) + (if (i % 3 == 0) 10f else 0f)
+                    lineTo(mid + jag + if (left) -shift else shift, y)
+                }
+                if (left) { lineTo(-shift, size.height) } else { lineTo(size.width + shift, size.height) }
+                close()
+            }
+            listOf(true, false).forEach { left ->
+                drawPath(half(left), Vellum.copy(alpha = .97f))
+                drawPath(half(left), Ink.copy(alpha = .25f), style = androidx.compose.ui.graphics.drawscope.Stroke(3f))
+            }
+        }
+    }
+}
+
+@Composable private fun Reveal(content: DemoContent, captured: CapturedCard, l: Landmark, onSlam: () -> Unit) {
+    val spin = rememberInfiniteTransition(label = "rays").animateFloat(0f, 360f, infiniteRepeatable(tween(14000, easing = LinearEasing)), label = "r")
+    val card = remember { Animatable(0.3f) }
+    val stamp = remember { Animatable(3.2f) }
+    val fall = rememberInfiniteTransition(label = "confetti").animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "c")
+    val confetti = remember { List(26) { Triple(Random.nextFloat(), Random.nextFloat(), Random.nextInt(4)) } }
+    LaunchedEffect(Unit) {
+        launch { card.animateTo(1f, spring(dampingRatio = .55f, stiffness = 260f)) }
+        delay(900); stamp.animateTo(1f, tween(260, easing = FastOutLinearInEasing)); onSlam()
+    }
+    Box(Modifier.fillMaxSize().background(Ink)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val c = Offset(size.width / 2, size.height * .5f); val r = size.maxDimension
+            for (i in 0 until 16) {
+                val a = Math.toRadians((spin.value + i * 22.5).toDouble()); val b = Math.toRadians((spin.value + i * 22.5 + 9).toDouble())
+                drawPath(Path().apply { moveTo(c.x, c.y); lineTo(c.x + r * cos(a).toFloat(), c.y + r * sin(a).toFloat()); lineTo(c.x + r * cos(b).toFloat(), c.y + r * sin(b).toFloat()); close() },
+                    Gold.copy(alpha = .16f))
+            }
+            // Confetti only in the side bands, so it never covers the title or the card.
+            confetti.forEach { (x, phase, col) ->
+                val px = if (x < .5f) x * size.width * .36f else size.width * (.64f + (x - .5f) * .72f)
+                val py = ((fall.value + phase) % 1f) * size.height
+                drawRect(listOf(Red, Gold, AirBlue, Cream)[col], Offset(px, py), Size(10f, 16f))
+            }
+        }
+        Column(Modifier.fillMaxSize().statusBarsPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(36.dp))
+            Text("LANDMARK TERTANGKAP", color = Gold, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 3.sp)
+            Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Cream, textAlign = TextAlign.Center, lineHeight = 36.sp)
+            Text("Kec. ${content.regions[l.kecamatanId]!!.name}", color = Cream.copy(alpha = .75f), fontSize = 14.sp)
+            Spacer(Modifier.height(28.dp))
+            Box(Modifier.fillMaxWidth().graphicsLayer { scaleX = card.value; scaleY = card.value; rotationZ = (1 - card.value) * -14f }) {
+                CardFace(content, captured, l, back = false)
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-18).dp).graphicsLayer { scaleX = stamp.value; scaleY = stamp.value; alpha = if (stamp.value > 3f) 0f else 1f }) {
+                    PostalStampBadge(captured.card)
+                }
+            }
+            Spacer(Modifier.height(22.dp))
+            Text("★ Cap ${Progress.stampTier(captured.card.stampVariant)} · ${captured.card.stampVariant}",
+                Modifier.background(Gold, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 8.dp), fontWeight = FontWeight.Bold, color = Ink)
+            Spacer(Modifier.weight(1f))
+            Text("Ketuk untuk melihat kartu", color = Cream.copy(alpha = .6f), fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable private fun PostalStampBadge(card: Postcard) {
+    Box(Modifier.rotate(12f).size(84.dp).background(PaperWhite, RoundedCornerShape(4.dp)).border(2.dp, Red, RoundedCornerShape(4.dp)).padding(6.dp), contentAlignment = Alignment.Center) {
+        PostalStamp(card.path, card.stampVariant, compact = true)
+    }
+}
+
+@Composable private fun Inspect(content: DemoContent, captured: CapturedCard, l: Landmark, onAlbum: () -> Unit, onExplore: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(Ink).statusBarsPadding().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("Putar kartu", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = Cream)
+        Text("Seret ke segala arah · ketuk 2× untuk membalik", color = Cream.copy(alpha = .7f), fontSize = 13.sp)
+        CardInspector(content, captured, l, Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { PaperChip("↔ horizontal"); PaperChip("↕ vertikal"); PaperChip("↗ diagonal") }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PostalAction("Lihat di Album", Modifier.weight(1f), action = onAlbum)
+            PostalAction("Lanjut jelajah", Modifier.weight(1f), color = Gold, action = onExplore)
+        }
+    }
+}
+
+/** A postcard you can tilt on both axes (and diagonally) by dragging; double-tap flips it. Springs back on release. */
+@Composable
+fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, modifier: Modifier = Modifier) {
+    val rx = remember { Animatable(0f) }
+    val ry = remember { Animatable(0f) }
+    var flipped by remember { mutableStateOf(false) }
+    val flip by animateFloatAsState(if (flipped) 180f else 0f, spring(dampingRatio = .7f, stiffness = 180f), label = "flip")
+    val scope = rememberCoroutineScope()
+    val idle = rememberInfiniteTransition(label = "idle").animateFloat(-4f, 4f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "w")
+    val wobble = if (ValueAnimator.areAnimatorsEnabled() && !rx.isRunning && rx.value == 0f && ry.value == 0f) idle.value else 0f
+    Box(modifier.fillMaxWidth().pointerInput(Unit) {
+        detectDragGestures(onDragEnd = {
+            scope.launch { rx.animateTo(0f, spring(dampingRatio = .45f, stiffness = 90f)) }
+            scope.launch { ry.animateTo(0f, spring(dampingRatio = .45f, stiffness = 90f)) }
+        }) { change, d ->
+            change.consume()
+            scope.launch { rx.snapTo((rx.value - d.y * .35f).coerceIn(-65f, 65f)) }
+            scope.launch { ry.snapTo((ry.value + d.x * .35f).coerceIn(-75f, 75f)) }
+        }
+    }.pointerInput(Unit) { detectTapGestures(onDoubleTap = { flipped = !flipped }) }, contentAlignment = Alignment.Center) {
+        val totalY = ry.value + flip + wobble
+        val showBack = (abs(totalY) % 360f).let { it > 90f && it < 270f }
+        Box(Modifier.graphicsLayer {
+            rotationX = rx.value; rotationY = totalY; cameraDistance = 14f * density
+            shadowElevation = 24f
+        }) {
+            Box(Modifier.graphicsLayer { if (showBack) rotationY = 180f }) { CardFace(content, captured, l, back = showBack) }
+            // A gloss band that moves with the tilt sells the paper surface.
+            Canvas(Modifier.matchParentSize().alpha(.18f)) {
+                val x = size.width * (.5f + ry.value / 120f); drawRect(Color.White, Offset(x - 30f, 0f), Size(60f, size.height))
+            }
+        }
+    }
+}
+
+@Composable fun CardFace(content: DemoContent, captured: CapturedCard, l: Landmark, back: Boolean, compact: Boolean = false) {
+    val chapter = content.chapter(captured.card.chapterId)
+    val shape = RoundedCornerShape(10.dp)
+    Column(Modifier.fillMaxWidth().aspectRatio(1.42f).background(PaperWhite, shape).border(1.5.dp, Ink.copy(alpha = .5f), shape)) {
+        AirmailStripe(Modifier.fillMaxWidth().height(7.dp))
+        if (!back) {
+            Box(Modifier.weight(1f).padding(if (compact) 6.dp else 10.dp)) { PostcardArtwork(captured.card.path, captured.card.stampVariant, l.name.substringBefore(" ("), Modifier.fillMaxSize()) }
+            if (!compact) Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(l.name, Modifier.weight(1f), fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text("Dadu ${captured.roll ?: "–"} · ${chapter.prompt(captured.card.path).stamp}", fontSize = 11.sp, color = Green)
+            }
+        } else {
+            Row(Modifier.weight(1f).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1.4f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(chapter.title, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Red)
+                    Text(captured.card.observation, fontSize = 10.sp, lineHeight = 13.sp, color = Ink)
+                    Text(l.blurb, fontSize = 10.sp, lineHeight = 13.sp, color = Ink.copy(alpha = .8f))
+                    Text("Sumber: OSM ${l.sources.first().substringAfter("org/")} · ${chapter.sources.size} rujukan Demo", fontSize = 8.sp, color = Ink.copy(alpha = .6f))
+                }
+                Box(Modifier.width(1.dp).fillMaxHeight().background(Ink.copy(alpha = .25f)))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    PostalStamp(captured.card.path, captured.card.stampVariant, compact = true)
+                    Text("Untuk: Surabaya", fontSize = 10.sp, color = Ink)
+                    Text("Kec. ${content.regions[l.kecamatanId]!!.name}", fontSize = 10.sp, color = Ink)
+                }
+            }
+        }
+        if (!compact) Text("TILAS · KANTOR POS HALIMUN / DEMO", Modifier.padding(start = 12.dp, bottom = 6.dp), fontSize = 8.sp, color = Green, letterSpacing = 1.sp)
+    }
+}

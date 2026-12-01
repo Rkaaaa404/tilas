@@ -50,23 +50,23 @@ Setiap request menyertakan header `X-Device-Id` (UUID acak per instalasi, tidak 
 
 400 untuk payload salah, 404 untuk identitas tidak dikenal, 409 untuk urutan salah/identitas dipakai dengan input berbeda, 413 untuk gambar > 50 KB, 422 untuk data tidak valid, 429 untuk rate limit. Respons error `{code, message}`. Retry start, roll, resolve memakai identitas sama dan menghasilkan data stabil. Foto hanya dikirim sesudah consent pratinjau (dengan peringatan agar tidak memotret wajah orang); hapus EXIF dan file sementara. Kunci AI dan token admin hanya di server.
 
-## Rencana: Jelajah & Tangkap Landmark (belum diimplementasikan)
+## Jelajah & Tangkap Landmark (Demo, sudah berjalan)
 
-Bagian ini mengikuti [design/exploration-and-capture.md](design/exploration-and-capture.md) dan [ADR-0003](adr/0003-landmark-catalog-and-regions.md). Bentuk akhirnya dibekukan saat implementasi didiskusikan; sampai saat itu tidak ada kode yang membacanya.
+Bagian ini mengikuti [design/exploration-and-capture.md](design/exploration-and-capture.md) dan [ADR-0003](adr/0003-landmark-catalog-and-regions.md). Dibaca oleh `DemoContent.load` (`Content.kt`), divalidasi oleh `LandmarkCatalog.parse`, `Regions.parse` (`Landmarks.kt`) dan `DialogueGraph.validate` (`Dialogue.kt`); `LandmarksTest` memuat berkas asli sehingga konten rusak menggagalkan build. Bab template dibaca dari `fixtures/surabaya-demo-v2.json` (`suara-tertinggal`: Aksara/Pilar, `dua-bayang`: Arus/Tepian); beberapa landmark berbagi satu bab.
 
 ### Katalog landmark Demo: `content/places/surabaya-landmarks.json`
-`schemaVersion: 1`, `mode: "demo"`, `snapshot: {source, fetchedAt, license: "ODbL"}`, `landmarks[]`. Landmark: `id`, `name`, `osmId`, `aliases[]`, `lat`, `lon`, `radiusM` (default 50), `kecamatanId`, `category` (`monumen` \| `museum` \| `gedung` \| `jembatan` \| `taman`), `spriteId`, `keeperId` nullable (Penjaga; null = Burung Pos saja), `dialogueId`, `chapterId`, `accessNote`, `surveyed: false`, `sources[]`. Validator menolak koordinat di luar kecamatan yang disebut, `id` ganda, dan alias ambigu.
+`schemaVersion: 1`, `mode: "demo"`, `snapshot: {source, fetchedAt, license: "ODbL"}`, `landmarks[]`. Landmark: `id`, `name`, `osmId`, `aliases[]`, `lat`, `lon`, `radiusM` (default 50), `kecamatanId`, `category` (`monumen` \| `museum` \| `gedung` \| `jembatan` \| `taman` \| `kapal`), `spriteId`, `keeperId` nullable (Penjaga; null = Burung Pos saja), `dialogueId`, `chapterId` (bab template), `blurb` (satu kalimat netral), `accessNote`, `surveyed: false`, `sources[]` (minimal URL objek OSM). Validator menolak koordinat di luar kecamatan yang disebut, `id` ganda, `surveyed: true`, dan mode selain `demo`. Isi saat ini: 12 landmark di 5 kecamatan, 3 dengan Penjaga.
 
 ### Batas kecamatan: `content/maps/surabaya-kecamatan.geojson`
-FeatureCollection Polygon/MultiPolygon yang disederhanakan, properti `id`, `name`, `osmRelationId`; plus `metadata: {source, fetchedAt, license: "ODbL"}`. Diambil sekali dari OSM `admin_level=6`, tidak pernah dari Overpass saat bermain.
+FeatureCollection Polygon/MultiPolygon yang disederhanakan, properti `id`, `name`, `osmRelationId`; plus `metadata: {source, fetchedAt, license: "ODbL"}`. Diambil sekali (1 Desember 2026) lewat Nominatim (relasi administratif kecamatan, `polygon_threshold` 0.00025, koordinat dibulatkan 5 desimal; sekitar 52 KB untuk 31 kecamatan), tidak pernah dari Overpass/Nominatim saat bermain.
 
 ### Dialog VN: `content/dialogue/<dialogueId>.json`
-`schemaVersion: 1`, `start` (id node), `nodes{}`. Node: `speaker` (`burung-pos` \| `penjaga`), `portrait` (id ekspresi), `text`, lalu `next` (id node) atau `choices[]: {label, next}`, atau `path` (id jalur pengamatan, mengakhiri dialog dan memanggil `choose(path)`). Opsional `aiLine: true` di satu node: backend boleh mengganti teks node itu dengan satu kalimat AI text-only; teks lokal tetap fallback. Validator menolak node tak terjangkau, `next` yang hilang, dan dialog tanpa akhir `path`.
+`schemaVersion: 1`, `id`, `start` (id node), `nodes{}`. Teks dan label boleh memakai `{place}` (diisi nama landmark). Node: `speaker` (`burung-pos` \| `penjaga`), `portrait` (id ekspresi), `text`, lalu `next` (id node) atau `choices[]: {label, next}`, atau `path` (id jalur pengamatan, mengakhiri dialog dan memanggil `choose(path)`). Opsional `aiLine: true` di satu node: backend boleh mengganti teks node itu dengan satu kalimat AI text-only; teks lokal tetap fallback. Validator menolak node tak terjangkau, `next` yang hilang, dan dialog tanpa akhir `path`.
 
-### Room v3 (rencana)
-- Encounter: unik per `(mode, placeId)`, bukan `(mode, chapterId)`. DAO membaca encounter per `placeId`; encounter aktif dipilih dari landmark yang dibuka pemain.
-- Card: unik per `encounterId` (tetap). "Tertangkap" = ada kartu untuk `placeId`; progres kecamatan dan kabut dihitung dari join kartu ↔ katalog, tanpa kolom status baru.
-- Migrasi non-destruktif dari skema yang berjalan saat implementasi (v1 atau v2 di atas).
+### Room v2 (Demo, sudah berjalan)
+- Encounter: unik per `(mode, placeId)`, bukan `(mode, chapterId)`. `GameDao.encounter(placeId)`; landmark aktif dipilih pemain di peta (`GameViewModel.selected`).
+- Card: unik per `encounterId`; indeks `(mode, chapterId, path)` dihapus karena dua landmark boleh memakai bab dan jalur yang sama. "Tertangkap" = ada kartu untuk `placeId` (`GameDao.observeCaptured`, join kartu ↔ encounter); progres kecamatan dan kabut dihitung oleh `Progress.of`, tanpa kolom status baru.
+- `MIGRATION_1_2` non-destruktif: memetakan `demo-tugu-pahlawan` v1 ke `tugu-pahlawan` dan mengganti indeks. Diuji oleh `MigrationTest` (skema `android/app/schemas/.../2.json`).
 
 ## Offline pada mode live
 

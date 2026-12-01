@@ -1,31 +1,48 @@
 package id.tilas.demo
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import org.json.JSONObject
 
-data class GameState(val loaded: Boolean = false, val encounter: Encounter? = null, val cards: List<Postcard> = emptyList())
+data class GameState(
+    val loaded: Boolean = false,
+    val encounters: Map<String, Encounter> = emptyMap(),
+    val captured: List<CapturedCard> = emptyList(),
+    val progress: List<RegionProgress> = emptyList()
+) {
+    val capturedIds get() = captured.map { it.placeId }.toSet()
+    fun cardFor(placeId: String) = captured.firstOrNull { it.placeId == placeId }
+}
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val db = TilasDatabase.open(application)
     val content = DemoContent.load(application)
     private val repo = GameRepository(db, content)
-    private val geoFixture = JSONObject(application.assets.open("fixtures/geofence-demo.json").bufferedReader().use { it.readText() }).also { require(it.getString("mode") == "demo") }
-    private val center = geoFixture.getJSONObject("center").let { GeoPoint(it.getDouble("lat"), it.getDouble("lon")) }
-    private val gate = ArrivalGate(center, geoFixture.getDouble("radiusM"), allowMock = true)
-    private var demoClock = 0L
-    private val _arrival = MutableStateFlow(ArrivalStatus("Demo: simulasikan dua bacaan di dalam radius"))
+
+    val state = combine(repo.encounters, repo.captured) { e, c ->
+        GameState(true, e.associateBy { it.placeId }, c,
+            Progress.of(content.regions, content.catalog, c.associate { it.placeId to it.card.stampVariant }))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GameState())
+
+    private val _selected = MutableStateFlow<String?>(null)
+    val selected = _selected.asStateFlow()
+    private val _arrival = MutableStateFlow(ArrivalStatus("Aktifkan lokasi atau gunakan Teleport (debug)"))
     val arrival = _arrival.asStateFlow()
-    val state = combine(repo.encounter, repo.cards) { e, c -> GameState(true, e, c) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GameState())
+    private val _position = MutableStateFlow<PositionFix?>(null)
+    val position = _position.asStateFlow()
     private val _busy = MutableStateFlow(false)
     val busy = _busy.asStateFlow()
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
+
+    /** Real GPS never accepts mock providers; the debug teleport uses its own gate that does. */
+    private var gate: ArrivalGate? = null
+    private var demoClock = 0L
+
     private fun action(block: suspend () -> Unit) {
         if (_busy.value) return
         _busy.value = true
@@ -37,19 +54,45 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             finally { _busy.value = false }
         }
     }
-    fun start() = action { repo.start() }
-    fun open() = action { repo.openLetter() }
-    fun simulatePosition(kind: String) = action {
-        require(kind in listOf("outside", "inside", "poor"))
-        val sample = geoFixture.getJSONObject(kind)
-        demoClock += 1000
-        val result = gate.update(PositionFix(GeoPoint(sample.getDouble("lat"), sample.getDouble("lon")), sample.getDouble("accuracyM"), demoClock, mock = true), demoClock)
-        _arrival.value = result
-        if (result.unlocked) repo.arrive(result)
+
+    fun select(placeId: String?) {
+        if (placeId == _selected.value) return
+        _selected.value = placeId
+        gate = placeId?.let { content.landmark(it).let { l -> ArrivalGate(l.point, l.radiusM) } }
+        val fix = _position.value
+        _arrival.value = if (placeId != null && fix != null)
+            ArrivalStatus("Menunggu bacaan baru", fix.point.distanceTo(content.landmark(placeId).point), fix.accuracyM)
+        else ArrivalStatus("Aktifkan lokasi atau gunakan Teleport (debug)")
     }
-    fun choose(path: String) = action { repo.choose(path) }
-    fun sketch() = action { repo.useSketch() }
-    fun roll() = action { repo.roll() }
-    fun resolve() = action { repo.resolve() }
+
+    fun onFix(fix: PositionFix) {
+        _position.value = fix
+        val id = _selected.value ?: return
+        val g = gate ?: return
+        val result = g.update(fix, SystemClock.elapsedRealtime())
+        _arrival.value = result
+        if (result.unlocked && state.value.encounters[id]?.phase.let { it == null || it == Phase.MAP.name }) action { repo.arrive(id, result) }
+    }
+
+    /** Debug Demo only: two fresh mock readings at the landmark centre. Not a live arrival. */
+    fun teleport() = action {
+        val id = requireNotNull(_selected.value)
+        val l = content.landmark(id)
+        val g = ArrivalGate(l.point, l.radiusM, allowMock = true)
+        var result = ArrivalStatus()
+        repeat(2) {
+            demoClock += 1000
+            result = g.update(PositionFix(l.point, 5.0, demoClock, mock = true), demoClock)
+        }
+        _arrival.value = result.copy(message = "Teleport Demo · kedatangan disimulasikan")
+        repo.arrive(id, result)
+    }
+
+    fun openWith(path: String) = action { val id = requireNotNull(_selected.value); repo.openLetter(id); repo.choose(id, path) }
+    fun choose(path: String) = action { repo.choose(requireNotNull(_selected.value), path) }
+    fun sketch() = action { repo.useSketch(requireNotNull(_selected.value)) }
+    fun roll() = action { repo.roll(requireNotNull(_selected.value)) }
+    fun resolve() = action { repo.resolve(requireNotNull(_selected.value)) }
+    fun clearError() { _error.value = null }
     override fun onCleared() { db.close() }
 }

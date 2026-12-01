@@ -1,0 +1,287 @@
+{
+ "schemaVersion": 1,
+ "mode": "demo",
+ "snapshot": {
+  "source": "OpenStreetMap via Nominatim",
+  "fetchedAt": "2026-12-01",
+  "license": "ODbL"
+ },
+ "landmarks": [
+  {
+   "id": "tugu-pahlawan",
+   "name": "Tugu Pahlawan",
+   "osmId": "node/3085721271",
+   "aliases": [
+    "Tugu Pahlawan"
+   ],
+   "lat": -7.245859,
+   "lon": 112.737821,
+   "radiusM": 50,
+   "kecamatanId": "bubutan",
+   "category": "monumen",
+   "spriteId": "monumen",
+   "keeperId": "penjaga-tugu",
+   "dialogueId": "penjaga-tugu",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Tugu peringatan perjuangan arek-arek Surabaya, berdiri di taman terbuka di pusat kota lama.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/node/3085721271"
+   ]
+  },
+  {
+   "id": "kantor-gubernur",
+   "name": "Kantor Gubernur Jawa Timur",
+   "osmId": "relation/18985436",
+   "aliases": [
+    "Kantor Gubernur Jawa Timur"
+   ],
+   "lat": -7.245879,
+   "lon": 112.739666,
+   "radiusM": 50,
+   "kecamatanId": "bubutan",
+   "category": "gedung",
+   "spriteId": "gedung",
+   "keeperId": null,
+   "dialogueId": "pos-history",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Gedung pemerintahan berarsitektur kolonial di seberang Tugu Pahlawan.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/relation/18985436"
+   ]
+  },
+  {
+   "id": "jembatan-merah",
+   "name": "Jembatan Merah",
+   "osmId": "way/757044637",
+   "aliases": [
+    "Jembatan Merah"
+   ],
+   "lat": -7.23674,
+   "lon": 112.738313,
+   "radiusM": 50,
+   "kecamatanId": "krembangan",
+   "category": "jembatan",
+   "spriteId": "jembatan",
+   "keeperId": "penjaga-jembatan",
+   "dialogueId": "penjaga-jembatan",
+   "chapterId": "dua-bayang",
+   "blurb": "Jembatan di atas Kalimas yang menghubungkan kawasan kota lama Surabaya.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/757044637"
+   ]
+  },
+  {
+   "id": "gedung-internatio",
+   "name": "Gedung Internatio",
+   "osmId": "way/421834555",
+   "aliases": [
+    "Gedung Internatio"
+   ],
+   "lat": -7.235835,
+   "lon": 112.737148,
+   "radiusM": 50,
+   "kecamatanId": "krembangan",
+   "category": "gedung",
+   "spriteId": "gedung",
+   "keeperId": null,
+   "dialogueId": "pos-history",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Gedung perkantoran tua di dekat Jembatan Merah, bagian dari kawasan kota lama.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/421834555"
+   ]
+  },
+  {
+   "id": "house-of-sampoerna",
+   "name": "House of Sampoerna",
+   "osmId": "node/270391939",
+   "aliases": [
+    "House of Sampoerna"
+   ],
+   "lat": -7.230992,
+   "lon": 112.734146,
+   "radiusM": 50,
+   "kecamatanId": "pabean-cantian",
+   "category": "museum",
+   "spriteId": "museum",
+   "keeperId": null,
+   "dialogueId": "pos-history",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Kompleks bangunan lama yang kini menjadi museum di kawasan Surabaya Utara.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/node/270391939"
+   ]
+  },
+  {
+   "id": "kembang-jepun",
+   "name": "Kawasan Kembang Jepun",
+   "osmId": "way/24563242",
+   "aliases": [
+    "Kawasan Kembang Jepun"
+   ],
+   "lat": -7.237551,
+   "lon": 112.741609,
+   "radiusM": 50,
+   "kecamatanId": "pabean-cantian",
+   "category": "gedung",
+   "spriteId": "gedung",
+   "keeperId": null,
+   "dialogueId": "pos-legend",
+   "chapterId": "dua-bayang",
+   "blurb": "Koridor dagang bersejarah dengan deretan ruko lama di timur Kalimas.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/24563242"
+   ]
+  },
+  {
+   "id": "balai-pemuda",
+   "name": "Balai Pemuda",
+   "osmId": "way/424619782",
+   "aliases": [
+    "Balai Pemuda"
+   ],
+   "lat": -7.263922,
+   "lon": 112.745293,
+   "radiusM": 50,
+   "kecamatanId": "genteng",
+   "category": "gedung",
+   "spriteId": "gedung",
+   "keeperId": "penjaga-balai",
+   "dialogueId": "penjaga-balai",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Gedung pertemuan dan ruang seni di jantung kota.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/424619782"
+   ]
+  },
+  {
+   "id": "gedung-grahadi",
+   "name": "Gedung Grahadi",
+   "osmId": "way/185059885",
+   "aliases": [
+    "Gedung Grahadi"
+   ],
+   "lat": -7.262964,
+   "lon": 112.742798,
+   "radiusM": 50,
+   "kecamatanId": "genteng",
+   "category": "gedung",
+   "spriteId": "gedung",
+   "keeperId": null,
+   "dialogueId": "pos-history",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Gedung bergaya kolonial yang menjadi rumah dinas Gubernur Jawa Timur.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/185059885"
+   ]
+  },
+  {
+   "id": "monumen-kapal-selam",
+   "name": "Monumen Kapal Selam",
+   "osmId": "way/422271506",
+   "aliases": [
+    "Monumen Kapal Selam"
+   ],
+   "lat": -7.265434,
+   "lon": 112.750306,
+   "radiusM": 50,
+   "kecamatanId": "genteng",
+   "category": "kapal",
+   "spriteId": "kapal",
+   "keeperId": null,
+   "dialogueId": "pos-legend",
+   "chapterId": "dua-bayang",
+   "blurb": "Kapal selam yang dipajang sebagai museum di tepi Kalimas.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/422271506"
+   ]
+  },
+  {
+   "id": "museum-surabaya",
+   "name": "Museum Surabaya (Siola)",
+   "osmId": "way/358689843",
+   "aliases": [
+    "Museum Surabaya (Siola)"
+   ],
+   "lat": -7.256342,
+   "lon": 112.737592,
+   "radiusM": 50,
+   "kecamatanId": "genteng",
+   "category": "museum",
+   "spriteId": "museum",
+   "keeperId": null,
+   "dialogueId": "pos-history",
+   "chapterId": "suara-tertinggal",
+   "blurb": "Gedung Siola di Jalan Tunjungan yang kini menjadi Museum Surabaya.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/358689843"
+   ]
+  },
+  {
+   "id": "kebun-binatang",
+   "name": "Kebun Binatang Surabaya",
+   "osmId": "way/279576577",
+   "aliases": [
+    "Kebun Binatang Surabaya"
+   ],
+   "lat": -7.295772,
+   "lon": 112.73581,
+   "radiusM": 50,
+   "kecamatanId": "wonokromo",
+   "category": "taman",
+   "spriteId": "taman",
+   "keeperId": null,
+   "dialogueId": "pos-legend",
+   "chapterId": "dua-bayang",
+   "blurb": "Kebun binatang tua di selatan kota, ruang hijau yang ramai keluarga.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/way/279576577"
+   ]
+  },
+  {
+   "id": "patung-suro-boyo",
+   "name": "Patung Suro dan Boyo",
+   "osmId": "node/4188724689",
+   "aliases": [
+    "Patung Suro dan Boyo"
+   ],
+   "lat": -7.295992,
+   "lon": 112.738686,
+   "radiusM": 50,
+   "kecamatanId": "wonokromo",
+   "category": "monumen",
+   "spriteId": "monumen",
+   "keeperId": null,
+   "dialogueId": "pos-legend",
+   "chapterId": "dua-bayang",
+   "blurb": "Patung ikan sura dan buaya, lambang kota Surabaya, di dekat Kebun Binatang.",
+   "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
+   "surveyed": false,
+   "sources": [
+    "https://www.openstreetmap.org/node/4188724689"
+   ]
+  }
+ ]
+}

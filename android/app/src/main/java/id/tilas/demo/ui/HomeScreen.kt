@@ -1,0 +1,225 @@
+package id.tilas.demo.ui
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.imageResource
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import id.tilas.demo.*
+
+private fun hasLocation(context: Context) =
+    context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+        context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+/** 01 Peta: the tilted paper diorama is home; everything else opens on top of it. */
+@Composable
+fun HomeScreen(
+    content: DemoContent, state: GameState, selected: String?, position: PositionFix?, arrival: ArrivalStatus, busy: Boolean,
+    camera: CameraRequest?, onCamera: (CameraRequest) -> Unit, onSelect: (String?) -> Unit, onFix: (PositionFix) -> Unit,
+    onTeleport: () -> Unit, onContinue: (String) -> Unit, onOpenCard: (String) -> Unit, onWilayah: () -> Unit, onAlbum: () -> Unit,
+) {
+    val context = LocalContext.current
+    var permissionVersion by remember { mutableIntStateOf(0) }
+    var granted by remember { mutableStateOf(hasLocation(context)) }
+    var rationale by remember { mutableStateOf(false) }
+    var region by remember { mutableStateOf<Region?>(null) }
+    val request = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        permissionVersion++; granted = hasLocation(context)
+    }
+    fun askLocation() {
+        if ((context as? Activity)?.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) == true) rationale = true
+        else launcher.launch(request)
+    }
+    ObservePosition(permissionVersion, onStatus = {}, onFix = onFix)
+
+    val fogged = state.progress.filter { it.fogged }.map { it.region.id }.toSet()
+    val total = content.catalog.landmarks.size
+    Box(Modifier.fillMaxSize().background(Cream)) {
+        DioramaMap(content, fogged, state.capturedIds, selected, position, camera, onSelect, { region = it }, Modifier.fillMaxSize())
+        // Cream vignette so the diorama reads as a paper sheet and the chips stay legible.
+        Box(Modifier.fillMaxWidth().height(140.dp).background(Brush.verticalGradient(listOf(Cream.copy(alpha = .95f), Cream.copy(alpha = 0f)))))
+        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.paperShadow(RoundedCornerShape(50), 2.dp).background(PaperWhite, RoundedCornerShape(50)).border(1.5.dp, Ink, RoundedCornerShape(50))
+                    .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Tilas", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Red)
+                    Text("  ${state.captured.size}/$total landmark", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink)
+                }
+                Spacer(Modifier.weight(1f))
+                PaperChip(position?.let { "±${it.accuracyM.toInt()} m" + if (it.mock) " · simulasi" else "" } ?: if (granted) "Mencari GPS…" else "Lokasi mati", color = PaperWhite)
+            }
+            region?.let { r ->
+                val p = state.progress.firstOrNull { it.region.id == r.id }
+                PaperChip("Kec. ${r.name}" + when { p == null || p.total == 0 -> " · belum ada landmark"; p.fogged -> " · berkabut"; else -> " · ${p.got}/${p.total}" },
+                    color = if (p?.fogged == false) Green else FogInk, textColor = PaperWhite)
+            }
+        }
+        if (selected == null) Hint(state, total, Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 92.dp))
+        // Bottom bar: Wilayah · Pusatkan · Album, round paper buttons as in the frame.
+        Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            RoundPaperButton("Wilayah", onClick = onWilayah) { Glyph("wilayah") }
+            RoundPaperButton("Pusatkan peta", size = 64.dp, color = Red, onClick = {
+                if (!granted) askLocation()
+                val target = position?.point ?: content.catalog.landmarks.let { ls -> GeoPoint(ls.sumOf { it.point.lat } / ls.size, ls.sumOf { it.point.lon } / ls.size) }
+                onCamera(CameraRequest(target, if (position != null) FOCUS else HOME))
+            }) { Glyph("pusat", PaperWhite) }
+            RoundPaperButton("Album", onClick = onAlbum) { Glyph("album") }
+        }
+        AnimatedVisibility(selected != null, Modifier.align(Alignment.BottomCenter), enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+            val id = selected ?: return@AnimatedVisibility
+            LandmarkSheet(content, content.landmark(id), state, position, arrival, busy, granted, ::askLocation,
+                { onCamera(CameraRequest(content.landmark(id).point, FOCUS)) }, onTeleport, { onContinue(id) }, { onOpenCard(id) }, { onSelect(null) })
+        }
+    }
+    var welcomed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (!welcomed && state.encounters.isEmpty()) Welcome { welcomed = true }
+    if (rationale) AlertDialog(onDismissRequest = { rationale = false }, title = { Text("Lokasi untuk kedatangan") },
+        text = { Text("Lokasi presisi mengukur jarakmu ke landmark. Pembacaan berhenti saat app ditinggalkan dan tidak dikirim ke server. Demo tetap bisa dimainkan dengan Teleport.") },
+        confirmButton = { TextButton(onClick = { rationale = false; launcher.launch(request) }) { Text("Lanjutkan") } },
+        dismissButton = { TextButton(onClick = { rationale = false; context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) }) { Text("Pengaturan izin") } })
+}
+
+@Composable private fun Hint(state: GameState, total: Int, modifier: Modifier) {
+    val text = when {
+        state.captured.isEmpty() -> "Kabut Halimun menutupi kota. Ketuk satu landmark untuk mulai!"
+        state.captured.size == total -> "Semua landmark Demo tersimpan. Surabaya kembali berwarna!"
+        else -> "Kabut tersibak di ${state.progress.count { !it.fogged }} kecamatan. Masih ada ${total - state.captured.size} landmark menunggu."
+    }
+    Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Postbird(Modifier.size(56.dp))
+        PaperCard(Modifier.padding(bottom = 18.dp)) { Text(text, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 13.sp, color = Ink) }
+    }
+}
+
+/** 02 Lembar landmark. */
+@Composable
+private fun LandmarkSheet(
+    content: DemoContent, l: Landmark, state: GameState, position: PositionFix?, arrival: ArrivalStatus, busy: Boolean, granted: Boolean,
+    askLocation: () -> Unit, onFocus: () -> Unit, onTeleport: () -> Unit, onContinue: () -> Unit, onOpenCard: () -> Unit, onClose: () -> Unit,
+) {
+    val captured = l.id in state.capturedIds
+    val phase = state.encounters[l.id]?.phase
+    val region = content.regions[l.kecamatanId]!!
+    val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
+    Column(Modifier.fillMaxWidth().paperShadow(shape, 8.dp).background(PaperWhite, shape).border(1.5.dp, Ink.copy(alpha = .4f), shape)
+        .navigationBarsPadding().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).background(Ink.copy(alpha = .25f), RoundedCornerShape(50)))
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            PixelStandee(l.category, captured, Modifier.size(76.dp, 92.dp), tilt = -4f)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Ink, lineHeight = 26.sp)
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    PaperChip("Kec. ${region.name}", color = Green, textColor = PaperWhite)
+                    PaperChip(l.category.name.replaceFirstChar { it.uppercase() })
+                    if (l.keeperId != null) PaperChip("Penjaga", color = Gold)
+                }
+                Text(l.blurb, fontSize = 13.sp, color = Ink.copy(alpha = .85f))
+            }
+        }
+        if (captured) {
+            val card = state.cardFor(l.id)!!.card
+            Text("Tertangkap · Cap ${Progress.stampTier(card.stampVariant)} (${card.stampVariant})", fontWeight = FontWeight.Bold, color = Green)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PostalAction("Lihat kartu", Modifier.weight(1f), action = onOpenCard)
+                OutlinedButton(onClick = onClose, Modifier.heightIn(min = 52.dp)) { Text("Tutup") }
+            }
+        } else if (phase != null && phase != Phase.MAP.name) {
+            Text("Kedatangan tersimpan. Surat tetap terbuka meski kamu keluar radius.", fontSize = 13.sp, color = Green)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PostalAction(if (phase == Phase.ARRIVED.name) "Buka surat" else "Lanjutkan surat", Modifier.weight(1f), enabled = !busy, action = onContinue)
+                OutlinedButton(onClick = onClose, Modifier.heightIn(min = 52.dp)) { Text("Tutup") }
+            }
+        } else {
+            DistanceBar(arrival, l.radiusM, position != null)
+            Text("Belum disurvei · bukan petunjuk navigasi", fontSize = 11.sp, color = Ink.copy(alpha = .6f))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (!granted) PostalAction("Aktifkan lokasi", Modifier.weight(1f), action = askLocation)
+                else OutlinedButton(onClick = onFocus, Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp)) { Text("Pusatkan peta") }
+                Button(onClick = onTeleport, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Ink)) { Text("Teleport · debug") }
+            }
+        }
+    }
+}
+
+@Composable private fun DistanceBar(a: ArrivalStatus, radius: Double, hasFix: Boolean) {
+    val d = a.distanceM
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row {
+            Text(if (d == null || !hasFix) "Jarak belum diketahui" else if (d < 1000) "${d.toInt()} m lagi" else "%.1f km lagi".format(d / 1000),
+                Modifier.weight(1f), fontWeight = FontWeight.Bold, color = Ink)
+            Text("Radius ${radius.toInt()} m", fontSize = 12.sp, color = Ink.copy(alpha = .7f))
+        }
+        val frac = if (d == null) 0f else (1f - ((d - radius) / 1500.0).toFloat()).coerceIn(0.02f, 1f)
+        Box(Modifier.fillMaxWidth().height(8.dp).background(Color4, RoundedCornerShape(50))) {
+            Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(if (d != null && d <= radius) Green else Red, RoundedCornerShape(50)))
+        }
+        Text("${a.message} · ${a.count}/2 bacaan", fontSize = 11.sp, color = Ink.copy(alpha = .7f))
+    }
+}
+
+private val Color4 = androidx.compose.ui.graphics.Color(0xFFE6DCC6)
+
+/** Tiny ink glyphs for the round buttons. */
+@Composable fun Glyph(kind: String, color: androidx.compose.ui.graphics.Color = Ink) {
+    Canvas(Modifier.size(24.dp)) {
+        val s = 2.dp.toPx(); val w = size.width; val h = size.height
+        when (kind) {
+            "wilayah" -> { drawRect(color, Offset(w * .12f, h * .15f), Size(w * .76f, h * .7f), style = Stroke(s))
+                drawLine(color, Offset(w * .4f, h * .15f), Offset(w * .4f, h * .85f), s); drawLine(color, Offset(w * .12f, h * .5f), Offset(w * .88f, h * .5f), s) }
+            "pusat" -> { drawCircle(color, w * .3f, style = Stroke(s)); drawCircle(color, w * .09f)
+                drawLine(color, Offset(w * .5f, 0f), Offset(w * .5f, h * .18f), s); drawLine(color, Offset(w * .5f, h * .82f), Offset(w * .5f, h), s)
+                drawLine(color, Offset(0f, h * .5f), Offset(w * .18f, h * .5f), s); drawLine(color, Offset(w * .82f, h * .5f), Offset(w, h * .5f), s) }
+            "album" -> { drawRect(color, Offset(w * .2f, h * .1f), Size(w * .62f, h * .8f), style = Stroke(s)); drawLine(color, Offset(w * .34f, h * .1f), Offset(w * .34f, h * .9f), s) }
+            "back" -> { drawLine(color, Offset(w * .7f, h * .15f), Offset(w * .3f, h * .5f), s * 1.2f); drawLine(color, Offset(w * .3f, h * .5f), Offset(w * .7f, h * .85f), s * 1.2f) }
+            "close" -> { drawLine(color, Offset(w * .2f, h * .2f), Offset(w * .8f, h * .8f), s * 1.2f); drawLine(color, Offset(w * .8f, h * .2f), Offset(w * .2f, h * .8f), s * 1.2f) }
+            "search" -> { drawCircle(color, w * .26f, Offset(w * .42f, h * .42f), style = Stroke(s)); drawLine(color, Offset(w * .62f, h * .62f), Offset(w * .88f, h * .88f), s * 1.3f) }
+        }
+    }
+}
+
+/** First launch: the courtyard, the premise, one button. */
+@Composable private fun Welcome(onStart: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Ink.copy(alpha = .55f)).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { }, contentAlignment = Alignment.Center) {
+        PaperCard(Modifier.padding(24.dp)) {
+            AirmailStripe(Modifier.fillMaxWidth().height(7.dp))
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                androidx.compose.foundation.Image(androidx.compose.ui.graphics.ImageBitmap.imageResource(id.tilas.demo.R.drawable.postal_courtyard), "Ilustrasi pixel art kantor pos dan Burung Pos",
+                    Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(8.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
+                Text("Halimun menelan kota.", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Ink)
+                Text("Jadilah Lelana. Datangi landmark Surabaya, dengarkan ceritanya, lalu tangkap dalam kartu pos untuk menyibak kabut kecamatannya.", color = Ink, fontSize = 15.sp)
+                PostalAction("Mulai menjelajah", action = onStart)
+                Text("Demo · 12 landmark · titik dari OpenStreetMap, belum disurvei", fontSize = 11.sp, color = Green)
+            }
+        }
+    }
+}

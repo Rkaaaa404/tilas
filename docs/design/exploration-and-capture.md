@@ -1,7 +1,7 @@
-# Jelajah & Tangkap Landmark — GDD (rencana)
+# Jelajah & Tangkap Landmark — GDD
 
-> Status: **rencana, belum diimplementasikan** (30 November 2026). Dokumen ini mengunci visi gamifikasi; pembahasan kode menyusul.
-> Terkait: [BLUEPRINT](../BLUEPRINT.md) · [ADR-0003](../adr/0003-landmark-catalog-and-regions.md) · [GLOSSARY](../../GLOSSARY.md) · [data-contract](../data-contract.md#rencana-jelajah--tangkap-landmark-belum-diimplementasikan)
+> Status: **Demo berjalan** (1 Desember 2026): peta diorama miring, kabut 31 kecamatan, 12 landmark, dialog VN (3 Penjaga), momen tangkap layar penuh dengan kartu 3D, Menu Wilayah, Album. Desain visual: `design/tilas-wireframe.figcraft`. Belum: kamera `OBSERVE`, AI line, mode live.
+> Terkait: [BLUEPRINT](../BLUEPRINT.md) · [ADR-0003](../adr/0003-landmark-catalog-and-regions.md) · [GLOSSARY](../../GLOSSARY.md) · [data-contract](../data-contract.md#jelajah--tangkap-landmark-demo-sudah-berjalan)
 
 ## Satu kalimat
 
@@ -91,7 +91,7 @@ Kartu 3D yang sama dipakai ulang saat membuka kartu dari Album atau menu Wilayah
 | **Penjaga** | 2–3 landmark unggulan (mis. Tugu Pahlawan, Taman Sejarah) | Karakter pixel orisinal yang mempersonifikasikan *tempat*, bukan tokoh nyata. Bercerita tentang sejarah tempatnya berdasarkan sumber terverifikasi dan memberi *shock value*. |
 
 - Alasan pembagian: membuat karakter berkualitas dan konsisten untuk setiap landmark belum realistis. Penjaga di landmark unggulan memberi nilai lebih, sedangkan Burung Pos menjaga kualitas di sisa landmark. Penjaga untuk landmark lain ditambahkan bertahap.
-- **Isi dialog** berasal dari berkas lokal per landmark (graf JSON kecil; skema di [data-contract](../data-contract.md#rencana-jelajah--tangkap-landmark-belum-diimplementasikan)). AI text-only dari backend **opsional** menambah satu kalimat kontekstual dengan batas waktu singkat dan fallback ke teks lokal. AI tidak pernah menentukan hasil.
+- **Isi dialog** berasal dari berkas lokal per landmark (graf JSON kecil; skema di [data-contract](../data-contract.md#jelajah--tangkap-landmark-demo-sudah-berjalan)). AI text-only dari backend **opsional** menambah satu kalimat kontekstual dengan batas waktu singkat dan fallback ke teks lokal. AI tidak pernah menentukan hasil.
 - Pedoman budaya tetap berlaku: Penjaga tidak berbicara sebagai pahlawan nyata, tidak ada tokoh religius, dan humor datang dari Burung Pos, bukan dari tokoh sejarah.
 
 ## Aset visual (rencana)

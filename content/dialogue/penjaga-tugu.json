@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "id": "penjaga-tugu",
+ "start": "a",
+ "nodes": {
+  "a": {
+   "speaker": "burung-pos",
+   "portrait": "surprised",
+   "text": "Eh? Ada yang menunggu kita di Tugu Pahlawan…",
+   "next": "b"
+  },
+  "b": {
+   "speaker": "penjaga",
+   "portrait": "idle",
+   "text": "Aku Penjaga Tugu. Bukan pahlawan, hanya ingatan tempat ini yang diberi suara.",
+   "next": "c"
+  },
+  "c": {
+   "speaker": "penjaga",
+   "portrait": "sad",
+   "text": "Kabut ini membuat nama-nama yang dulu diucapkan di sini mulai terlupa. Bantu aku menyimpan jejaknya sebelum hilang.",
+   "next": "d"
+  },
+  "d": {
+   "speaker": "penjaga",
+   "portrait": "hopeful",
+   "text": "Jejak apa yang mau kau titipkan?",
+   "choices": [
+    {
+     "label": "Simpan kata · jalur Aksara",
+     "next": "p1"
+    },
+    {
+     "label": "Simpan bentuk · jalur Pilar",
+     "next": "p2"
+    }
+   ]
+  },
+  "p1": {
+   "speaker": "penjaga",
+   "portrait": "hopeful",
+   "text": "Cari tulisan pada penanda di taman ini. Kata yang terbaca adalah ingatan yang selamat.",
+   "path": "aksara"
+  },
+  "p2": {
+   "speaker": "penjaga",
+   "portrait": "hopeful",
+   "text": "Lihat tugu yang menjulang. Garis tegaknya adalah caraku berdiri tegak selama ini.",
+   "path": "pilar"
+  }
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "id": "penjaga-jembatan",
+ "start": "a",
+ "nodes": {
+  "a": {
+   "speaker": "burung-pos",
+   "portrait": "surprised",
+   "text": "Eh? Ada yang menunggu kita di Jembatan Merah…",
+   "next": "b"
+  },
+  "b": {
+   "speaker": "penjaga",
+   "portrait": "idle",
+   "text": "Selamat datang, Lelana. Aku Penjaga Jembatan, yang menghitung langkah orang menyeberang sejak lama.",
+   "next": "c"
+  },
+  "c": {
+   "speaker": "penjaga",
+   "portrait": "sad",
+   "text": "Halimun membuat orang lupa bahwa jembatan ini dulu jadi saksi. Warnanya pun ikut pucat.",
+   "next": "d"
+  },
+  "d": {
+   "speaker": "penjaga",
+   "portrait": "hopeful",
+   "text": "Bawalah satu jejak untukku.",
+   "choices": [
+    {
+     "label": "Simpan arus · jalur Arus",
+     "next": "p1"
+    },
+    {
+     "label": "Simpan tepian · jalur Tepian",
+     "next": "p2"
+    }
+   ]
+  },
+  "p1": {
+   "speaker": "penjaga",
+   "portrait": "hopeful",
+   "text": "Ikuti lengkung arus di bawah jembatan, dari atas trotoar saja.",
+   "path": "arus"
+  },
+  "p2": {
+   "speaker": "penjaga",
+   "portrait": "hopeful",
+   "text": "Tandai batas antara besi dan batu. Di situ dua zaman bertemu.",
+   "path": "tepian"
+  }
+ }
+}

@@ -13,84 +13,104 @@ import org.junit.runner.RunWith
 class PersistenceTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val name = "test-persistence.db"
+    private val content = DemoContent.load(context)
     private lateinit var db: TilasDatabase
     private lateinit var repo: GameRepository
     private var calls = 0
+    private val tugu = "tugu-pahlawan"
     private fun reopen() {
         db = TilasDatabase.open(context, name)
-        repo = GameRepository(db, DemoContent.load(context)) { calls++; 6 }
+        repo = GameRepository(db, content) { calls++; 6 }
     }
     @Before fun setup() { context.deleteDatabase(name); calls = 0; reopen() }
     @After fun cleanup() { db.close(); context.deleteDatabase(name) }
-    private suspend fun arriveAndOpen() {
-        repo.arrive(ArrivalStatus(unlocked = true))
-        repo.openLetter()
+    private suspend fun arriveAndOpen(id: String = tugu) {
+        repo.arrive(id, ArrivalStatus(unlocked = true))
+        repo.openLetter(id)
     }
+    private suspend fun capture(id: String, path: String): Postcard {
+        arriveAndOpen(id); repo.choose(id, path); repo.useSketch(id); repo.roll(id); return repo.resolve(id)
+    }
+
     @Test fun phasesAndCardSurviveDatabaseReopen() = runBlocking {
-        repo.start(); repo.start()
-        val id = db.game().encounter()!!.id
+        repo.start(tugu); repo.start(tugu)
+        val id = db.game().encounter(tugu)!!.id
         db.close(); reopen()
-        assertEquals(Phase.MAP.name, db.game().encounter()!!.phase)
-        arriveAndOpen(); repo.choose("aksara"); repo.choose("pilar")
+        assertEquals(Phase.MAP.name, db.game().encounter(tugu)!!.phase)
+        arriveAndOpen(); repo.choose(tugu, "aksara"); repo.choose(tugu, "pilar")
         db.close(); reopen()
-        assertEquals("pilar", db.game().encounter()!!.path)
-        repo.useSketch()
-        coroutineScope { (1..10).map { async { repo.roll() } }.awaitAll().forEach { assertEquals(6, it) } }
+        assertEquals("pilar", db.game().encounter(tugu)!!.path)
+        repo.useSketch(tugu)
+        coroutineScope { (1..10).map { async { repo.roll(tugu) } }.awaitAll().forEach { assertEquals(6, it) } }
         assertEquals(1, calls)
         db.close(); reopen()
-        assertEquals(6, repo.roll())
+        assertEquals(6, repo.roll(tugu))
         assertEquals(1, calls)
-        val card = repo.resolve()
-        coroutineScope { (1..10).map { async { repo.resolve() } }.awaitAll().forEach { assertEquals(card, it) } }
+        val card = repo.resolve(tugu)
+        coroutineScope { (1..10).map { async { repo.resolve(tugu) } }.awaitAll().forEach { assertEquals(card, it) } }
         db.close(); reopen()
-        assertEquals(listOf(card), repo.cards.first())
-        assertEquals(id, db.game().encounter()!!.id)
-        assertEquals(Phase.CARD.name, db.game().encounter()!!.phase)
-        assertNotNull(db.game().encounter()!!.resolvedAt)
+        assertEquals(listOf(card), repo.captured.first().map { it.card })
+        assertEquals(tugu, repo.captured.first().single().placeId)
+        assertEquals(id, db.game().encounter(tugu)!!.id)
+        assertEquals(Phase.CARD.name, db.game().encounter(tugu)!!.phase)
         assertEquals("Sayap", card.stampVariant)
-        assertEquals("sketch", card.evidenceKind)
     }
+
+    @Test fun eachLandmarkHasItsOwnEncounterAndCapture() = runBlocking {
+        capture(tugu, "aksara")
+        // Same chapter template and path at another landmark must not collide (v1 had a unique (chapter, path) index).
+        capture("kantor-gubernur", "aksara")
+        capture("jembatan-merah", "arus")
+        val captured = repo.captured.first()
+        assertEquals(setOf(tugu, "kantor-gubernur", "jembatan-merah"), captured.map { it.placeId }.toSet())
+        val progress = Progress.of(content.regions, content.catalog, captured.associate { it.placeId to it.card.stampVariant }).associateBy { it.region.id }
+        assertEquals(2, progress["bubutan"]!!.got); assertFalse(progress["bubutan"]!!.fogged)
+        assertEquals(1, progress["krembangan"]!!.got)
+        assertTrue(progress["genteng"]!!.fogged)
+        assertNull(db.game().encounter("balai-pemuda"))
+    }
+
     @Test fun cannotResolveBeforeEvidenceAndRoll() = runBlocking {
-        repo.start()
-        try { repo.resolve(); fail("Resolve must reject MAP") } catch (_: IllegalStateException) { }
-        assertTrue(repo.cards.first().isEmpty())
-        arriveAndOpen(); repo.choose("aksara"); repo.useSketch()
-        try { repo.resolve(); fail("Resolve must reject missing roll") } catch (_: IllegalStateException) { }
-        assertTrue(repo.cards.first().isEmpty())
+        repo.start(tugu)
+        try { repo.resolve(tugu); fail("Resolve must reject MAP") } catch (_: IllegalStateException) { }
+        arriveAndOpen(); repo.choose(tugu, "aksara"); repo.useSketch(tugu)
+        try { repo.resolve(tugu); fail("Resolve must reject missing roll") } catch (_: IllegalStateException) { }
+        assertTrue(repo.captured.first().isEmpty())
     }
+
+    @Test fun pathMustBelongToTheLandmarkChapter() = runBlocking {
+        arriveAndOpen("jembatan-merah")
+        try { repo.choose("jembatan-merah", "aksara"); fail("Legend landmark has no Aksara path") } catch (_: NoSuchElementException) { }
+    }
+
     @Test fun separateDatabaseHasNoDemoProgress() = runBlocking {
-        repo.start(); arriveAndOpen(); repo.choose("aksara"); repo.useSketch(); repo.roll(); repo.resolve()
+        capture(tugu, "aksara")
         val isolated = TilasDatabase.open(context, "test-live-empty.db")
-        try { assertNull(isolated.game().encounter()); assertTrue(isolated.game().observeCards().first().isEmpty()) }
+        try { assertTrue(isolated.game().observeEncounters().first().isEmpty()); assertTrue(isolated.game().observeCaptured().first().isEmpty()) }
         finally { isolated.close(); context.deleteDatabase("test-live-empty.db") }
     }
-    @Test fun bothPathsProduceDistinctObservations() = runBlocking {
-        repo.start(); arriveAndOpen(); repo.choose("aksara"); repo.useSketch(); repo.roll()
-        val aksara = repo.resolve()
-        assertEquals("aksara", aksara.path)
-        assertTrue(aksara.observation.contains("SURABAYA"))
-        assertNotEquals(DemoContent.load(context).prompt("pilar").observation, aksara.observation)
-    }
+
     @Test fun failedCompletionRollsBackCardInsert() = runBlocking {
-        repo.start(); arriveAndOpen(); repo.choose("aksara"); repo.useSketch(); repo.roll()
+        arriveAndOpen(); repo.choose(tugu, "aksara"); repo.useSketch(tugu); repo.roll(tugu)
         db.openHelper.writableDatabase.execSQL("CREATE TRIGGER fail_resolution BEFORE UPDATE ON encounters WHEN NEW.phase = 'CARD' BEGIN SELECT RAISE(ABORT, 'simulated disk failure'); END")
         var failed = false
-        try { repo.resolve() } catch (_: android.database.sqlite.SQLiteException) { failed = true }
+        try { repo.resolve(tugu) } catch (_: android.database.sqlite.SQLiteException) { failed = true }
         assertTrue(failed)
-        assertTrue(repo.cards.first().isEmpty())
-        assertEquals(Phase.STAMP.name, db.game().encounter()!!.phase)
+        assertTrue(repo.captured.first().isEmpty())
+        assertEquals(Phase.STAMP.name, db.game().encounter(tugu)!!.phase)
         db.openHelper.writableDatabase.execSQL("DROP TRIGGER fail_resolution")
-        repo.resolve()
-        assertEquals(1, repo.cards.first().size)
+        repo.resolve(tugu)
+        assertEquals(1, repo.captured.first().size)
     }
+
     @Test fun arrivalPersistsAcrossRestartAndCannotBeSkipped() = runBlocking {
-        repo.start()
-        try { repo.openLetter(); fail("Arrival must be validated") } catch (_: IllegalStateException) { }
-        try { repo.arrive(ArrivalStatus(count = 1)); fail("One fix is insufficient") } catch (_: IllegalStateException) { }
-        repo.arrive(ArrivalStatus(count = 2, unlocked = true))
+        repo.start(tugu)
+        try { repo.openLetter(tugu); fail("Arrival must be validated") } catch (_: IllegalStateException) { }
+        try { repo.arrive(tugu, ArrivalStatus(count = 1)); fail("One fix is insufficient") } catch (_: IllegalStateException) { }
+        repo.arrive(tugu, ArrivalStatus(count = 2, unlocked = true))
         db.close(); reopen()
-        assertEquals(Phase.ARRIVED.name, db.game().encounter()!!.phase)
-        repo.openLetter()
-        assertEquals(Phase.ENVELOPE.name, db.game().encounter()!!.phase)
+        assertEquals(Phase.ARRIVED.name, db.game().encounter(tugu)!!.phase)
+        repo.openLetter(tugu)
+        assertEquals(Phase.ENVELOPE.name, db.game().encounter(tugu)!!.phase)
     }
 }

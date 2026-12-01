@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "id": "penjaga-balai",
+ "start": "a",
+ "nodes": {
+  "a": {
+   "speaker": "burung-pos",
+   "portrait": "surprised",
+   "text": "Eh? Ada yang menunggu kita di Balai Pemuda…",
+   "next": "b"
+  },
+  "b": {
+   "speaker": "penjaga",
+   "portrait": "idle",
+   "text": "Halo, Lelana. Aku Penjaga Balai, tempat orang muda berkumpul, berdebat, dan berkesenian.",
+   "next": "c"
+  },
+  "c": {
+   "speaker": "penjaga",
+   "portrait": "sad",
+   "text": "Kabut membuat suara-suara itu terdengar jauh sekali. Aku takut gedung ini hanya jadi latar foto.",
+   "next": "d"
+  },
+  "d": {
+   "speaker": "penjaga",
+   "portrait": "hopeful",
+   "text": "Mau menyimpan apa dari sini?",
+   "choices": [
+    {
+     "label": "Simpan kata · jalur Aksara",
+     "next": "p1"
+    },
+    {
+     "label": "Simpan bentuk · jalur Pilar",
+     "next": "p2"
+    }
+   ]
+  },
+  "p1": {
+   "speaker": "penjaga",
+   "portrait": "hopeful",
+   "text": "Temukan tulisan pada papan nama atau prasasti. Satu kata saja cukup.",
+   "path": "aksara"
+  },
+  "p2": {
+   "speaker": "penjaga",
+   "portrait": "hopeful",
+   "text": "Lihat pilar dan jendela tinggi. Bentuk gedung ini juga sebuah kalimat.",
+   "path": "pilar"
+  }
+ }
+}

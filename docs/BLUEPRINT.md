@@ -17,7 +17,7 @@
 
 Setiap surat meminta pemain memperhatikan sesuatu di lokasi nyata melalui kamera (**Pengamatan**), menyibak kabut dari amplop dan mengundi kualitas stempel pos dengan mengocok ponsel (**Tera Cap**), lalu mengecap dan menyimpan **Kartu Pos** dua sisi ke dalam **Album** lokal serta membagikannya ke **Papan Arsip Bersama** lokasi tersebut. Target satu pertemuan adalah **2–4 menit** setelah tiba di titik lokasi.
 
-**Arah gamifikasi (rencana, belum diimplementasikan):** permainan berkembang menjadi penjelajah peta bergaya *Pokémon GO*. Peta Surabaya menjadi beranda dan tertutup **Kabut Halimun** per kecamatan. Pemain berjalan ke **landmark** nyata, berbincang lewat **dialog bergaya visual novel** dengan Burung Pos atau **Penjaga** landmark, lalu **menangkap** landmark itu melalui loop surat di bawah. **Kartu pos menjadi bukti tangkap.** Setiap tangkapan menyibak kabut kecamatannya dan memunculkan bangunan pixel-art berwarna di peta, dan menu **Wilayah** merekap progres 31 kecamatan. Detail: [design/exploration-and-capture.md](design/exploration-and-capture.md) dan [ADR-0003](adr/0003-landmark-catalog-and-regions.md).
+**Arah gamifikasi (Demo berjalan sejak 1 Desember 2026):** permainan berkembang menjadi penjelajah peta bergaya *Pokémon GO*. Peta Surabaya menjadi beranda dan tertutup **Kabut Halimun** per kecamatan. Pemain berjalan ke **landmark** nyata, berbincang lewat **dialog bergaya visual novel** dengan Burung Pos atau **Penjaga** landmark, lalu **menangkap** landmark itu melalui loop surat di bawah. **Kartu pos menjadi bukti tangkap.** Setiap tangkapan menyibak kabut kecamatannya dan memunculkan bangunan pixel-art berwarna di peta, dan menu **Wilayah** merekap progres 31 kecamatan. Detail: [design/exploration-and-capture.md](design/exploration-and-capture.md) dan [ADR-0003](adr/0003-landmark-catalog-and-regions.md).
 
 ---
 
@@ -65,7 +65,7 @@ flowchart TD
     H --> A
 ```
 
-### Rencana: Jelajah & Tangkap Landmark (belum diimplementasikan)
+### Jelajah & Tangkap Landmark (Demo, sudah berjalan)
 
 Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([design/exploration-and-capture.md](design/exploration-and-capture.md)):
 
@@ -74,7 +74,9 @@ Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([de
 - **Tangkap = menyelesaikan `CARD`.** Kartu pos landmark itu masuk Album, landmark berstatus tertangkap (diturunkan dari kartu, tanpa flag terpisah), dan kabut kecamatan tersibak.
 - **Menu Wilayah:** 31 kecamatan dengan progres `x/y landmark` dan koleksi sprite + cap.
 - **Narator:** Burung Pos di semua landmark, Penjaga orisinal di 2–3 landmark unggulan. Teks dialog berasal dari berkas lokal; AI text-only opsional dengan fallback.
-- **Katalog Demo:** koordinat landmark dari snapshot OSM (belum disurvei, khusus build debug) dan batas kecamatan dari snapshot OSM `admin_level=6` ([ADR-0003](adr/0003-landmark-catalog-and-regions.md)).
+- **Katalog Demo:** koordinat landmark dari snapshot OSM (belum disurvei, khusus build debug) dan batas 31 kecamatan dari snapshot OSM (relasi administratif kecamatan) ([ADR-0003](adr/0003-landmark-catalog-and-regions.md)).
+- **Momen tangkap layar penuh:** kabut tersobek, lalu kartu muncul dengan sinar dan hentakan cap, lalu kartu bisa diputar 3D (seret ke segala arah, ketuk dua kali untuk membalik).
+- **Kedatangan:** GPS nyata (`ArrivalGate`, lokasi mock ditolak) atau tombol *Teleport · debug* yang memberi dua bacaan simulasi. Kamera `OBSERVE` masih memakai fallback sketsa.
 - Aturan tetap tidak berubah: hasil live diputuskan server, tidak ada kunci di APK, pedoman budaya.
 
 ### Detail Setiap Tahap & Interaksi

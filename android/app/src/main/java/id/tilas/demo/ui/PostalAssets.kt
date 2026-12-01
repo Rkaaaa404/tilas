@@ -73,7 +73,13 @@ fun observationResource(kind: String): Int = when(kind) {
     }
 }
 
-@Composable fun PostalStamp(path: String, variant: String) {
+@Composable fun PostalStamp(path: String, variant: String, compact: Boolean = false) {
+    if (compact) {
+        Canvas(Modifier.size(56.dp)) {
+            drawIntoCanvas { drawPostalStamp(it.nativeCanvas,android.graphics.RectF(0f,0f,size.width,size.height),path,variant) }
+        }
+        return
+    }
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         Canvas(Modifier.size(64.dp)) {
             drawIntoCanvas { drawPostalStamp(it.nativeCanvas,android.graphics.RectF(0f,0f,size.width,size.height),path,variant) }
@@ -85,7 +91,7 @@ fun observationResource(kind: String): Int = when(kind) {
     }
 }
 
-@Composable fun PostcardArtwork(path: String, variant: String, placeName: String) {
+@Composable fun PostcardArtwork(path: String, variant: String, placeName: String, modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(1.6f)) {
     val context=LocalContext.current
     // Reset the loading state with the identity so a previous card is never labelled as the next one.
     key(path, variant, placeName, context) {
@@ -98,7 +104,7 @@ fun observationResource(kind: String): Int = when(kind) {
                 } finally { source.recycle() }
             }
         }
-        Box(Modifier.fillMaxWidth().aspectRatio(1.6f), contentAlignment=Alignment.Center) {
+        Box(modifier, contentAlignment=Alignment.Center) {
             val ready = bitmap
             if (ready == null) Text("Menyiapkan kartu…", style=MaterialTheme.typography.bodySmall)
             else Image(ready, "Kartu pos Demo $placeName, jejak $path, cap $variant", Modifier.fillMaxSize(),filterQuality=FilterQuality.None)

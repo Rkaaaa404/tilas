@@ -13,7 +13,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import id.tilas.demo.ui.PostalTheme
 import id.tilas.demo.ui.PostcardArtwork
-import id.tilas.demo.ui.PostalShell
+import id.tilas.demo.ui.WilayahScreen
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -22,20 +23,22 @@ import org.junit.Test
 class PostalArtworkTest {
     @get:Rule val ui = createComposeRule()
 
-    @Test fun largeTextKeepsHeaderLabelsSeparatedOnNarrowScreen() {
+    @Test fun largeTextKeepsWilayahHeaderSeparatedOnNarrowScreen() {
         var minimumGap = 0f
+        val content = DemoContent.load(ApplicationProvider.getApplicationContext())
+        val state = GameState(true, progress = Progress.of(content.regions, content.catalog, emptyMap()))
         ui.setContent {
             val density = LocalDensity.current.density
             minimumGap = 12 * density
             CompositionLocalProvider(LocalDensity provides Density(density, 1.5f)) {
                 PostalTheme {
-                    Box(Modifier.width(360.dp)) { PostalShell("game", null, 0, {}) {} }
+                    Box(Modifier.width(360.dp)) { WilayahScreen(content, state, {}, {}) }
                 }
             }
         }
-        val logo = ui.onNodeWithText("tilas").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        val label = ui.onNodeWithText("Demo · Surabaya").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        assertTrue("Large text must retain a gap after the logo", label.left - logo.right >= minimumGap - 1)
+        val title = ui.onNodeWithText("WILAYAH").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val count = ui.onNodeWithText("Tertangkap: 0").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue("Large text must retain a gap between title and count", count.left - title.right >= minimumGap - 1)
     }
 
     @Test fun allArtworkVariantsLoadAndRapidChangesKeepTheLatestCard() {

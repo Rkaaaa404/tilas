@@ -1,0 +1,46 @@
+{
+ "schemaVersion": 1,
+ "id": "pos-legend",
+ "start": "a",
+ "nodes": {
+  "a": {
+   "speaker": "burung-pos",
+   "portrait": "idle",
+   "text": "{place}! Udaranya sejuk, tapi kabutnya tebal sekali.",
+   "next": "b"
+  },
+  "b": {
+   "speaker": "burung-pos",
+   "portrait": "worried",
+   "text": "Surat ini membawa cerita dua bayang yang belajar berbagi ruang. Garisnya hampir hilang dimakan Halimun.",
+   "next": "c"
+  },
+  "c": {
+   "speaker": "burung-pos",
+   "portrait": "happy",
+   "text": "Bantu aku menggambarnya lagi. Ikuti arus, atau jaga tepian?",
+   "choices": [
+    {
+     "label": "Simpan arus · jalur Arus",
+     "next": "arus"
+    },
+    {
+     "label": "Simpan tepian · jalur Tepian",
+     "next": "tepian"
+    }
+   ]
+  },
+  "arus": {
+   "speaker": "burung-pos",
+   "portrait": "happy",
+   "text": "Cari pola lengkung di sekitarmu. Tetap di jalur aman, jangan mendekati air ya.",
+   "path": "arus"
+  },
+  "tepian": {
+   "speaker": "burung-pos",
+   "portrait": "happy",
+   "text": "Cari batas dua permukaan: rumput dan batu, aspal dan trotoar.",
+   "path": "tepian"
+  }
+ }
+}

@@ -1,15 +1,15 @@
 # Katalog landmark Demo dan wilayah kecamatan
 
-Status: diterima sebagai rencana (30 November 2026). Belum diimplementasikan. Desain: [design/exploration-and-capture.md](../design/exploration-and-capture.md).
+Status: diterima (30 November 2026), diimplementasikan untuk Demo (1 Desember 2026). Desain: [design/exploration-and-capture.md](../design/exploration-and-capture.md).
 
 Gamifikasi jelajah dan tangkap membutuhkan banyak landmark dengan koordinat nyata agar pemain bisa berjalan ke sana. Di sisi lain, katalog live (`content/places/surabaya-live.json` lewat `SurveyCatalog`) masih kosong sampai survei lapangan selesai. Koordinat Demo saat ini sengaja `null`.
 
 Keputusan:
 
 1. **Katalog landmark khusus Demo** (`content/places/surabaya-landmarks.json`, `mode = "demo"`) boleh memuat koordinat landmark publik dari **snapshot OpenStreetMap** yang belum disurvei lapangan. Katalog ini hanya dibaca APK debug ([ADR-0001](0001-debug-demo-and-live-boundary.md)). Setiap landmark ditampilkan dengan label *"belum disurvei, bukan petunjuk navigasi"* beserta catatan akses. Katalog live tetap memakai gerbang `SurveyCatalog` dan tidak diisi dari berkas ini.
-2. **Batas wilayah = kecamatan** (31 kecamatan Kota Surabaya, OSM `admin_level=6`). Batasnya diambil **satu kali** sebagai snapshot GeoJSON yang disederhanakan (`content/maps/surabaya-kecamatan.geojson`) beserta atribusi ODbL, tanggal ambil, dan sumber. Aplikasi tidak pernah memanggil Overpass publik saat bermain.
+2. **Batas wilayah = kecamatan** (31 kecamatan Kota Surabaya, OSM `admin_level=6`). Batasnya diambil **satu kali** sebagai snapshot GeoJSON yang disederhanakan (`content/maps/surabaya-kecamatan.geojson`) beserta atribusi ODbL, tanggal ambil, dan sumber. Aplikasi tidak pernah memanggil Overpass atau Nominatim publik saat bermain. (Snapshot 1 Desember 2026 diambil lewat Nominatim karena Overpass publik sedang penuh; hasilnya relasi kecamatan yang sama.)
 3. **"Tertangkap" diturunkan dari kartu pos.** Landmark tertangkap bila kartu pos untuk `placeId` itu ada di Room. Tidak ada kolom status terpisah. Progres kecamatan dan keadaan kabut dihitung dari data yang sama.
 4. **Satu encounter per landmark.** Kunci encounter berpindah dari `(mode, chapterId)` ke `(mode, placeId)`, dengan migrasi Room non-destruktif.
-5. Tempat ibadah tidak dimasukkan sebagai landmark pada tahap ini.
+5. Tempat ibadah, dan tempat yang dinamai atau berpusat pada makam tokoh religius (misalnya Taman Bungkul), tidak dimasukkan sebagai landmark pada tahap ini.
 
 Konsekuensi: demo bisa berjalan di banyak tempat sebelum survei selesai. Risikonya, pemain bisa mengira koordinat Demo aman untuk dikunjungi; label dan catatan akses wajib tampil. Penerbitan live dan otoritas server ([ADR-0002](0002-live-outcomes-require-network.md)) tidak berubah.

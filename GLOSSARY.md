@@ -59,19 +59,19 @@ Setiap pengiriman surat direpresentasikan oleh `EncounterEntity` (`Encounter`) y
 
 ---
 
-## 5. Jelajah & Tangkap Landmark (rencana, belum diimplementasikan)
+## 5. Jelajah & Tangkap Landmark (Demo, sudah berjalan)
 
-Lihat [docs/design/exploration-and-capture.md](docs/design/exploration-and-capture.md) dan [ADR-0003](docs/adr/0003-landmark-catalog-and-regions.md). Identifier kode di bawah adalah nama rencana.
+Lihat [docs/design/exploration-and-capture.md](docs/design/exploration-and-capture.md) dan [ADR-0003](docs/adr/0003-landmark-catalog-and-regions.md). Identifier kode di bawah ada di `Landmarks.kt`, `Dialogue.kt`, `Content.kt` dan `ui/`.
 
-| Istilah Game (UI / Cerita) | Identifier Kode / Data (rencana) | Arti dalam Domain |
+| Istilah Game (UI / Cerita) | Identifier Kode / Data | Arti dalam Domain |
 |---|---|---|
-| **Landmark** | `Landmark`, `LandmarkCatalog` (`content/places/surabaya-landmarks.json`) | Bangunan atau tempat bersejarah publik di peta yang bisa ditangkap. Satu landmark = satu surat/encounter (`placeId`). Kategori: `monumen`, `museum`, `gedung`, `jembatan`, `taman`. |
-| **Wilayah / Kecamatan** | `Region`, `RegionRules`, `kecamatanId` (`content/maps/surabaya-kecamatan.geojson`) | Unit koleksi peta: 31 kecamatan Kota Surabaya dari snapshot OSM `admin_level=6`. Setiap landmark masuk tepat satu kecamatan. |
-| **Menu Wilayah** | — | Daftar kecamatan bergaya Pokédex: progres `x/y landmark`, sprite tertangkap, dan siluet yang belum. |
-| **Tangkap (*Capture*)** | turunan: kartu pos ada untuk `placeId` | Menyelesaikan loop surat di sebuah landmark. **Kartu Pos adalah bukti tangkap**; tidak ada flag status terpisah. |
-| **Kabut Halimun (peta)** | `FogLayer` (lapisan isian MapLibre per kecamatan) | Lapisan abu-abu berkabut di atas kecamatan yang belum dijelajah. Tersibak saat landmark pertama di kecamatan itu tertangkap, lalu menipis sesuai progres. |
-| **Penjaga** | `Keeper`, `dialogue.speaker = "penjaga"` | Karakter pixel orisinal yang mempersonifikasikan sebuah landmark unggulan dan bercerita tentang sejarah tempatnya. Bukan tokoh nyata dan bukan tokoh religius. |
-| **Dialog VN** | `DialogueGraph`, `DialogueRunner` (`content/dialogue/<landmarkId>.json`) | Dialog bergaya visual novel (potret, kotak nama, teks mesin ketik, pilihan) yang muncul otomatis saat `ArrivalGate` membuka landmark. Menggantikan layar amplop pada fase `ENVELOPE`. |
+| **Landmark** | `Landmark`, `LandmarkCatalog` (`content/places/surabaya-landmarks.json`) | Bangunan atau tempat bersejarah publik di peta yang bisa ditangkap. Satu landmark = satu surat/encounter (`placeId`). Kategori (`LandmarkCategory`): `monumen`, `museum`, `gedung`, `jembatan`, `taman`, `kapal`. |
+| **Wilayah / Kecamatan** | `Region`, `Regions`, `RegionProgress`, `Progress.of`, `kecamatanId` (`content/maps/surabaya-kecamatan.geojson`) | Unit koleksi peta: 31 kecamatan Kota Surabaya dari snapshot OSM `admin_level=6`. Setiap landmark masuk tepat satu kecamatan. |
+| **Menu Wilayah** | `WilayahScreen` | Daftar kecamatan bergaya Pokédex: progres `x/y landmark`, sprite tertangkap, dan siluet yang belum. |
+| **Tangkap (*Capture*)** | `CapturedCard` (`GameDao.observeCaptured`): kartu pos ada untuk `placeId` | Menyelesaikan loop surat di sebuah landmark. **Kartu Pos adalah bukti tangkap**; tidak ada flag status terpisah. |
+| **Kabut Halimun (peta)** | lapisan `fog-fill`/`fog-edge` di `DioramaMap` (MapLibre, per kecamatan) | Lapisan abu-abu berkabut di atas kecamatan yang belum dijelajah. Tersibak saat landmark pertama di kecamatan itu tertangkap, lalu menipis sesuai progres. |
+| **Penjaga** | `Landmark.keeperId`, `penjagaGrid`, `dialogue.speaker = "penjaga"` | Karakter pixel orisinal yang mempersonifikasikan sebuah landmark unggulan dan bercerita tentang sejarah tempatnya. Bukan tokoh nyata dan bukan tokoh religius. |
+| **Dialog VN** | `DialogueGraph`, `DialogueRunner`, `DialogueScreen` (`content/dialogue/<dialogueId>.json`) | Dialog bergaya visual novel (potret, kotak nama, teks mesin ketik, pilihan) yang muncul otomatis saat `ArrivalGate` membuka landmark. Menggantikan layar amplop pada fase `ENVELOPE`. |
 | **Kembaran Digital (*Digital Twin*)** | — (visi jangka panjang) | Rekonstruksi 3D landmark dari arsip foto multi-sudut beserta titik posisi pemotretan, untuk konservasi dan pengarsipan cagar budaya. Tidak dibangun semester ini. |
 
 ---
