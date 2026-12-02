@@ -13,6 +13,13 @@ class CatalogTest {
       "boundary":{"type":"Polygon","sourceUrl":"https://example.org/test-boundary","reviewedBy":"test","verifiedAt":"2026-01-01","coordinates":[[[112.74,-7.26],[112.76,-7.26],[112.76,-7.24],[112.74,-7.24],[112.74,-7.26]]]},
       "places":[{"id":"test","name":"Tugu Test","mode":"live","publishedLive":true,"surveyedAt":"2026-01-01","surveyedBy":"test","sourceUrl":"https://example.org/test","relation":"test theme","accessNote":"test only","chapterId":"test-chapter","lat":-7.25,"lon":112.75,"radiusM":50,"aliases":["Monumen Tugu Test"]}]
     }"""
+    /** Android's org.json turns JSON null into "null" for optString (the JVM test library does not), so this runs on device. */
+    @Test fun landmarkWithoutKeeperHasNoPenjaga() {
+        val c = DemoContent.load(ApplicationProvider.getApplicationContext<Context>())
+        assertNull(c.landmark("kantor-gubernur").keeperId)
+        assertEquals(setOf("tugu-pahlawan", "jembatan-merah", "balai-pemuda"), c.catalog.landmarks.filter { it.keeperId != null }.map { it.id }.toSet())
+    }
+
     @Test fun bundledCatalogPublishesNothingWithoutSurvey() {
         val catalog = SurveyCatalog.load(ApplicationProvider.getApplicationContext<Context>())
         assertTrue(catalog.places.isEmpty())

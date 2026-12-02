@@ -43,9 +43,9 @@ class DialogueGraph(val id: String, val start: String, val nodes: Map<String, Di
                 val o = nodesJson.getJSONObject(key)
                 val ch = o.optJSONArray("choices")
                 DialogueNode(key, o.getString("speaker"), o.optString("portrait", "idle"), fill(o.getString("text")),
-                    o.optString("next").ifBlank { null },
+                    o.optText("next"),
                     if (ch == null) emptyList() else List(ch.length()) { ch.getJSONObject(it).let { c -> DialogueChoice(fill(c.getString("label")), c.getString("next")) } },
-                    o.optString("path").ifBlank { null })
+                    o.optText("path"))
             }
             return DialogueGraph(root.getString("id"), root.getString("start"), nodes)
         }

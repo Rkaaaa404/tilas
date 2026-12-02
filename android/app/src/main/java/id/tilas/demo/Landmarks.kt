@@ -76,10 +76,10 @@ class LandmarkCatalog(val landmarks: List<Landmark>) {
                 val src = o.getJSONArray("sources")
                 Landmark(
                     o.getString("id"), o.getString("name"), p, o.optDouble("radiusM", 50.0).also { require(it in 10.0..150.0) }, kec,
-                    LandmarkCategory.valueOf(o.getString("category")), o.optString("keeperId").ifBlank { null },
+                    LandmarkCategory.valueOf(o.getString("category")), o.optText("keeperId"),
                     o.getString("dialogueId"), o.getString("chapterId"), o.getString("blurb"), o.getString("accessNote"),
                     List(src.length()) { src.getString(it) }.also { require(it.isNotEmpty()) },
-                    o.optString("spriteId").ifBlank { o.getString("category") }
+                    o.optText("spriteId") ?: o.getString("category")
                 )
             }
             require(list.map { it.id }.toSet().size == list.size) { "id landmark ganda" }
@@ -106,3 +106,6 @@ object Progress {
 
     fun stampTier(variant: String) = GameRules.tier(variant)
 }
+
+/** Missing, blank or JSON null → null. Android's optString returns the text "null" for JSON null. */
+fun JSONObject.optText(key: String): String? = if (isNull(key)) null else optString(key).ifBlank { null }
