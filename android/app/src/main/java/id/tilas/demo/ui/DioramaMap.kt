@@ -145,12 +145,12 @@ fun DioramaMap(
                 centerRegion(content.regions.at(GeoPoint(t.latitude, t.longitude)))
             }
             m.setStyle(Style.Builder().fromJson(context.assets.open("maps/tilas-postal.json").bufferedReader().use { it.readText() })) { ready ->
-                val beacon = BitmapFactory.decodeResource(context.resources, R.drawable.postal_beacon)
                 content.catalog.landmarks.distinctBy { it.sprite }.forEach { l ->
+                    val beacon = BitmapFactory.decodeResource(context.resources, landmarkArtResource(l.sprite))
                     for (c in listOf(false, true)) for (s in listOf(false, true)) for (f in listOf(false, true))
                         ready.addImage(iconId(l, c, s, f), fantasyLandmarkBitmap(beacon, l.sprite, c, s, f), false)
+                    beacon.recycle()
                 }
-                beacon.recycle()
                 ready.addImage("player", playerBitmap(context), false)
                 ready.addSource(GeoJsonSource("kecamatan", content.regions.geoJson))
                 ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor("#DCE3DD"), fillOpacity(0.38f)))
