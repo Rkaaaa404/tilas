@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -23,7 +24,7 @@ import id.tilas.demo.PositionFix
         val remaining = landmarks.filter { it.id !in captured }.ifEmpty { landmarks }
         (position?.let { p -> remaining.sortedBy { p.point.distanceTo(it.point) } } ?: remaining).take(5)
     }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier.testTag("explore-tray"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         PaperChip(when {
             position == null -> "Pilihan jelajah · lokasi belum tersedia"
             position.mock -> "Dekat posisi simulasi · Demo"

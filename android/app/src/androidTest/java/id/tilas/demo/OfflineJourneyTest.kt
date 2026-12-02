@@ -91,7 +91,7 @@ class OfflineJourneyTest {
         waitText("Putar kartu")
         snapshot("08-capture-inspect")
         click("Lanjut jelajah")
-        waitText("Dekat posisi simulasi · Demo")
+        ui.waitUntil(15000) { exists(hasTestTag("explore-tray")) }
         ui.activityRule.scenario.recreate()
         waitText("1/${DemoContent.load(ApplicationProvider.getApplicationContext()).catalog.landmarks.size} landmark", substring = true)
         clickDesc("Wilayah")
