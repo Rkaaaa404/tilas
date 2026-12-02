@@ -1,6 +1,6 @@
 ---
 name: tilas
-description: "Project rules for Tilas, a location-based Android map explorer (Kotlin/Compose, MapLibre, Room; camera/AR/archive in progress). Load for any feature, design, ticket or review in this project: it carries the fixed rules (server decides live outcomes, no secrets in the APK, geofence, Demo boundary, OSM points, cultural guardrails) that override generic skill advice."
+description: "Project rules for Tilas, a location-based Android map explorer (Kotlin/Compose, MapLibre, Room, CameraX, ARCore/SceneView; archive in progress). Load for any feature, design, ticket or review in this project: it carries the fixed rules (server decides live outcomes, no secrets in the APK, geofence, Demo boundary, OSM points, cultural guardrails) that override generic skill advice."
 ---
 
 # Tilas: project rules
@@ -35,7 +35,7 @@ Each capture lifts the fog of its kecamatan. Cards live in the **Album** (Room) 
 2. **No secrets in the app.** AI keys, archive moderation tokens, and any service credentials live only on the server (the backend env or Worker secrets). Grep the built APK before every release.
 3. **Three sensors drive gameplay:**
    - GPS: `ArrivalGate` needs 2 fresh fixes within the radius at ≤25 m accuracy.
-   - Camera: the observation photo and the AR envelope (M3).
+   - Camera: the observation photo and the AR envelope (SceneView 2.3.3).
    - Accelerometer: `ShakeDetector`, a 3-peak trigger.
    
    Each one changes the game state; none is decoration.

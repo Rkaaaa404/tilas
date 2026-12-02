@@ -9,6 +9,7 @@ import org.junit.rules.RuleChain
 import androidx.test.core.app.ApplicationProvider
 import android.content.Context
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.test.rule.GrantPermissionRule
 
 /** The map-first Demo journey: Wilayah → landmark sheet → teleport → VN → sketch → stamp → capture → fog lifts. */
 class OfflineJourneyTest {
@@ -16,7 +17,7 @@ class OfflineJourneyTest {
     private val cleanDatabase = object : ExternalResource() {
         override fun before() { ApplicationProvider.getApplicationContext<Context>().deleteDatabase(TilasDatabase.DEMO_NAME) }
     }
-    @get:Rule val rules: RuleChain = RuleChain.outerRule(cleanDatabase).around(ui)
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(GrantPermissionRule.grant(android.Manifest.permission.CAMERA)).around(cleanDatabase).around(ui)
 
     private fun waitText(text: String, substring: Boolean = false) =
         ui.waitUntil(15000) { ui.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
@@ -27,6 +28,13 @@ class OfflineJourneyTest {
         if (!node.isDisplayed()) node.performScrollTo()
         node.performClick()
         ui.waitForIdle()
+    }
+    private fun exists(m: SemanticsMatcher) = ui.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+    /** ENVELOPE: AR (when ARCore is installed) offers "Lanjut 2D"; otherwise the 2D scene shows directly. */
+    private fun openEnvelope() {
+        ui.waitUntil(15000) { exists(hasText("Lanjut 2D")) || exists(hasText("Terima surat") and isEnabled()) }
+        if (exists(hasText("Lanjut 2D"))) click("Lanjut 2D")
+        click("Terima surat")
     }
     private fun clickDesc(desc: String) { ui.waitUntil(10000) { ui.onAllNodesWithContentDescription(desc).fetchSemanticsNodes().isNotEmpty() }; ui.onAllNodesWithContentDescription(desc).onFirst().performClick(); ui.waitForIdle() }
     private fun snapshot(name: String) {
@@ -49,6 +57,7 @@ class OfflineJourneyTest {
     private fun captureTugu() {
         openTuguSheet()
         click("Teleport · debug")
+        openEnvelope()
         click("Lewati")
         click("Simpan kata · jalur Aksara")
         click("Mulai mengamati · Cap Aksara")
@@ -67,6 +76,7 @@ class OfflineJourneyTest {
         waitText("Teleport · debug")
         snapshot("03-sheet")
         click("Teleport · debug")
+        openEnvelope()
         waitText("Lewati")
         snapshot("04-dialogue")
         click("Lewati")
@@ -112,6 +122,7 @@ class OfflineJourneyTest {
         click("Mulai menjelajah")
         openTuguSheet()
         click("Teleport · debug")
+        openEnvelope()
         click("Lewati")
         click("Simpan kata · jalur Aksara")
         click("Mulai mengamati · Cap Aksara")

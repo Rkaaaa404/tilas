@@ -71,7 +71,7 @@ flowchart TD
 Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([design/exploration-and-capture.md](design/exploration-and-capture.md)):
 
 - **Peta sebagai beranda.** Peta MapLibre layar penuh menampilkan landmark: siluet abu-abu saat terkunci, sprite pixel-art berwarna setelah tertangkap. Kecamatan yang belum dijelajah ditutup **Kabut Halimun**.
-- **Satu surat per landmark.** `MAP`/`ARRIVED` berlaku per landmark. Tiba di radius (`ArrivalGate`) langsung memicu **dialog VN** yang menggantikan layar amplop di fase `ENVELOPE`.
+- **Satu surat per landmark.** `MAP`/`ARRIVED` berlaku per landmark. Tiba di radius (`ArrivalGate`) membuka layar amplop (`ENVELOPE`, AR atau 2D), lalu **dialog VN**.
 - **Tangkap = menyelesaikan `CARD`.** Kartu pos landmark itu masuk Album, landmark berstatus tertangkap (diturunkan dari kartu, tanpa flag terpisah), dan kabut kecamatan tersibak.
 - **Menu Wilayah:** 31 kecamatan dengan progres `x/y landmark` dan koleksi sprite + cap.
 - **Narator:** Burung Pos di semua landmark, Penjaga orisinal di 2–3 landmark unggulan. Teks dialog berasal dari berkas lokal; AI text-only opsional dengan fallback.
@@ -215,7 +215,7 @@ Setiap anggota memiliki file secara utuh, sehingga keduanya hanya bergantung sat
 |---|---|---|
 | **M1. Fondasi & Putaran Offline** | Instalasi bersih → alur surat Demo offline dari `MAP` sampai `CARD` & `Album` tersimpan di Room dan tahan *force-stop* / restart. | **SELESAI** ([test-results.md](test-results.md)) |
 | **M2. Peta OSM Gratis, GPS & Sensor Kocok** | Peta MapLibre OSM, lokasi foreground `LocationManager`, `ArrivalGate` (2 pembacaan valid), `ShakeDetector` (3 puncak), validator `SurveyCatalog` & `AliasMatcher`, CI GitHub Actions. | **SELESAI** ([design/m2-foundation.md](design/m2-foundation.md)) |
-| **M3. Jelajah, Kamera On-Device, AR/2D, Arsip & Survei** | Selesai: Room v3 per landmark, konten v2, lapisan Jelajah & Tangkap (44 landmark, kabut, dialog VN, Wilayah), backend FastAPI lokal + narator opsional, `CameraX` + verifikasi on-device + bonus dadu + kartu foto ber-watermark. Berjalan: adegan AR/2D, Papan Arsip Bersama. Belum: klien Retrofit/mode live, survei lapangan. | **AKTIF** |
+| **M3. Jelajah, Kamera On-Device, AR/2D, Arsip & Survei** | Selesai: Room v3 per landmark, konten v2, lapisan Jelajah & Tangkap (44 landmark, kabut, dialog VN, Wilayah), backend FastAPI lokal + narator opsional, `CameraX` + verifikasi on-device + bonus dadu + kartu foto ber-watermark. adegan amplop AR (SceneView 2.3.3) + fallback 2D. Berjalan: Papan Arsip Bersama. Belum: klien Retrofit/mode live, survei lapangan. | **AKTIF** |
 | **M4. Bab Kedua, Haptic Stamp, Panorama & Katalog Live** | Konten Bab 2 (*Sura & Baya*), 4 motif cap × 3 tier rarity, *long-press haptic stamp*, panorama 2 kartu, penerbitan koordinat hasil survei Surabaya/ITS di `surabaya-live.json`. | Direncanakan |
 | **M5. Pengujian Perangkat Fisik & Penyerahan FP** | Uji lapangan di HP fisik, verifikasi keamanan APK (0 kunci API di APK), video demo 3 menit, laporan uji akhir, dan rilis APK. | Direncanakan |
 

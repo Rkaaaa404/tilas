@@ -92,7 +92,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         repo.arrive(id, result)
     }
 
-    fun openWith(path: String) = action { val id = requireNotNull(_selected.value); repo.openLetter(id); repo.choose(id, path) }
+    fun openLetter() = action { repo.openLetter(requireNotNull(_selected.value)) }
     fun choose(path: String) = action { repo.choose(requireNotNull(_selected.value), path) }
     fun sketch() = action { repo.useSketch(requireNotNull(_selected.value)) }
     fun roll() = action { repo.roll(requireNotNull(_selected.value)) }

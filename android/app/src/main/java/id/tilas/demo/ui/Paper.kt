@@ -138,6 +138,13 @@ fun penjagaGrid(keeperId: String, mood: String): List<String> {
     )
 }
 
+/** One texel per grid cell, transparent background. Scaled up with nearest filtering by the caller. */
+fun gridBitmap(grid: List<String>): Bitmap {
+    val bmp = Bitmap.createBitmap(grid.maxOf { it.length }, grid.size, Bitmap.Config.ARGB_8888)
+    grid.forEachIndexed { y, row -> row.forEachIndexed { x, ch -> PALETTE[ch]?.let { bmp.setPixel(x, y, it.toArgb()) } } }
+    return bmp
+}
+
 fun DrawScope.drawPixels(grid: List<String>, cell: Float, origin: Offset, mono: Color? = null) {
     grid.forEachIndexed { y, row -> row.forEachIndexed { x, ch ->
         val c = PALETTE[ch] ?: return@forEachIndexed

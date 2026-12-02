@@ -7,11 +7,10 @@ Tilas · Kantor Pos Halimun is the final project for the Mobile Programming cour
 **Running now (debug Demo):**
 - The map, fog, and 44 landmarks.
 - GPS `ArrivalGate` plus a Teleport debug button.
-- VN dialogue, camera observation with on-device checks (sketch fallback), `ShakeDetector`, capture, Wilayah, and Album, all on Room v3.
+- An AR envelope scene (SceneView 2.3.3, 2D fallback), VN dialogue, camera observation with on-device checks (sketch fallback), `ShakeDetector`, capture, Wilayah, and Album, all on Room v3.
 - A local FastAPI backend.
 
 **In progress (M3):**
-- An AR/2D envelope scene.
 - The Shared Archive, running as a Cloudflare Worker.
 
 **Not yet built:** live mode (an HTTP client to the backend) and surveyed points.

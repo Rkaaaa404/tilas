@@ -8,10 +8,10 @@ Repo tim: https://github.com/Rkaaaa404/tilas. Proyek akhir Pemrograman Mobile.
 
 | Sudah berjalan (build debug, mode Demo) | Belum |
 |---|---|
-| Peta diorama MapLibre + OpenFreeMap, kabut 31 kecamatan, 44 landmark (minimal satu per kecamatan) | Adegan AR/2D amplop |
-| GPS `ArrivalGate` + Teleport debug, dialog VN dengan 3 Penjaga orisinal | Adegan AR `ENVELOPE` |
-| Sketsa pengamatan, `ShakeDetector` + tombol, momen tangkap dengan kartu 3D | Papan Arsip Bersama |
-| Kamera `OBSERVE` + pemeriksaan foto di HP (OCR ML Kit, ketajaman, arah tepi), bonus +1 dadu, kartu foto ≤50 KB tanpa EXIF |  Papan Arsip Bersama (Cloudflare Worker) |
+| Peta diorama MapLibre + OpenFreeMap, kabut 31 kecamatan, 44 landmark (minimal satu per kecamatan) | Papan Arsip Bersama (Cloudflare Worker) |
+| GPS `ArrivalGate` + Teleport debug, adegan amplop AR (ARCore/SceneView) dengan fallback 2D, dialog VN dengan 3 Penjaga orisinal | |
+| Sketsa pengamatan, `ShakeDetector` + tombol, momen tangkap dengan kartu 3D | |
+| Kamera `OBSERVE` + pemeriksaan foto di HP (OCR ML Kit, ketajaman, arah tepi), bonus +1 dadu, kartu foto ≤50 KB tanpa EXIF | |
 | Menu Wilayah, Album, Room v3 tahan force-stop | Mode live (Retrofit ke backend), katalog hasil survei |
 | Backend FastAPI Demo + narator lokal opsional (belum dipanggil app) | |
 
@@ -25,8 +25,9 @@ Hasil Demo dihitung lokal dan hanya ada di build debug ([ADR-0001](docs/adr/0001
    - Unduh artifact dari workflow *Android debug*, lalu pasang lewat `adb install -r app-debug.apk`.
 3. Ketuk **Mulai menjelajah**, lalu ketuk satu landmark di peta (atau buka **Wilayah**).
 4. Di lembar landmark, ketuk **Aktifkan lokasi** untuk GPS nyata, atau **Teleport · debug** untuk mensimulasikan dua bacaan.
-5. Dialog Burung Pos muncul. Pilih jalur, ketuk **Potret jejak** (atau **Gunakan sketsa ini**), lalu kocok HP tiga kali atau ketuk **Lempar dadu**.
-6. Ketuk **Tera cap & tangkap**. Kabut tersobek, kartu muncul dan bisa diputar. Kabut kecamatan itu tersibak dan kartunya masuk Album.
+5. Layar amplop terbuka. Bila "Google Play Services for AR" terpasang, arahkan kamera ke lantai lalu ketuk lantai bertitik agar Penjaga atau Burung Pos berdiri di sana. Tanpa ARCore (atau dengan **Lanjut 2D**) pengirim tampil di kertas. Ketuk **Terima surat**.
+6. Dialog muncul. Pilih jalur, ketuk **Potret jejak** (atau **Gunakan sketsa ini**), lalu kocok HP tiga kali atau ketuk **Lempar dadu**.
+7. Ketuk **Tera cap & tangkap**. Kabut tersobek, kartu muncul dan bisa diputar. Kabut kecamatan itu tersibak dan kartunya masuk Album.
 
 Kalau ingin mempertahankan koleksi, pasang versi baru sebagai update dengan signing key yang sama, jangan uninstall atau clear data. Tes instrumented menghapus database Demo, jadi jangan jalankan di HP yang menyimpan koleksi penting.
 

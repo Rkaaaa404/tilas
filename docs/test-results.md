@@ -4,6 +4,24 @@ Hanya hasil yang benar-benar dijalankan. Entri terbaru di atas. Klaim GPS lapang
 
 Cara menjalankan pemeriksaan ada di [README](../README.md#build-dan-pengujian).
 
+## 2 Desember 2026 · Adegan amplop AR
+
+Perangkat: Xiaomi `25069PTEBG`, Android 16, Google Play Services for AR terpasang (`SUPPORTED_INSTALLED`).
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Build, unit test, lint | LULUS, 42 unit test |
+| Instrumented test di HP | LULUS, `OK (25 tests)`; tes perjalanan melewati layar amplop, tes baru `CatalogTest.landmarkWithoutKeeperHasNoPenjaga` |
+| AR manual, Penjaga (Kantor Gubernur, sebelum perbaikan `keeperId`) dan Burung Pos (Stasiun Gubeng Lama) | LULUS: lantai terdeteksi, ketuk menaruh sprite, piksel tajam, latar transparan, bayangan terlihat, sprite menghadap kamera |
+| AR → "Lanjut 2D" setelah sprite ditaruh | Awalnya crash native (Filament: MaterialInstance masih dipakai, karena `rememberNodes` tidak menghancurkan node anak). Setelah perbaikan: LULUS, tanpa crash |
+| Kamera `OBSERVE` setelah AR | LULUS: CameraX membuka kamera (`OPEN`) |
+| Lanjutkan surat dari fase `ENVELOPE` | LULUS: kembali ke layar AR |
+
+Catatan:
+- Bug lama ditemukan: `optString` Android mengembalikan teks `"null"` untuk JSON `null`, sehingga semua landmark dianggap punya Penjaga (chip "Penjaga" salah tampil). Tes JVM tidak menangkapnya karena org.json di JVM mengembalikan `""`. Diperbaiki dengan `JSONObject.optText`.
+- APK debug sekarang 135 MB (bertambah Filament/ARCore).
+- Belum diuji: HP tanpa ARCore.
+
 ## 1 Desember 2026 (malam) · Kamera Amati dan Room v3
 
 Perangkat: Xiaomi `25069PTEBG`, Android 16.
@@ -85,6 +103,6 @@ Catatan:
 - GPS di landmark sungguhan.
 - Kalibrasi kocokan di beberapa HP.
 - Kamera: foto gelap/goyang dan jalur Pilar/Arus/Tepian di landmark sungguhan; kalibrasi ambang `PhotoCheck`.
-- AR (belum diimplementasikan).
+- AR di HP tanpa ARCore (fallback 2D otomatis); AR di luar ruangan.
 - Reboot penuh HP, Android API 26, TalkBack.
 - Kondisi luar ruangan dan playtest lima pemain.

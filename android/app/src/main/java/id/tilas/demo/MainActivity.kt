@@ -24,6 +24,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import id.tilas.demo.ui.*
+import id.tilas.demo.ui.ar.EnvelopeScene
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,13 +54,13 @@ class MainActivity : ComponentActivity() {
     val e = selected?.let { state.encounters[it] }
     val haptics = LocalHapticFeedback.current
 
-    // Phase changes drive the route: arriving opens the dialogue, choosing a path opens the letter, resolving opens the capture.
+    // Phase changes drive the route: arriving opens the envelope scene, choosing a path opens the letter, resolving opens the capture.
     var last by remember { mutableStateOf<Pair<String?, String?>?>(null) }
     LaunchedEffect(selected, e?.phase) {
         val p = e?.phase
         val prev = last
         if (prev != null && prev.first == selected && prev.second != p) when (p) {
-            Phase.ARRIVED.name -> if (route == "map") route = "dialogue"
+            Phase.ARRIVED.name -> if (route == "map") route = "envelope"
             Phase.OBSERVE.name -> if (route == "dialogue") route = "letter"
             Phase.CARD.name -> if (route == "letter") route = "capture"
         }
@@ -83,14 +84,18 @@ class MainActivity : ComponentActivity() {
         HomeScreen(c, state, selected, position, arrival, busy, camera, { camera = it }, vm::select, vm::onFix, vm::teleport,
             onContinue = { id ->
                 vm.select(id)
-                route = when (state.encounters[id]?.phase) { Phase.OBSERVE.name, Phase.STAMP.name -> "letter"; else -> "dialogue" }
+                route = when (state.encounters[id]?.phase) { Phase.OBSERVE.name, Phase.STAMP.name -> "letter"; else -> "envelope" }
             },
             onOpenCard = { id -> albumOpen = id; route = "album" },
             onWilayah = { route = "wilayah" }, onAlbum = { albumOpen = null; route = "album" })
         AnimatedContent(route, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "route") { r ->
             val id = selected
             when {
-                r == "dialogue" && id != null -> DialogueScreen(c, id, busy, vm::openWith) { route = "map" }
+                r == "envelope" && id != null -> {
+                    LaunchedEffect(id) { if (e?.phase == Phase.ARRIVED.name) vm.openLetter() }
+                    EnvelopeScene(c.landmark(id), onOpen = { route = "dialogue" }) { route = "map" }
+                }
+                r == "dialogue" && id != null -> DialogueScreen(c, id, busy, vm::choose) { route = "map" }
                 r == "letter" && id != null && e != null -> {
                     val l = c.landmark(id)
                     LetterStage(l, c.regions[l.kecamatanId]!!.name, e.phase, { route = "map" }) {
