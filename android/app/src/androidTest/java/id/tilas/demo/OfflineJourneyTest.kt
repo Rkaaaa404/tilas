@@ -8,7 +8,7 @@ import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import androidx.test.core.app.ApplicationProvider
 import android.content.Context
-import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 
 /** The map-first Demo journey: Wilayah → landmark sheet → teleport → VN → sketch → stamp → capture → fog lifts. */
@@ -41,7 +41,10 @@ class OfflineJourneyTest {
         ui.waitForIdle()
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = java.io.File(context.getExternalFilesDir(null), "$name.png")
-        ui.onRoot().captureToImage().asAndroidBitmap().let { bitmap -> file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
+        // Capture the display, including MapLibre's SurfaceView, without Compose forceRedraw.
+        val bitmap = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        try { file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
+        finally { bitmap.recycle() }
     }
     /** With every kecamatan listed, Bubutan may be off-screen: use the Wilayah search. */
     private fun pickBubutan() {
