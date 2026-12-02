@@ -38,6 +38,7 @@ fun HomeScreen(
     content: DemoContent, state: GameState, selected: String?, position: PositionFix?, arrival: ArrivalStatus, busy: Boolean,
     camera: CameraRequest?, onCamera: (CameraRequest) -> Unit, onSelect: (String?) -> Unit, onFix: (PositionFix) -> Unit,
     onTeleport: () -> Unit, onContinue: (String) -> Unit, onOpenCard: (String) -> Unit, onWilayah: () -> Unit, onAlbum: () -> Unit,
+    showSuggestions: Boolean = true,
 ) {
     val context = LocalContext.current
     var permissionVersion by remember { mutableIntStateOf(0) }
@@ -78,7 +79,7 @@ fun HomeScreen(
                     color = if (p?.fogged == false) Green else FogInk, textColor = PaperWhite)
             }
         }
-        if (selected == null && !compactMap) ExploreTray(content.catalog.landmarks, state.capturedIds, position,
+        if (showSuggestions && selected == null && !compactMap) ExploreTray(content.catalog.landmarks, state.capturedIds, position,
             Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start=16.dp, end=16.dp, bottom=96.dp)) { id ->
             onSelect(id)
             onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM))
