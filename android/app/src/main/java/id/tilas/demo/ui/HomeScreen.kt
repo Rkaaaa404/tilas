@@ -57,10 +57,11 @@ fun HomeScreen(
 
     val fogged = state.progress.filter { it.fogged }.map { it.region.id }.toSet()
     val total = content.catalog.landmarks.size
-    Box(Modifier.fillMaxSize().background(Cream)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Cream)) {
+        val compactMap = maxHeight < 480.dp
         DioramaMap(content, fogged, state.capturedIds, selected, position, camera, onSelect, { region = it }, Modifier.fillMaxSize())
         // Cream vignette so the diorama reads as a paper sheet and the chips stay legible.
-        Box(Modifier.fillMaxWidth().height(140.dp).background(Brush.verticalGradient(listOf(Cream.copy(alpha = .95f), Cream.copy(alpha = 0f)))))
+        Box(Modifier.fillMaxWidth().height(96.dp).background(Brush.verticalGradient(listOf(Cream.copy(alpha = .85f), Cream.copy(alpha = 0f)))))
         Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.paperShadow(RoundedCornerShape(50), 2.dp).background(PaperWhite, RoundedCornerShape(50)).border(1.5.dp, Ink, RoundedCornerShape(50))
@@ -77,7 +78,11 @@ fun HomeScreen(
                     color = if (p?.fogged == false) Green else FogInk, textColor = PaperWhite)
             }
         }
-        if (selected == null) Hint(state, total, Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 92.dp))
+        if (selected == null && !compactMap) ExploreTray(content.catalog.landmarks, state.capturedIds, position,
+            Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start=16.dp, end=16.dp, bottom=96.dp)) { id ->
+            onSelect(id)
+            onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM))
+        }
         // Bottom bar: Wilayah · Pusatkan · Album, round paper buttons as in the frame.
         Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -100,18 +105,6 @@ fun HomeScreen(
         text = { Text("Lokasi presisi mengukur jarakmu ke landmark. Pembacaan berhenti saat app ditinggalkan dan tidak dikirim ke server. Demo tetap bisa dimainkan dengan Teleport.") },
         confirmButton = { TextButton(onClick = { rationale = false; launcher.launch(request) }) { Text("Lanjutkan") } },
         dismissButton = { TextButton(onClick = { rationale = false; context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) }) { Text("Pengaturan izin") } })
-}
-
-@Composable private fun Hint(state: GameState, total: Int, modifier: Modifier) {
-    val text = when {
-        state.captured.isEmpty() -> "Kabut Halimun menutupi kota. Ketuk satu landmark untuk mulai!"
-        state.captured.size == total -> "Semua landmark Demo tersimpan. Surabaya kembali berwarna!"
-        else -> "Kabut tersibak di ${state.progress.count { !it.fogged }} kecamatan. Masih ada ${total - state.captured.size} landmark menunggu."
-    }
-    Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Postbird(Modifier.size(56.dp))
-        PaperCard(Modifier.padding(bottom = 18.dp)) { Text(text, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 13.sp, color = Ink) }
-    }
 }
 
 /** 02 Lembar landmark. */

@@ -150,8 +150,8 @@ fun DioramaMap(
                 }
                 ready.addImage("player", playerBitmap(context), false)
                 ready.addSource(GeoJsonSource("kecamatan", content.regions.geoJson))
-                ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor("#DCE3DD"), fillOpacity(0.8f)))
-                ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor("#20333D"), lineOpacity(0.45f), lineWidth(1.4f), lineDasharray(arrayOf(3f, 2f))))
+                ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor("#DCE3DD"), fillOpacity(0.38f)))
+                ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor("#20333D"), lineOpacity(0.3f), lineWidth(1.2f), lineDasharray(arrayOf(3f, 2f))))
                 ready.addLayer(LineLayer("clear-edge", "kecamatan").withProperties(lineColor("#49766B"), lineOpacity(0.9f), lineWidth(3f)))
                 ready.addSource(GeoJsonSource("unlock-ring", EMPTY))
                 ready.addLayer(FillLayer("ring-fill", "unlock-ring").withProperties(fillColor("#A23A35"), fillOpacity(0.12f)))
