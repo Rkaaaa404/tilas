@@ -22,6 +22,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import id.tilas.demo.*
+import id.tilas.demo.R
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
