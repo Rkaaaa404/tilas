@@ -87,16 +87,11 @@ class OfflineJourneyTest {
         ui.onAllNodesWithContentDescription("Halimun, kabut yang menunggu tera cap").assertCountEquals(2)
         click("Lempar dadu")
         click("Tera cap & tangkap")
-        waitText("Halimun tersibak!")
-        snapshot("06-capture-tear")
-        ui.onRoot().performClick()
-        waitText("LANDMARK TERTANGKAP")
-        snapshot("07-capture-reveal")
-        ui.onRoot().performClick()
+        // Reduced motion skips the transient tear/reveal stages; verify the durable reward in both modes.
         waitText("Putar kartu")
         snapshot("08-capture-inspect")
         click("Lanjut jelajah")
-        waitText("Kabut tersibak di 1 kecamatan", substring = true)
+        waitText("Dekat posisi simulasi · Demo")
         ui.activityRule.scenario.recreate()
         waitText("1/${DemoContent.load(ApplicationProvider.getApplicationContext()).catalog.landmarks.size} landmark", substring = true)
         clickDesc("Wilayah")
@@ -134,7 +129,7 @@ class OfflineJourneyTest {
         ui.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         click("Lanjutkan surat")
         click("Tera cap & tangkap")
-        waitText("Halimun tersibak!")
+        waitText("Putar kartu")
     }
 
     @Test fun landscapeChipsStayInsideSystemInsets() {
