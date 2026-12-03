@@ -26,4 +26,17 @@ class LandmarkSpritesTest {
         assertEquals(0, open.getPixel(0, 0))
         assertFalse(sprite.isRecycled)
     }
+
+    /** Regression: the shadow's 28% alpha leaked into drawBitmap, so captured pins looked washed out. */
+    @Test fun capturedIconDrawsTheSpriteAtFullOpacity() {
+        val sprite = LandmarkSprites.of(context, DemoContent.load(context).catalog.landmarks.first())
+        val icon = landmarkIcon(sprite, captured = true, fogged = false, scale = 1)
+        val pad = 6; val base = (sprite.height + pad * 1.4f).toInt(); val top = base - sprite.height
+        var checked = 0
+        for (y in 0 until sprite.height) for (x in 0 until sprite.width) {
+            val p = sprite.getPixel(x, y)
+            if (p ushr 24 == 0xFF && x < sprite.width - 12) { assertEquals(p, icon.getPixel(pad + x, top + y)); checked++ }
+        }
+        assertTrue(checked > 50)
+    }
 }

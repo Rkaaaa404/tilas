@@ -71,6 +71,8 @@ fun landmarkIcon(sprite: Bitmap, captured: Boolean, fogged: Boolean, scale: Int 
     val base = h + pad * 1.4f
     paint.color = Ink.copy(alpha = .28f).toArgb()
     c.drawOval(pad * .4f, base - 2f * scale, out.width - pad * .4f, base + 4f * scale, paint)
+    // drawBitmap multiplies by the paint's alpha: reset it, or the sprite inherits the 28% shadow and looks washed out.
+    paint.color = android.graphics.Color.BLACK
     c.drawBitmap(art, null, Rect(pad, (base - h).toInt(), pad + w, base.toInt()), paint)
     if (art !== sprite) art.recycle()
     val r = 5f * scale; val cx = out.width - r - 1; val cy = r + 1

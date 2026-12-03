@@ -157,18 +157,21 @@ fun DioramaMap(
             m.setStyle(Style.Builder().fromJson(context.assets.open("maps/tilas-postal.json").bufferedReader().use { it.readText() })) { ready ->
                 content.catalog.landmarks.forEach { l ->
                     val sprite = LandmarkSprites.of(context, l)
-                    ready.addImage(iconId(l, true, false, false), landmarkIcon(sprite, captured = true, fogged = false), false)
-                    ready.addImage(iconId(l, false, false, false), landmarkIcon(sprite, captured = false, fogged = false), false)
-                    ready.addImage(iconId(l, false, false, true), landmarkIcon(sprite, captured = false, fogged = true), false)
+                    ready.addImage(iconId(l, true, false, false), landmarkIcon(sprite, captured = true, fogged = false, scale = 3), false)
+                    ready.addImage(iconId(l, false, false, false), landmarkIcon(sprite, captured = false, fogged = false, scale = 3), false)
+                    ready.addImage(iconId(l, false, false, true), landmarkIcon(sprite, captured = false, fogged = true, scale = 3), false)
                 }
                 ready.addImage("player", playerBitmap(context), false)
                 ready.addSource(GeoJsonSource("kecamatan", content.regions.geoJson))
                 ready.addSource(GeoJsonSource("outside", context.assets.open("maps/surabaya-mask.geojson").bufferedReader().use { it.readText() }))
                 ready.addLayer(FillLayer("outside-paper", "outside").withProperties(fillColor("#EFE6D2"), fillOpacity(0.97f)))
                 ready.addLayer(LineLayer("outside-edge", "outside").withProperties(lineColor("#20333D"), lineOpacity(0.45f), lineWidth(2f)))
-                ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor("#DCE3DD"), fillOpacity(0.38f)))
-                ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor("#20333D"), lineOpacity(0.3f), lineWidth(1.2f), lineDasharray(arrayOf(3f, 2f))))
-                ready.addLayer(LineLayer("clear-edge", "kecamatan").withProperties(lineColor("#49766B"), lineOpacity(0.9f), lineWidth(3f)))
+                val fog = RegionLook.FOGGED; val open = RegionLook.UNLOCKED
+                ready.addLayer(FillLayer("clear-fill", "kecamatan").withProperties(fillColor(open.fill), fillOpacity(open.fillOpacity)))
+                ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor(fog.fill), fillOpacity(fog.fillOpacity)))
+                ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor(fog.line), lineOpacity(0.6f), lineWidth(fog.lineWidth), lineDasharray(arrayOf(3f, 2f))))
+                ready.addLayer(LineLayer("clear-halo", "kecamatan").withProperties(lineColor("#FFFAEE"), lineOpacity(0.85f), lineWidth(RegionLook.HALO_WIDTH)))
+                ready.addLayer(LineLayer("clear-edge", "kecamatan").withProperties(lineColor(open.line), lineWidth(open.lineWidth)))
                 ready.addSource(GeoJsonSource("unlock-ring", EMPTY))
                 ready.addLayer(FillLayer("ring-fill", "unlock-ring").withProperties(fillColor("#A23A35"), fillOpacity(0.12f)))
                 ready.addLayer(LineLayer("ring-line", "unlock-ring").withProperties(lineColor("#A23A35"), lineWidth(2.5f), lineDasharray(arrayOf(2f, 1.5f))))
@@ -181,7 +184,7 @@ fun DioramaMap(
                     iconImage(Expression.get("icon")), iconAnchor("bottom"), iconAllowOverlap(true), iconIgnorePlacement(true),
                     iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT), symbolSortKey(Expression.get("z")),
                     iconSize(Expression.product(
-                        Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.6f), Expression.stop(15, 0.95f), Expression.stop(17, 1.25f)),
+                        Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.5f), Expression.stop(15, 0.9f), Expression.stop(17, 1.35f)),
                         Expression.switchCase(Expression.get("sel"), Expression.literal(1.3f), Expression.literal(1f))))))
                 style = ready; map = m
             }
@@ -194,6 +197,8 @@ fun DioramaMap(
         s.getLayerAs<FillLayer>("fog-fill")?.setFilter(Expression.`in`(Expression.get("id"), ids))
         s.getLayerAs<LineLayer>("fog-edge")?.setFilter(Expression.`in`(Expression.get("id"), ids))
         s.getLayerAs<LineLayer>("clear-edge")?.setFilter(Expression.`in`(Expression.get("id"), clear))
+        s.getLayerAs<LineLayer>("clear-halo")?.setFilter(Expression.`in`(Expression.get("id"), clear))
+        s.getLayerAs<FillLayer>("clear-fill")?.setFilter(Expression.`in`(Expression.get("id"), clear))
     }
     LaunchedEffect(captured, selected, fogged, style) {
         val s = style ?: return@LaunchedEffect
