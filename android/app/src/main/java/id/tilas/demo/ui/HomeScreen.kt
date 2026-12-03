@@ -13,6 +13,8 @@ import androidx.compose.animation.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -117,10 +119,20 @@ private fun LandmarkSheet(
     val region = content.regions[l.kecamatanId]!!
     val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
     Column(Modifier.fillMaxWidth().paperShadow(shape, 8.dp).background(PaperWhite, shape).border(1.5.dp, Ink.copy(alpha = .4f), shape)
-        .navigationBarsPadding().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).background(Ink.copy(alpha = .25f), RoundedCornerShape(50)))
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            PixelStandee(l, captured, Modifier.size(76.dp, 92.dp), tilt = -4f)
+        .heightIn(max = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * .72f)
+        .navigationBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("SURABAYA · DEMO", fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold, color = Green)
+                Text(if (captured) "Jejak dalam album" else "Sepucuk cerita menantimu", fontSize = 12.sp, color = Ink)
+            }
+            RoundPaperButton("Tutup detail landmark", size = 48.dp, onClick = onClose) { Glyph("close") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(88.dp, 104.dp).background(Cream, RoundedCornerShape(12.dp))
+                .border(1.dp, Gold.copy(alpha = .45f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                LandmarkGreeting(l, captured, Modifier.size(80.dp, 96.dp), replayable = true, tilt = -4f)
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Ink, lineHeight = 26.sp)
                 @OptIn(ExperimentalLayoutApi::class)
@@ -128,9 +140,9 @@ private fun LandmarkSheet(
                     PaperChip("Kec. ${region.name}", color = Green, textColor = PaperWhite)
                     PaperChip(l.category.name.replaceFirstChar { it.uppercase() })
                 }
-                Text(l.blurb, fontSize = 13.sp, color = Ink.copy(alpha = .85f))
             }
         }
+        Text(l.blurb, fontSize = 13.sp, lineHeight = 19.sp, color = Ink.copy(alpha = .85f))
         if (captured) {
             val card = state.cardFor(l.id)!!.card
             Text("Tertangkap · Kartu ${Progress.stampTier(card.stampVariant)}", fontWeight = FontWeight.Bold, color = Green)
@@ -145,9 +157,15 @@ private fun LandmarkSheet(
                 OutlinedButton(onClick = onClose, Modifier.heightIn(min = 52.dp)) { Text("Tutup") }
             }
         } else {
-            DistanceBar(arrival, l.radiusM, position != null)
-            if (position == null && gpsStatus != null) Text(gpsStatus, fontSize = 11.sp, color = Ink.copy(alpha = .7f))
-            Text("Belum disurvei · bukan petunjuk navigasi", fontSize = 11.sp, color = Ink.copy(alpha = .6f))
+            Column(Modifier.fillMaxWidth().background(Vellum.copy(alpha = .55f), RoundedCornerShape(10.dp)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (position == null) {
+                    Text(if (granted) "Menunggu lokasi…" else "Mulai dari lokasimu", fontWeight = FontWeight.Bold, color = Ink)
+                    Text(gpsStatus ?: "Aktifkan lokasi untuk mengukur jarak. Demo juga bisa dicoba dengan Teleport.",
+                        fontSize = 12.sp, lineHeight = 17.sp, color = Ink.copy(alpha = .85f))
+                } else DistanceBar(arrival, l.radiusM, true)
+            }
+            Text("Titik Demo · belum disurvei · bukan petunjuk navigasi", fontSize = 11.sp, color = Ink.copy(alpha = .75f))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!granted) PostalAction("Aktifkan lokasi", Modifier.weight(1f), action = askLocation)
                 else OutlinedButton(onClick = onFocus, Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp)) { Text("Pusatkan peta") }

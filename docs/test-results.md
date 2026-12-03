@@ -138,3 +138,20 @@ Catatan:
 - AR di HP tanpa ARCore (fallback 2D otomatis); AR di luar ruangan.
 - Reboot penuh HP, Android API 26, TalkBack.
 - Kondisi luar ruangan dan playtest lima pemain.
+
+## 2026-12-03 — Pixel landmark sheet polish
+
+- Based on teammate main `eb698e7`; runtime change `102b839`, screenshot synchronization `7cd370b`, PR #7.
+- CI Android `47053737555`: assembleDebug, 60 unit tests, lintDebug and assembleDebugAndroidTest passed.
+- Backend contract `47053737526`: passed.
+- API 35 emulator `47053732169`: 35 instrumentation tests passed, including offline capture/recreation and sheet dismissal.
+- Inspected `docs/evidence-playability/pixel-detail-final/screenshots/03-sheet.png`: sprite, labels and actions fit. Map background is blank in this emulator capture, so it does not prove map rendering. Physical phone not attached; GPS/AR/camera and map appearance still require device validation.
+- Installable runtime APK downloaded to `docs/evidence-playability/pixel-detail-apk/app-debug.apk` from validated Android run `47052886493`; subsequent change only affects tests/documentation.
+
+## 2026-12-03 — Pixel landmark greetings
+
+- Runtime/test commit `f12c9a7`, PR #7. Brief two-hop greeting on explore tray icons and the selected detail sprite; tap the detail sprite to replay. MapLibre pins are unchanged.
+- Existing pixel artwork retained. Transform-only motion, staggered tray timing, no perpetual loop; lifecycle gated and disabled by Android animator setting.
+- Android CI `47057788200`: build, unit tests, lint and test compilation passed. Backend `47057788205`: passed.
+- API 35 device run `47057777834`: passed, including pixel comparison proving active movement, exact return to rest and disabled-motion stability, plus existing postcard journey/recreation tests (37 total).
+- Physical phone feel/performance has not been checked; no phone attached.

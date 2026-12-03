@@ -36,6 +36,16 @@ class OfflineJourneyTest {
     private fun clickDesc(desc: String) { ui.waitUntil(10000) { ui.onAllNodesWithContentDescription(desc).fetchSemanticsNodes().isNotEmpty() }; ui.onAllNodesWithContentDescription(desc).onFirst().performClick(); ui.waitForIdle() }
     private fun snapshot(name: String) {
         ui.waitForIdle()
+        // Compose can be idle before the display commits the newly navigated screen.
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val committed = java.util.concurrent.CountDownLatch(1)
+            ui.runOnUiThread {
+                val view = ui.activity.window.decorView
+                view.viewTreeObserver.registerFrameCommitCallback { committed.countDown() }
+                view.invalidate()
+            }
+            check(committed.await(5, java.util.concurrent.TimeUnit.SECONDS)) { "Screenshot frame was not committed" }
+        }
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = java.io.File(context.getExternalFilesDir(null), "$name.png")
         // Capture the display, including MapLibre's SurfaceView, without Compose forceRedraw.
@@ -111,10 +121,12 @@ class OfflineJourneyTest {
         openTuguSheet()
         // Either state is valid: the permission may already be granted on the test device.
         ui.onNode(hasText("Aktifkan lokasi") or hasText("Pusatkan peta")).assertExists()
-        ui.onNodeWithText("Belum disurvei · bukan petunjuk navigasi").assertExists()
+        ui.onNodeWithText("Titik Demo · belum disurvei · bukan petunjuk navigasi").assertExists()
         ui.onNodeWithText("Teleport · debug").assertIsEnabled()
         // The sheet no longer tags landmarks with a "Penjaga" chip.
         ui.onNodeWithText("Penjaga").assertDoesNotExist()
+        clickDesc("Tutup detail landmark")
+        ui.onNodeWithText("Teleport · debug").assertDoesNotExist()
     }
 
     @Test fun envelopeShotIsReviewedBeforeAnythingIsSaved() {
