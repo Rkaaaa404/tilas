@@ -24,6 +24,8 @@ import org.junit.Assert.assertTrue
 
 /** Keep motion enabled even on the reduced-motion acceptance emulator. */
 @OptIn(ExperimentalTestApi::class)
+@androidx.annotation.RequiresApi(29)
+@androidx.test.filters.SdkSuppress(minSdkVersion = 29)
 class LetterMotionTest {
     @get:Rule val ui = createAndroidComposeRule<ComponentActivity>(effectContext = object : MotionDurationScale {
         override val scaleFactor = 1f
