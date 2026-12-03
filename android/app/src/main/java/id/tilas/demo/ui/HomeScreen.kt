@@ -131,7 +131,7 @@ private fun LandmarkSheet(
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(88.dp, 104.dp).background(Cream, RoundedCornerShape(12.dp))
                 .border(1.dp, Gold.copy(alpha = .45f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                PixelStandee(l, captured, Modifier.size(80.dp, 96.dp), tilt = -4f)
+                LandmarkGreeting(l, captured, Modifier.size(80.dp, 96.dp), replayable = true, tilt = -4f)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Ink, lineHeight = 26.sp)
