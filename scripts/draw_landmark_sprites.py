@@ -287,10 +287,21 @@ def build():
     draw('infinits-park', infinits)
 
     def titik_nol(c):
-        c.box(10, 22, 20, 3, 't', 's'); c.box(13, 19, 14, 3, 'c', 't')
-        c.box(18, 3, 4, 16, 'W', 't'); c.gable(19, 0, 3, 'g')
-        c.disc(19, 9, 3, 'b'); c.disc(19, 9, 1, 'W')
-        c.grass(4, 25, 32)
+        # The ITS emblem as a monument: a two-tone blue gear (Techno-Shield) holding the white Tugu Pahlawan
+        # and the gold wijayakusuma flower, raised on a stone plinth.
+        cx, cy = 19, 13
+        for k in range(10):                                    # gear teeth
+            a = k * math.pi / 5
+            tx, ty = cx + round(12 * math.cos(a)), cy + round(12 * math.sin(a))
+            c.rect(tx - 1, ty - 1, 3, 3, 'B')
+        c.disc(cx, cy, 11, 'B'); c.disc(cx, cy, 9, 'b'); c.disc(cx, cy, 7, 'l')
+        c.rect(cx, cy - 7, 1, 11, 'W'); c.rect(cx - 1, cy - 8, 3, 2, 'W'); c.px(cx, cy - 9, 'W')   # tugu
+        c.rect(cx - 1, cy + 1, 3, 3, 'W'); c.rect(cx - 2, cy + 4, 5, 1, 't')
+        for dx, dy in ((-3, 4), (3, 4), (-2, 6), (2, 6), (0, 7)): c.px(cx + dx, cy + dy, 'g')    # wijayakusuma
+        c.px(cx - 4, cy + 3, 'y'); c.px(cx + 4, cy + 3, 'y')
+        c.box(cx - 3, cy + 12, 7, 4, 'c', 't')                 # neck
+        c.box(cx - 9, cy + 16, 19, 3, 't', 's'); c.box(cx - 12, cy + 19, 25, 2, 's', 'e')
+        c.grass(cx - 15, cy + 21, 31)
     draw('titik-nol-its', titik_nol)
 
     def garuda(c):
