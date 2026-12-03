@@ -40,4 +40,16 @@ class MigrationTest {
             }
         }
     }
+
+    @Test fun v3CardKeepsEverythingAndStartsWithoutANote() {
+        helper.createDatabase("migration-test-4", 3).use { db ->
+            db.execSQL("INSERT INTO encounters (id, mode, placeId, chapterId, phase, path, evidenceKind, roll, rollOrigin, resolvedAt, diceBonus) VALUES ('e1','demo','tugu-pahlawan','suara-tertinggal','CARD','pilar','sketch',6,'local',1,0)")
+            db.execSQL("INSERT INTO cards (id, encounterId, mode, chapterId, path, stampVariant, evidenceKind, observation, createdAt, archiveState) VALUES ('e1','e1','demo','suara-tertinggal','pilar','Sayap','sketch','obs',1,'NONE')")
+        }
+        helper.runMigrationsAndValidate("migration-test-4", 4, true, TilasDatabase.MIGRATION_3_4).use { db ->
+            db.query("SELECT stampVariant, observation, note FROM cards").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals("Sayap", c.getString(0)); assertEquals("obs", c.getString(1)); assertTrue(c.isNull(2))
+            }
+        }
+    }
 }

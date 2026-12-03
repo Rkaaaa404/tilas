@@ -45,7 +45,7 @@ import id.tilas.demo.*
  * the others jump to the map.
  */
 @Composable
-fun AlbumScreen(content: DemoContent, state: GameState, open: String?, onOpen: (String?) -> Unit, onLandmark: (String) -> Unit, onClose: () -> Unit) {
+fun AlbumScreen(content: DemoContent, state: GameState, open: String?, onOpen: (String?) -> Unit, onLandmark: (String) -> Unit, onNote: (String, String) -> Unit = { _, _ -> }, onClose: () -> Unit) {
     var kecamatan by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(kecamatan != null && open == null) { kecamatan = null }
     BackHandler(open != null) { onOpen(null) }
@@ -60,6 +60,7 @@ fun AlbumScreen(content: DemoContent, state: GameState, open: String?, onOpen: (
                 Text(content.landmark(c.placeId).name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Cream)
                 Text("Seret untuk memutar · lepas = menetap di sisi terdekat", color = Cream.copy(alpha = .7f), fontSize = 12.sp)
                 CardInspector(content, c, content.landmark(c.placeId), Modifier.weight(1f))
+                NoteButton(c.card, { onNote(c.card.id, it) })
                 PostalAction("Tutup", action = { onOpen(null) })
             }
         }

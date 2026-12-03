@@ -107,6 +107,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             repo.attachImage(card.id, path)
         } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w("TilasCard", "card image not rendered", e) }
     }
+    fun saveNote(cardId: String, raw: String) { viewModelScope.launch { repo.saveNote(cardId, raw) } }
     fun clearError() { _error.value = null }
     override fun onCleared() { db.close() }
 }

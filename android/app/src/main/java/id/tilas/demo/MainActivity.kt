@@ -111,11 +111,11 @@ class MainActivity : ComponentActivity() {
                 }
                 r == "camera" && id != null && e?.phase == Phase.OBSERVE.name -> CameraObserve(c.chapter(e.chapterId).prompt(requireNotNull(e.path)), id, busy,
                     onUse = { verdict, file -> vm.usePhoto(verdict, file); route = "letter" }) { route = "letter" }
-                r == "capture" && id != null && state.cardFor(id) != null -> CaptureScreen(c, state.cardFor(id)!!, state.capturedIds,
+                r == "capture" && id != null && state.cardFor(id) != null -> CaptureScreen(c, state.cardFor(id)!!, state.capturedIds, onNote = { vm.saveNote(state.cardFor(id)!!.card.id, it) },
                     onAlbum = { albumOpen = id; route = "album" },
                     onExplore = { route = "map"; vm.select(null); camera = CameraRequest(c.regions[c.landmark(id).kecamatanId]!!.center, 14.2) })
                 r == "album" -> AlbumScreen(c, state, albumOpen, { albumOpen = it },
-                    onLandmark = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS_ZOOM); route = "map" }) { route = "map" }
+                    onLandmark = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS_ZOOM); route = "map" }, onNote = vm::saveNote) { route = "map" }
                 else -> Spacer(Modifier)
             }
         }

@@ -32,7 +32,7 @@ class PostalArtworkTest {
             minimumGap = 12 * density
             CompositionLocalProvider(LocalDensity provides Density(density, 1.5f)) {
                 PostalTheme {
-                    Box(Modifier.width(360.dp)) { AlbumScreen(content, state, null, {}, {}, {}) }
+                    Box(Modifier.width(360.dp)) { AlbumScreen(content, state, null, {}, {}, onClose = {}) }
                 }
             }
         }

@@ -56,6 +56,15 @@ class PersistenceTest {
         assertEquals("Sayap", card.stampVariant)
     }
 
+    @Test fun cardNoteIsCleanedSurvivesReopenAndCanBeCleared() = runBlocking {
+        val card = capture(tugu, "aksara")
+        repo.saveNote(card.id, "  Ramai sore ini,\n ada lomba  ")
+        db.close(); reopen()
+        assertEquals("Ramai sore ini, ada lomba", repo.captured.first().single().card.note)
+        repo.saveNote(card.id, "   ")
+        assertNull(repo.captured.first().single().card.note)
+    }
+
     @Test fun eachLandmarkHasItsOwnEncounterAndCapture() = runBlocking {
         capture(tugu, "aksara")
         // Same chapter template and path at another landmark must not collide (v1 had a unique (chapter, path) index).
