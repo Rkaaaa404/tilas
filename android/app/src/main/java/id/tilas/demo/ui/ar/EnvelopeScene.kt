@@ -75,10 +75,16 @@ private enum class Mode { CHECKING, AR, FLAT }
         }
     }
     val sender = remember(landmark.id) { senderSprite(context, landmark) }
+    var delivering by remember(landmark.id) { mutableStateOf(false) }
+    if (delivering) {
+        LetterDelivery(landmark.keeperId != null, landmark.name, onOpen)
+        return
+    }
+    val acceptLetter = { delivering = true }
     when (mode) {
         Mode.CHECKING -> Box(Modifier.fillMaxSize().background(Ink), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = PaperWhite) }
-        Mode.AR -> ArEnvelope(sender, landmark, onOpen, onClose, toFlat = { reason -> note = reason; mode = Mode.FLAT })
-        Mode.FLAT -> FlatEnvelope(sender, landmark, note, onOpen, onClose)
+        Mode.AR -> ArEnvelope(sender, landmark, acceptLetter, onClose, toFlat = { reason -> note = reason; mode = Mode.FLAT })
+        Mode.FLAT -> FlatEnvelope(sender, landmark, note, acceptLetter, onClose)
     }
 }
 
