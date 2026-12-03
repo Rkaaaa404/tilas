@@ -86,7 +86,7 @@ Penelitian tentang pendidikan sejarah menemukan bahwa **tidak semua pahlawan nas
 - Peta kota menjadi beranda dan tertutup **Kabut Halimun** per kecamatan.
 - Setiap **landmark** bersejarah adalah satu surat. Tiba di landmark memicu **dialog bergaya visual novel** dengan Burung Pos atau **Penjaga** (karakter orisinal yang mempersonifikasikan tempat itu).
 - Menyelesaikan kartu pos berarti **menangkap** landmark tersebut: kabut kecamatannya tersibak dan bangunan pixel-art berwarna muncul di peta, sehingga kota yang sudah dijelajahi terlihat makin hidup.
-- Menu **Wilayah** merekap koleksi per kecamatan (31 kecamatan di Surabaya), seperti Pokédex wilayah.
+- **Album** merekap koleksi per kecamatan (31 kecamatan di Surabaya), seperti Pokédex wilayah.
 
 ## 5. Fitur Utama
 

@@ -1,4 +1,4 @@
-"""Durable Demo encounter service. Live publication is not enabled; the Demo archive is the Cloudflare Worker in archive-worker/."""
+"""Durable Demo encounter service. Live publication is not enabled; the shared archive (a separate Cloudflare Worker) is postponed."""
 import json
 import os
 from pathlib import Path

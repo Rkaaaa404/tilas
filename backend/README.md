@@ -15,7 +15,7 @@ SQLite menyimpan hasil lintas restart; set `TILAS_DB` untuk lokasi file dan `TIL
 
 Tersedia: start/observe/roll/resolve idempoten, transaksi SQLite, isolasi perangkat, validasi urutan, bonus 0/1, hasil maksimal 6, fallback narasi lokal, batas unggahan 50 KB. Tidak ada API berbayar atau kunci di APK.
 
-Belum tersedia: klien Android, deployment publik HTTPS, AI eksternal, rate limiting produksi. `shareToArchive=true` menghasilkan 409 `archive_unavailable`; Papan Arsip Demo dilayani Worker terpisah di `archive-worker/`. Android Demo tetap memakai Room offline. Ini fondasi integrasi, bukan backend live siap rilis.
+Belum tersedia: klien Android, deployment publik HTTPS, AI eksternal, rate limiting produksi. `shareToArchive=true` menghasilkan 409 `archive_unavailable`; Papan Arsip (rencana: Cloudflare Worker terpisah) ditunda dan belum ada kodenya. Android Demo tetap memakai Room offline. Ini fondasi integrasi, bukan backend live siap rilis.
 
 Konvensi input awal B: `qualityTier=sketch|standard|sharp`, `detectedSignal=aksara|pilar|arus|tepian|none`. Bonus hanya untuk sharp dengan signal sesuai path. A harus memakai nilai tersebut pada adapter verifikasi. Hasil verifikasi dari HP bukan bukti anti-curang.
 
