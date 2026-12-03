@@ -37,7 +37,7 @@ Upstream and commit as above; re-copy from there if needed later.
 - **pstack:** `interrogate` (→ `grilling`), `deslop`, `unslop` and `no-comments` (→ `ponytail` + `android-dev` comment rules), `principle-laziness-protocol` (→ `ponytail`), `principle-model-the-domain` (→ `domain-modeling`), the remaining `principle-*` skills, `arena`, `poteto-mode` and PR/CI helpers.
 - **ponytail:** `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help` (covered by `ponytail-review`).
 - **awesome-gamedev:** `router` (routing lives in `CLAUDE.md`), engine-specific skills, `save-systems` (→ `android-data-layer`), genre skills.
-- **Global skills:** left installed globally, but switched off for this folder via `skillOverrides` in `../settings.json` (see `CLAUDE.md` precedence 5–6).
+- **Global skills:** left installed globally, but switched off for this folder via `skillOverrides` in `../settings.json` (see `CLAUDE.md` precedence 5).
 
 ## Updating
 

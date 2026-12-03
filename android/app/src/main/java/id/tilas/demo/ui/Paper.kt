@@ -64,12 +64,6 @@ fun Modifier.paperShadow(shape: Shape, elevation: Dp = 3.dp) = this.shadow(eleva
         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 }
 
-@Composable fun PillTab(text: String, active: Boolean, onClick: () -> Unit) {
-    Text(text, Modifier.paperShadow(RoundedCornerShape(50), 2.dp).background(if (active) Ink else PaperWhite, RoundedCornerShape(50))
-        .border(1.5.dp, Ink, RoundedCornerShape(50)).clickable(role = Role.Tab, onClick = onClick)
-        .padding(horizontal = 16.dp, vertical = 12.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (active) Cream else Ink)
-}
-
 @Composable fun RoundPaperButton(label: String, modifier: Modifier = Modifier, size: Dp = 52.dp, color: Color = PaperWhite, onClick: () -> Unit, icon: @Composable () -> Unit) {
     Box(modifier.size(size).paperShadow(CircleShape, 3.dp).background(color, CircleShape).border(1.5.dp, Ink, CircleShape)
         .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { icon() }

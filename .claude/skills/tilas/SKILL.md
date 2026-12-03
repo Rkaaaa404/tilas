@@ -1,6 +1,6 @@
 ---
 name: tilas
-description: "Project rules for Tilas, a location-based Android map explorer (Kotlin/Compose, MapLibre, Room, CameraX, ARCore/SceneView; archive in progress). Load for any feature, design, ticket or review in this project: it carries the fixed rules (server decides live outcomes, no secrets in the APK, geofence, Demo boundary, OSM points, cultural guardrails) that override generic skill advice."
+description: "Project rules for Tilas, a location-based Android map explorer (Kotlin/Compose, MapLibre, Room, CameraX, ARCore/SceneView; archive planned). Load for any feature, design, ticket or review in this project: it carries the fixed rules (server decides live outcomes, no secrets in the APK, geofence, Demo boundary, OSM points, cultural guardrails) that override generic skill advice."
 ---
 
 # Tilas: project rules
@@ -41,7 +41,7 @@ Each capture lifts the fog of its kecamatan. Cards live in the **Album** (Room) 
    Each one changes the game state; none is decoration.
 4. **Arrival is latched.** Once `ARRIVED` is in Room, GPS drift or a restart does not relock the letter. Distance and boundary math are pure functions with tests.
 5. **The Demo is isolated.** Teleport, local dice, and the OSM-snapshot catalog (`content/places/surabaya-landmarks.json`, `surveyed: false`) exist only in debug builds and `tilas-demo.db`. Demo points are never presented as navigation or as surveyed.
-6. **Fallbacks are part of the feature:** sketch when the camera is denied or unhelpful, 2D when AR is unsupported, tap when shake fails, and local text when AI is slow.
+6. **Fallbacks are part of the feature:** sketch when the camera is denied or unhelpful, 2D by default (AR is an opt-in switch and falls back to 2D when unsupported), tap when shake fails, and local text when AI is slow.
 
 ## Places
 

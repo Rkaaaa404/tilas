@@ -7,11 +7,10 @@ Tilas · Kantor Pos Halimun is the final project for the Mobile Programming cour
 **Running now (debug Demo):**
 - The map, fog, and 44 landmarks.
 - GPS `ArrivalGate` plus a Teleport debug button.
-- An AR envelope scene (SceneView 2.3.3, 2D fallback), VN dialogue, camera observation with on-device checks (sketch fallback), `ShakeDetector`, capture, and the Pokédex-style Album (kecamatan list → #01–#44 grid), all on Room v4 (cards carry an optional player note).
+- An envelope scene that opens in 2D with an opt-in AR switch (SceneView 2.3.3), a shutter with a delete/save review, VN dialogue, camera observation with on-device checks (sketch fallback, photo cropped to the preview), a three-shake die (`ShakeDetector` + `ShakeHaptics`), capture, and the Pokédex-style Album (kecamatan list → #01–#44 grid), all on Room v4 (cards carry an optional player note).
 - A local FastAPI backend.
 
-**In progress (M3):**
-- The Shared Archive, running as a Cloudflare Worker.
+**Postponed (M3, ticket 14/16):** the Shared Archive (planned as a Cloudflare Worker). No Worker code exists yet.
 
 **Not yet built:** live mode (an HTTP client to the backend) and surveyed points.
 
@@ -24,7 +23,7 @@ Single sources of truth (read before changing their area):
 
 **Always load the `tilas` skill.** Its rules override generic skill advice.
 
-This folder is its own project inside `D:\main\Documents`. Follow `D:\main\Documents\AGENTS.md` (no git across all of Documents; keep nested repos intact).
+This folder is its own project inside `D:\main\Documents`. Follow `D:\main\Documents\AGENTS.md` (do not create a Documents-wide git repository; keep nested repos intact).
 
 ## Skill routing
 
@@ -68,5 +67,4 @@ From `android/`:
 On Windows, use `.\gradlew.bat`. Instrumented tests on a connected device run with `bash scripts/device_acceptance.sh` from the repo root.
 
 - Backend tests: `py -m pytest -c backend/pytest.ini backend/tests -q`.
-- Archive Worker: `cd archive-worker && npx vitest run`.
 - Cloudflare: use `cf.cmd` or Wrangler. A bare `cf` here is Cloud Foundry.

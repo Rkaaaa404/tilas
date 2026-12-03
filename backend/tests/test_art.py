@@ -4,7 +4,7 @@ import json
 import pytest
 ROOT=Path(__file__).resolve().parents[2]
 
-@pytest.mark.parametrize('sprite', ['postbird','halimun'])
+@pytest.mark.parametrize('sprite', ['postbird'])
 def test_sprite_frames_are_crisp_and_feet_aligned(sprite):
     manifest=json.loads((ROOT/f'content/sprites/{sprite}.json').read_text())
     image=Image.open(ROOT/f'content/sprites/{sprite}.png').convert('RGBA')

@@ -45,10 +45,6 @@ fun observationResource(kind: String): Int = when(kind) {
     PostalSprite("postbird", if(celebrate) "celebrate" else "idle", "Burung Pos, pendamping surat", modifier, if(celebrate) 2 else 0)
 }
 
-@Composable fun Halimun(modifier: Modifier = Modifier) {
-    PostalSprite("halimun", "idle", "Halimun, kabut yang menunggu tera cap", modifier, 0)
-}
-
 @Composable private fun PostalSprite(asset: String, animationName: String, description: String, modifier: Modifier, stillFrame: Int) {
     val context=LocalContext.current
     val lifecycle=LocalLifecycleOwner.current.lifecycle

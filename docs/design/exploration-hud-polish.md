@@ -1,5 +1,7 @@
 # Exploration HUD polish — 2 December 2026
 
+> Status (3 Desember 2026): tray dan vignette masih berlaku. Gaya kabut kini ditentukan `RegionLook` (kabut abu 42%, wilayah terbuka hijau berbingkai tebal), bukan opasitas 0.38 di bawah.
+
 Based on main 23cfe29 and the user's Pokémon GO map reference. Keep the original Tilas postal/pixel direction. No copied Pokémon assets.
 
 Two options: rebuild HomeScreen and camera/navigation state, or add a stateless catalog tray to the existing map. Choose the latter: GameState and ArrivalGate remain authoritative; selecting a suggestion only invokes existing selection/camera callbacks. No new persistence, teleport or encounter state.

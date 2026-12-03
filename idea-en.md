@@ -86,7 +86,7 @@ Research on history education found that **not every national hero appears in sc
 - The city map is the home screen, covered by **Halimun mist** per kecamatan (district).
 - Each historic **landmark** is one letter. Arriving at a landmark triggers a **visual-novel-style dialogue** with the Postbird or a **Penjaga** (keeper: an original character who personifies that place).
 - Completing the postcard **captures** the landmark: the district's mist lifts and a colourful pixel-art building appears on the map, so the explored city becomes more and more alive.
-- A **Wilayah** (regions) menu tracks the collection per kecamatan (31 in Surabaya), like a regional Pokédex.
+- The **Album** tracks the collection per kecamatan (31 in Surabaya), like a regional Pokédex.
 
 ## 5. Main Features
 

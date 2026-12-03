@@ -1,6 +1,6 @@
 # Jelajah & Tangkap Landmark — GDD
 
-> Status: **Demo berjalan** (1 Desember 2026): peta diorama miring, kabut 31 kecamatan, 44 landmark (minimal satu per kecamatan, termasuk landmark sehari-hari), dialog VN (3 Penjaga), momen tangkap layar penuh dengan kartu 3D, Menu Wilayah, Album. Desain visual: [`design/tilas-wireframe.figcraft`](../../design/tilas-wireframe.figcraft). Belum: kamera `OBSERVE`, AR, Papan Arsip, AI line, mode live.
+> Status: **Demo berjalan** (1 Desember 2026): peta diorama miring, kabut 31 kecamatan, 44 landmark (minimal satu per kecamatan, termasuk landmark sehari-hari), dialog VN (3 Penjaga), momen tangkap layar penuh dengan kartu 3D, Album ala Pokédex (gabungan Wilayah + Album, 3 Desember 2026), kamera `OBSERVE`, amplop 2D dengan sakelar AR. Arah gambar: pixel art ([ADR-0004](../adr/0004-pixel-art-direction.md)). Desain visual: [`design/tilas-wireframe.figcraft`](../../design/tilas-wireframe.figcraft). Belum: Papan Arsip, AI line, mode live.
 > Terkait: [BLUEPRINT](../BLUEPRINT.md) · [ADR-0003](../adr/0003-landmark-catalog-and-regions.md) · [GLOSSARY](../../GLOSSARY.md) · [data-contract](../data-contract.md#jelajah--tangkap-landmark-demo-sudah-berjalan)
 
 ## Satu kalimat
@@ -29,7 +29,7 @@ flowchart LR
 
 - **Tangkap = loop lama.** Fase `MAP → ARRIVED → ENVELOPE → OBSERVE → STAMP → CARD` dan aturan dadu (`GameRules.variant`) tidak berubah. Yang berubah adalah bungkusnya: satu surat per landmark, dan `ENVELOPE` disajikan sebagai dialog VN.
 - **Kartu pos adalah bukti tangkap.** Landmark dianggap tertangkap bila kartu pos untuk landmark itu ada di Album. Tidak ada flag terpisah, jadi sumber kebenarannya satu ([ADR-0003](../adr/0003-landmark-catalog-and-regions.md)).
-- Rarity cap (Perunggu/Perak/Emas) menjadi nilai koleksi per landmark dan tampil di menu Wilayah.
+- Rarity cap (Perunggu/Perak/Emas) menjadi nilai koleksi per landmark dan tampil di Album.
 
 ## Peta sebagai beranda
 
@@ -65,18 +65,20 @@ Tangkapan adalah puncak kepuasan, jadi tampil sebagai layar penuh bergaya "item 
 2. **Kartu terungkap (04b):** latar tinta dengan sinar emas berputar. Kartu pos terbang masuk lalu berhenti miring 3D, kemudian cap dihentakkan dengan warna sesuai rarity (Perunggu/Perak/Emas). Tampil nama landmark, kecamatan, banner rarity, dan rincian dadu (mis. 5 + bonus foto 1 = 6).
 3. **Inspeksi kartu 3D (04c):** kartu bisa diputar dengan seret, horizontal, vertikal, atau diagonal. Kilau kertas dan cap mengikuti sudut, dan kartu punya ketebalan tipis. Ketuk dua kali membalik ke sisi belakang (catatan pengamatan dan sumber). Aksi: *Simpan ke Album* / *Lanjut jelajah*, plus progres kecamatan.
 
-Kartu 3D yang sama dipakai ulang saat membuka kartu dari Album atau menu Wilayah. Animasi dan tingkat haptic disetel di HP fisik; ada pilihan "kurangi gerak" untuk aksesibilitas.
+Kartu 3D yang sama dipakai ulang saat membuka kartu dari Album. Sisi belakang memuat catatan pemain (Room v4). Animasi dan tingkat haptic disetel di HP fisik; ada pilihan "kurangi gerak" untuk aksesibilitas.
 
-## Menu Wilayah (Pokédex wilayah)
+## Album (Pokédex per kecamatan)
 
-- Tab baru **Wilayah** berisi 31 kecamatan Surabaya: nama, progres `x/y landmark`, mini-kabut, dan thumbnail sprite landmark (tertangkap = berwarna + cap, belum = siluet "?").
+Menu Wilayah digabung ke Album pada 3 Desember 2026. Konsep wilayah tetap (kecamatan sebagai unit koleksi, lihat GLOSSARY).
+
+- **Daftar kecamatan:** 31 kartu dengan nama, progres `x/y landmark`, dan sprite landmark (tertangkap = berwarna + cap, belum = siluet). Kartu membuka grid bersambung #01–#44 (nomor = urutan katalog), dengan judul kecamatan yang ikut menggulir.
 - Mengetuk landmark yang sudah tertangkap membuka kartu posnya (memakai ulang tampilan Album/kartu).
 - **Gaya (terinspirasi Pokédex Pokémon GO, diterjemahkan ke tema pos):**
   - Kartu kertas besar per kecamatan. Panel diagonal di kanan berpola titik, dengan garis amplop pos udara (merah-biru) di tepinya.
   - Standee pixel landmark menyembul di sisi kanan: berwarna bila tertangkap, siluet dengan "?" bila belum.
   - Kecamatan berkabut tampil gelap (vellum) dengan ikon gembok.
   - Di kiri: nama kecamatan (Fraunces), bar progres, `x / y`, dan chip cap terbaik.
-  - Tab pil di bawah (Kecamatan / Landmark / Cap), plus tombol cari dan tutup.
+  - Tombol cari dan tutup.
 - Isi Demo: 44 landmark, minimal satu di setiap 31 kecamatan. Kecamatan tanpa situs bersejarah memakai landmark sehari-hari dengan bab netral `sudut-kota` ([ADR-0003](../adr/0003-landmark-catalog-and-regions.md)).
 
 ## Dialog VN dan narator
