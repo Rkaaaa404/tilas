@@ -23,7 +23,7 @@ Single sources of truth (read before changing their area):
 
 **Always load the `tilas` skill.** Its rules override generic skill advice.
 
-This folder is its own project inside `D:\main\Documents`. Follow `D:\main\Documents\AGENTS.md` (no git across all of Documents; keep nested repos intact).
+This folder is its own project inside `D:\main\Documents`. Follow `D:\main\Documents\AGENTS.md` (do not create a Documents-wide git repository; keep nested repos intact).
 
 ## Skill routing
 

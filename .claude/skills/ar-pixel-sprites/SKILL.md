@@ -20,12 +20,12 @@ Characters are flat 2D sprites standing in 3D space, not 3D models. This keeps a
 ## Facing
 
 - **Billboard (Y-axis only):** every frame, rotate the node around world Y to face the camera position. Never tilt on X or Z, or the character leans when the phone looks down. Best default for characters.
-- **Fixed:** the sprite stays where it was placed. Walking around it reveals that it's flat. Acceptable for props such as heirlooms and signs.
+- **Fixed:** the sprite stays where it was placed. Walking around it reveals that it's flat. Acceptable for props such as the envelope and signs.
 - Flip the sprite horizontally (negate UV x or scale x) instead of drawing left and right variants.
 
 ## Flipbook animation
 
-- Pack frames in a sprite sheet (one row per animation: idle, attack, hit, defeated; 4–8 frames each) with a JSON manifest from `create-game-assets`.
+- Pack frames in a sprite sheet (one row per animation, such as idle and celebrate; 4–8 frames each) with a JSON manifest from `create-game-assets`.
 - Animate by **changing the UV offset/scale** per frame (a material parameter), not by swapping textures. Swapping re-uploads to the GPU and stutters.
 - Drive frames from a frame clock (e.g. 8–12 fps for pixel art), independent of render fps.
 - `game-feel` effects (hit flash, squash) are also material parameters or node scale. Keep them short.
@@ -37,9 +37,9 @@ Characters are flat 2D sprites standing in 3D space, not 3D models. This keeps a
 
 ## Performance and robustness
 
-- Few nodes. Pool QTE target sprites instead of creating and destroying them per hit (`compose/references/performance.md` for the Compose overlay side).
+- Few nodes. Reuse sprite nodes instead of creating and destroying them (`compose/references/performance.md` for the Compose overlay side).
 - Pause animation and hit-testing when tracking is lost, and show a "move your phone slowly" hint. Resume on regained tracking.
-- Check ARCore availability at startup (`ArCoreApk.checkAvailability` / install request) and route to the fallback when it's unsupported.
+- AR is opt-in: the scene starts in 2D, and ARCore availability (`ArCoreApk.checkAvailability`) is checked only when the player turns the AR switch on. If it's unsupported or not installed, stay in 2D and say why; don't jump to the Play Store.
 
 ## Non-AR fallback (same assets)
 
