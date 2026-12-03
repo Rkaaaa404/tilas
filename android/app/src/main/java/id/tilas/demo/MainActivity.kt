@@ -87,7 +87,7 @@ class MainActivity : ComponentActivity() {
                 route = when (state.encounters[id]?.phase) { Phase.OBSERVE.name, Phase.STAMP.name -> "letter"; else -> "envelope" }
             },
             onOpenCard = { id -> albumOpen = id; route = "album" },
-            onWilayah = { route = "wilayah" }, onAlbum = { albumOpen = null; route = "album" })
+            onWilayah = { route = "wilayah" }, onAlbum = { albumOpen = null; route = "album" }, showSuggestions = route == "map")
         AnimatedContent(route, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "route") { r ->
             val id = selected
             when {

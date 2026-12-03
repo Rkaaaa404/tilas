@@ -33,7 +33,9 @@ Outdoors in daylight, one-handed, walking, often on mid-range Android phones wit
 
 ## Brand Commitments
 
-- **Art style: pixel art / postal heritage 2D.** Character sprites drawn at 32×32 to 64×64 px, rendered with nearest-neighbor filtering (`FilterQuality.None`), paired with a warm postal postcard palette:
+- **Target art direction (user steering, 3 Dec 2026): pastel stylized 3D / postal heritage.** World characters and major interactive props should have real volume, rounded readable silhouettes, matte surfaces and restrained detail. UI and postcards remain 2D. Preserve warm paper backgrounds and readable dark text; use softer cream, sage, muted terracotta and pale gold on world materials. Avoid glossy realistic metals and saturated painted assets that clash with the UI.
+- **Implementation status:** the current map has 3D building extrusions, but character and landmark PNGs remain 2D billboards. Generated illustrations are interim assets/reference, not completion of the 3D target. The old 32–64px sprite direction is superseded for new world art. Validate one actual 3D character and one prop in runtime before producing a full family; retain the playable 2D fallback.
+- Existing accessible UI palette (do not lighten text merely to make it pastel):
   - **Paper Cream (`#F4E8CE`)**
   - **Deep Ink (`#20333D`)**
   - **Stamp Red (`#A23A35`)**

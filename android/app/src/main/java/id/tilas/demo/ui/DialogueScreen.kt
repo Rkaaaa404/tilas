@@ -62,7 +62,7 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, onPath:
             Toggle("Lewati", false) { shown = Int.MAX_VALUE / 2; runner = runner.skip() }
         }
         val portraitMod = Modifier.align(Alignment.BottomCenter).padding(bottom = 250.dp).size(230.dp).graphicsLayer { translationY = bob.value.dp.toPx() }
-        if (node.speaker == "penjaga") PixelArt(penjagaGrid(l.keeperId ?: "penjaga-balai", node.portrait), portraitMod, description = "Penjaga ${l.name}, tokoh orisinal")
+        if (node.speaker == "penjaga") KeeperPortrait(portraitMod, description = "Penjaga ${l.name}, tokoh orisinal")
         // The Postbird sheet has idle/celebrate only; surprised and worried are posed with the same frames.
         else Postbird(portraitMod.graphicsLayer {
             when (node.portrait) {

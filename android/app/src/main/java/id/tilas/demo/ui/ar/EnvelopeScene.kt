@@ -33,6 +33,7 @@ import com.google.ar.core.Frame
 import com.google.ar.core.Plane
 import com.google.ar.core.TrackingFailureReason
 import id.tilas.demo.Landmark
+import id.tilas.demo.R
 import id.tilas.demo.ui.*
 import io.github.sceneview.ar.ARScene
 import io.github.sceneview.ar.node.AnchorNode
@@ -74,10 +75,16 @@ private enum class Mode { CHECKING, AR, FLAT }
         }
     }
     val sender = remember(landmark.id) { senderSprite(context, landmark) }
+    var delivering by remember(landmark.id) { mutableStateOf(false) }
+    if (delivering) {
+        LetterDelivery(landmark.keeperId != null, landmark.name, onOpen)
+        return
+    }
+    val acceptLetter = { delivering = true }
     when (mode) {
         Mode.CHECKING -> Box(Modifier.fillMaxSize().background(Ink), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = PaperWhite) }
-        Mode.AR -> ArEnvelope(sender, landmark, onOpen, onClose, toFlat = { reason -> note = reason; mode = Mode.FLAT })
-        Mode.FLAT -> FlatEnvelope(sender, landmark, note, onOpen, onClose)
+        Mode.AR -> ArEnvelope(sender, landmark, acceptLetter, onClose, toFlat = { reason -> note = reason; mode = Mode.FLAT })
+        Mode.FLAT -> FlatEnvelope(sender, landmark, note, acceptLetter, onClose)
     }
 }
 
@@ -85,7 +92,7 @@ private enum class Mode { CHECKING, AR, FLAT }
 private class Sender(val bitmap: Bitmap, val heightMetres: Float, val name: String)
 
 private fun senderSprite(context: Context, l: Landmark): Sender = if (l.keeperId != null) {
-    Sender(gridBitmap(penjagaGrid(l.keeperId, "hopeful")), 1.0f, "Penjaga ${l.name.substringBefore(" (")}")
+    Sender(BitmapFactory.decodeResource(context.resources, R.drawable.keeper_halimun), 1.0f, "Penjaga ${l.name.substringBefore(" (")}")
 } else {
     val sheet = context.assets.open("sprites/postbird.png").use(BitmapFactory::decodeStream)
     Sender(Bitmap.createBitmap(sheet, 0, 0, 32, 32).also { if (it !== sheet) sheet.recycle() }, 0.6f, "Burung Pos")
@@ -136,7 +143,7 @@ private fun senderSprite(context: Context, l: Landmark): Sender = if (l.keeperId
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(when {
                 tracking != null && tracking != TrackingFailureReason.NONE -> "Gerakkan HP pelan-pelan agar lantai terbaca."
-                placed -> "${sender.name} membawa surat dari ${landmark.name}."
+                placed -> "${sender.name} · surat siap diterima."
                 planeSeen -> "Ketuk lantai yang bertitik untuk memanggil ${sender.name}."
                 else -> "Arahkan kamera ke lantai dan gerakkan HP perlahan."
             }, color = PaperWhite)
@@ -188,7 +195,7 @@ private fun shadowBitmap(): Bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.A
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.BottomCenter) {
             ComposeCanvas(Modifier.fillMaxWidth(.7f).height(28.dp)) { drawOval(Ink.copy(alpha = .3f), Offset(0f, 0f), UiSize(size.width, size.height)) }
             val sprite = Modifier.padding(bottom = 12.dp).fillMaxWidth(.75f).aspectRatio(sender.bitmap.width.toFloat() / sender.bitmap.height)
-            if (landmark.keeperId != null) PixelArt(penjagaGrid(landmark.keeperId, "hopeful"), sprite, description = sender.name)
+            if (landmark.keeperId != null) KeeperPortrait(sprite, description = sender.name)
             else Postbird(sprite)
         }
         Text("${sender.name} menunggu di ${landmark.name.substringBefore(" (")} dengan surat yang mulai pudar.", color = Ink)

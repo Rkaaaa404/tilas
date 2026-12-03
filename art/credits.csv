@@ -11,3 +11,7 @@ map-style,Project team on OpenFreeMap/OpenMapTiles,content/maps/tilas-postal.jso
 kecamatan-boundaries,OpenStreetMap contributors via Nominatim,content/maps/surabaya-kecamatan.geojson,ODbL,simplified snapshot 2026-12-01
 landmark-catalog,OpenStreetMap contributors via Nominatim and Overpass,content/places/surabaya-landmarks.json,ODbL,Demo snapshot 2026-12-01; not surveyed
 Fraunces,Undercase Type,https://github.com/google/fonts/tree/main/ofl/fraunces,SIL Open Font License 1.1,License in art/Fraunces-OFL.txt
+postal-beacon,OpenAI imagegen built-in,art/source/postal-beacon-generated.png,AI-generated original,2026-12-02; transparent 128x160 fantasy map beacon; runtime category and progress overlays
+world-miniature-family,OpenAI imagegen built-in,art/source/world-family-generated.png,AI-generated original,2026-12-02; garden bridge tower archive; fantasy Demo representations; manifest art/world-family-manifest.json
+keeper-halimun,OpenAI imagegen built-in,art/source/keeper-cutout-generated.png,AI-generated original,2026-12-02; 512x768 original lantern postal spirit; shared AR fallback and dialogue
+letter-delivery-audio,Project procedural composition,scripts/make_delivery_audio.py,Project-owned original,2026-12-03; 4.2s chime and pad; no third-party samples

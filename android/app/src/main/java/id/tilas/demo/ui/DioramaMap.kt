@@ -22,6 +22,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import id.tilas.demo.*
+import id.tilas.demo.R
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
@@ -145,13 +146,15 @@ fun DioramaMap(
             }
             m.setStyle(Style.Builder().fromJson(context.assets.open("maps/tilas-postal.json").bufferedReader().use { it.readText() })) { ready ->
                 content.catalog.landmarks.distinctBy { it.sprite }.forEach { l ->
+                    val beacon = BitmapFactory.decodeResource(context.resources, landmarkArtResource(l.sprite))
                     for (c in listOf(false, true)) for (s in listOf(false, true)) for (f in listOf(false, true))
-                        ready.addImage(iconId(l, c, s, f), standeeBitmap(l.sprite, c, s, f), false)
+                        ready.addImage(iconId(l, c, s, f), fantasyLandmarkBitmap(beacon, l.sprite, c, s, f), false)
+                    beacon.recycle()
                 }
                 ready.addImage("player", playerBitmap(context), false)
                 ready.addSource(GeoJsonSource("kecamatan", content.regions.geoJson))
-                ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor("#DCE3DD"), fillOpacity(0.8f)))
-                ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor("#20333D"), lineOpacity(0.45f), lineWidth(1.4f), lineDasharray(arrayOf(3f, 2f))))
+                ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor("#DCE3DD"), fillOpacity(0.38f)))
+                ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor("#20333D"), lineOpacity(0.3f), lineWidth(1.2f), lineDasharray(arrayOf(3f, 2f))))
                 ready.addLayer(LineLayer("clear-edge", "kecamatan").withProperties(lineColor("#49766B"), lineOpacity(0.9f), lineWidth(3f)))
                 ready.addSource(GeoJsonSource("unlock-ring", EMPTY))
                 ready.addLayer(FillLayer("ring-fill", "unlock-ring").withProperties(fillColor("#A23A35"), fillOpacity(0.12f)))

@@ -8,7 +8,7 @@ import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import androidx.test.core.app.ApplicationProvider
 import android.content.Context
-import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 
 /** The map-first Demo journey: Wilayah → landmark sheet → teleport → VN → sketch → stamp → capture → fog lifts. */
@@ -41,7 +41,10 @@ class OfflineJourneyTest {
         ui.waitForIdle()
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = java.io.File(context.getExternalFilesDir(null), "$name.png")
-        ui.onRoot().captureToImage().asAndroidBitmap().let { bitmap -> file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
+        // Capture the display, including MapLibre's SurfaceView, without Compose forceRedraw.
+        val bitmap = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        try { file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
+        finally { bitmap.recycle() }
     }
     /** With every kecamatan listed, Bubutan may be off-screen: use the Wilayah search. */
     private fun pickBubutan() {
@@ -87,16 +90,11 @@ class OfflineJourneyTest {
         ui.onAllNodesWithContentDescription("Halimun, kabut yang menunggu tera cap").assertCountEquals(2)
         click("Lempar dadu")
         click("Tera cap & tangkap")
-        waitText("Halimun tersibak!")
-        snapshot("06-capture-tear")
-        ui.onRoot().performClick()
-        waitText("LANDMARK TERTANGKAP")
-        snapshot("07-capture-reveal")
-        ui.onRoot().performClick()
+        // Reduced motion skips the transient tear/reveal stages; verify the durable reward in both modes.
         waitText("Putar kartu")
         snapshot("08-capture-inspect")
         click("Lanjut jelajah")
-        waitText("Kabut tersibak di 1 kecamatan", substring = true)
+        ui.waitUntil(15000) { exists(hasTestTag("explore-tray")) }
         ui.activityRule.scenario.recreate()
         waitText("1/${DemoContent.load(ApplicationProvider.getApplicationContext()).catalog.landmarks.size} landmark", substring = true)
         clickDesc("Wilayah")
@@ -134,7 +132,7 @@ class OfflineJourneyTest {
         ui.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         click("Lanjutkan surat")
         click("Tera cap & tangkap")
-        waitText("Halimun tersibak!")
+        waitText("Putar kartu")
     }
 
     @Test fun landscapeChipsStayInsideSystemInsets() {
