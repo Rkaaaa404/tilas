@@ -189,7 +189,7 @@ fun AlbumScreen(content: DemoContent, state: GameState, open: String?, onOpen: (
         if (c != null) Box(Modifier.fillMaxSize().background(Ink).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { }) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(content.landmark(c.placeId).name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Cream)
-                Text("Seret untuk memutar · ketuk 2× untuk membalik", color = Cream.copy(alpha = .7f), fontSize = 12.sp)
+                Text("Seret untuk memutar · lepas = menetap di sisi terdekat", color = Cream.copy(alpha = .7f), fontSize = 12.sp)
                 CardInspector(content, c, content.landmark(c.placeId), Modifier.weight(1f))
                 PostalAction("Tutup", action = { onOpen(null) })
             }

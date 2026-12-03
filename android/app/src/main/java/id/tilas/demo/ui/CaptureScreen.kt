@@ -19,7 +19,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -145,9 +147,8 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> U
     Column(Modifier.fillMaxSize().background(Ink).statusBarsPadding().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Putar kartu", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = Cream)
-        Text("Seret ke segala arah · ketuk 2× untuk membalik", color = Cream.copy(alpha = .7f), fontSize = 13.sp)
+        Text("Seret ke mana saja · lepas = menetap di sisi terdekat", color = Cream.copy(alpha = .7f), fontSize = 13.sp)
         CardInspector(content, captured, l, Modifier.weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { PaperChip("↔ horizontal"); PaperChip("↕ vertikal"); PaperChip("↗ diagonal") }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PostalAction("Lihat di Album", Modifier.weight(1f), action = onAlbum)
             PostalAction("Lanjut jelajah", Modifier.weight(1f), color = Gold, action = onExplore)
@@ -155,37 +156,55 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> U
     }
 }
 
-/** A postcard you can tilt on both axes (and diagonally) by dragging; double-tap flips it. Springs back on release. */
+/** A postcard you can turn freely on both axes by dragging; it rests on the nearest side on release, double-tap flips it. */
 @Composable
 fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, modifier: Modifier = Modifier) {
     val rx = remember { Animatable(0f) }
     val ry = remember { Animatable(0f) }
-    var flipped by remember { mutableStateOf(false) }
-    val flip by animateFloatAsState(if (flipped) 180f else 0f, spring(dampingRatio = .7f, stiffness = 180f), label = "flip")
     val scope = rememberCoroutineScope()
+    val rest = spring<Float>(dampingRatio = .6f, stiffness = 120f)
+    val settle = {
+        scope.launch { rx.animateTo(CardPose.settle(rx.value), rest) }
+        scope.launch { ry.animateTo(CardPose.settle(ry.value), rest) }
+    }
     val idle = rememberInfiniteTransition(label = "idle").animateFloat(-4f, 4f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "w")
-    val wobble = if (ValueAnimator.areAnimatorsEnabled() && !rx.isRunning && rx.value == 0f && ry.value == 0f) idle.value else 0f
+    val resting = !rx.isRunning && !ry.isRunning && rx.value % 180f == 0f && ry.value % 180f == 0f
+    val wobble = if (ValueAnimator.areAnimatorsEnabled() && resting) idle.value else 0f
     Box(modifier.fillMaxWidth().pointerInput(Unit) {
-        detectDragGestures(onDragEnd = {
-            scope.launch { rx.animateTo(0f, spring(dampingRatio = .45f, stiffness = 90f)) }
-            scope.launch { ry.animateTo(0f, spring(dampingRatio = .45f, stiffness = 90f)) }
-        }) { change, d ->
+        detectDragGestures(onDragEnd = { settle() }, onDragCancel = { settle() }) { change, d ->
             change.consume()
-            scope.launch { rx.snapTo((rx.value - d.y * .35f).coerceIn(-65f, 65f)) }
-            scope.launch { ry.snapTo((ry.value + d.x * .35f).coerceIn(-75f, 75f)) }
+            scope.launch { rx.snapTo(rx.value - d.y * .4f) }
+            scope.launch { ry.snapTo(ry.value + d.x * .4f) }
         }
-    }.pointerInput(Unit) { detectTapGestures(onDoubleTap = { flipped = !flipped }) }, contentAlignment = Alignment.Center) {
-        val totalY = ry.value + flip + wobble
-        val showBack = (abs(totalY) % 360f).let { it > 90f && it < 270f }
-        Box(Modifier.graphicsLayer {
-            rotationX = rx.value; rotationY = totalY; cameraDistance = 14f * density
-            shadowElevation = 24f
-        }) {
-            Box(Modifier.graphicsLayer { if (showBack) rotationY = 180f }) { CardFace(content, captured, l, back = showBack) }
-            // A gloss band that moves with the tilt sells the paper surface.
-            Canvas(Modifier.matchParentSize().alpha(.18f)) {
-                val x = size.width * (.5f + ry.value / 120f); drawRect(Color.White, Offset(x - 30f, 0f), Size(60f, size.height))
+    }.pointerInput(Unit) {
+        detectTapGestures(onDoubleTap = { scope.launch { ry.animateTo(CardPose.settle(ry.value) + 180f, spring(dampingRatio = .7f, stiffness = 180f)) } })
+    }, contentAlignment = Alignment.Center) {
+        val x = rx.value; val y = ry.value + wobble
+        CardShadow(x, y, Modifier.matchParentSize())
+        val (fx, fy) = CardPose.faceCorrection(x, y)
+        Box(Modifier.graphicsLayer { rotationX = x; rotationY = y; cameraDistance = 14f * density }) {
+            Box(Modifier.graphicsLayer { rotationX = fx; rotationY = fy }) {
+                CardFace(content, captured, l, back = CardPose.showsBack(x, y))
+                // A diagonal gloss band that slides with both tilts sells the paper surface.
+                Canvas(Modifier.matchParentSize().alpha(.18f)) {
+                    val t = sin(Math.toRadians(y.toDouble())).toFloat() - .6f * sin(Math.toRadians(x.toDouble())).toFloat()
+                    val top = size.width * (.5f + .55f * t); val band = 60f; val lean = size.height * .35f
+                    drawPath(Path().apply { moveTo(top - band / 2, 0f); lineTo(top + band / 2, 0f); lineTo(top + band / 2 - lean, size.height); lineTo(top - band / 2 - lean, size.height); close() }, Color.White)
+                }
             }
+        }
+    }
+}
+
+/** Soft contact shadow on the "table" under the card. It never rotates; it only narrows as the card turns edge-on. */
+@Composable private fun CardShadow(rx: Float, ry: Float, modifier: Modifier) {
+    Canvas(modifier) {
+        val cardH = size.width / 1.42f
+        val c = Offset(size.width / 2, size.height / 2 + cardH / 2 + 22.dp.toPx())
+        val w = size.width * .82f * abs(cos(Math.toRadians(ry.toDouble()))).toFloat().coerceAtLeast(.18f)
+        val h = 24.dp.toPx() * (.6f + .4f * abs(cos(Math.toRadians(rx.toDouble()))).toFloat())
+        scale(1f, h / w, c) {
+            drawCircle(Brush.radialGradient(listOf(Color.Black.copy(alpha = .5f), Color.Transparent), c, w / 2), w / 2, c)
         }
     }
 }
