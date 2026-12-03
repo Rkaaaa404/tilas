@@ -60,6 +60,8 @@ class LetterMotionTest {
         ui.setContent { CompositionLocalProvider(LocalLifecycleOwner provides owner) {
             LetterDelivery(true, "Tugu Pahlawan · Demo", { calls++ }, animate = true)
         } }
+        ui.waitForIdle()
+        ui.mainClock.advanceTimeByFrame()
         ui.mainClock.advanceTimeBy(1000)
         ui.runOnIdle { assertEquals(0, calls) }
         snapshot("12-delivery-arrival")
@@ -67,6 +69,8 @@ class LetterMotionTest {
         ui.mainClock.advanceTimeBy(6000)
         ui.runOnIdle { assertEquals(0, calls) }
         ui.runOnUiThread { owner.registry.currentState = Lifecycle.State.RESUMED }
+        ui.waitForIdle()
+        ui.mainClock.advanceTimeByFrame()
         ui.mainClock.advanceTimeBy(1500)
         ui.runOnIdle { assertEquals(0, calls) }
         snapshot("13-delivery-letter")
@@ -80,6 +84,8 @@ class LetterMotionTest {
         ui.mainClock.autoAdvance = false
         var calls = 0
         ui.setContent { LetterDelivery(false, "Demo", { calls++ }, animate = true) }
+        ui.waitForIdle()
+        ui.mainClock.advanceTimeByFrame()
         ui.mainClock.advanceTimeBy(500)
         ui.runOnIdle { assertEquals(0, calls) }
         ui.onNodeWithText("Lewati animasi").performClick()
