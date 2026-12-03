@@ -4,6 +4,27 @@ Hanya hasil yang benar-benar dijalankan. Entri terbaru di atas. Klaim GPS lapang
 
 Cara menjalankan pemeriksaan ada di [README](../README.md#build-dan-pengujian).
 
+## 3 Desember 2026 · Putaran umpan balik kedua (build saja, HP belum tersambung)
+
+`assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` hijau. `device_acceptance.sh` **belum dijalankan**: HP 25069PTEBG terputus. Tiap perbaikan punya tes:
+
+| Perbaikan | Akar masalah | Tes |
+|---|---|---|
+| Getar kocokan tidak terasa | Getaran tanpa atribut dihitung sentuhan dan dibisukan sebagian HP | `ShakeHapticsTest` (pulsa makin panjang dan kuat); rasa di HP **belum dicek** |
+| Halimun di samping dadu dihapus | Permintaan pengguna | Asersi lama dibuang dari `OfflineJourneyTest` |
+| Sprite peta dan Album pudar | Alpha bayangan 28% ikut ke `drawBitmap` di `landmarkIcon` | `LandmarkSpritesTest.capturedIconDrawsTheSpriteAtFullOpacity` |
+| Ikon peta kecil saat zoom dekat | Skala bitmap 2 | Skala 3 dan `iconSize` 1,35 di zoom 17; cek visual di HP |
+| Pil nama tempat di AR, teks `Â·` | Pil dihapus; teks rusak dari penyuntingan PowerShell (UTF-8 dibaca cp1252) | `OfflineJourneyTest.envelopeShotIsReviewedBeforeAnythingIsSaved` |
+| Screenshot langsung tersimpan | Diganti alur kilat → bingkai putih → hapus/simpan | Tes yang sama (hapus tanpa menyimpan) |
+| Foto `OBSERVE` lebih lebar dari layar | `PreviewView` memotong tengah frame 4:3, `ImageCapture` mengembalikan frame penuh | `CameraFrameTest` (potongan sama dengan pratinjau) |
+| Catatan di kartu, tata letak kartu | Kolom baru Room v4 `note` | `CardNoteTest`, `MigrationTest.v3CardKeepsEverythingAndStartsWithoutANote`, `PersistenceTest.cardNoteIsCleanedSurvivesReopenAndCanBeCleared` |
+| Kartu "monumen terdekat" beda tinggi | Nama 1 vs 2 baris | `ExploreTrayTest.shortAndLongNamesGiveIdenticalCards` |
+| Titik Nol ITS tidak mirip logo ITS | Digambar ulang: roda gigi biru dua nada, Tugu putih, wijayakusuma emas | Lembar QA `art/qa/landmarks-sheet.png`, `LandmarkSpritesTest` |
+| Chip "Penjaga" di lembar landmark | Dihapus | `OfflineJourneyTest.sheetOffersLocationAndTeleportWithoutPermission` |
+| Batas kabut dan wilayah terbuka kurang jelas | Kabut kini selubung abu 42%, wilayah terbuka hijau tipis + garis tebal berhalo | `RegionLookTest` |
+
+Dipangkas (nilai rendah): `KeeperPortraitTest` (hanya render, sudah dilewati tes perjalanan) dan `CatalogTest.landmarkWithoutKeeperHasNoPenjaga` (cek data statis).
+
 ## 3 Desember 2026 · v2 pixel art dan 8 perbaikan UX (Xiaomi 25069PTEBG)
 
 Cabang `v2-pixel-ux`. `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` hijau; `scripts/device_acceptance.sh` di Xiaomi 25069PTEBG: **OK (32 tests)**.

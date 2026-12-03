@@ -12,7 +12,7 @@ Repo tim: https://github.com/Rkaaaa404/tilas. Proyek akhir Pemrograman Mobile.
 | GPS `ArrivalGate` + Teleport debug, adegan amplop AR (ARCore/SceneView) dengan fallback 2D, dialog VN dengan 3 Penjaga orisinal | |
 | Sketsa pengamatan, `ShakeDetector` + tombol, momen tangkap dengan kartu 3D | |
 | Kamera `OBSERVE` + pemeriksaan foto di HP (OCR ML Kit, ketajaman, arah tepi), bonus +1 dadu, kartu foto ≤50 KB tanpa EXIF | |
-| Album ala Pokédex (daftar kecamatan → grid #01–#44), Room v3 tahan force-stop | Mode live (Retrofit ke backend), katalog hasil survei |
+| Album ala Pokédex (daftar kecamatan → grid #01–#44), Room v4 tahan force-stop | Mode live (Retrofit ke backend), katalog hasil survei |
 | Backend FastAPI Demo + narator lokal opsional (belum dipanggil app) | |
 
 Hasil Demo dihitung lokal dan hanya ada di build debug ([ADR-0001](docs/adr/0001-debug-demo-and-live-boundary.md)). Titik landmark berasal dari snapshot OpenStreetMap dan **belum disurvei**, jadi bukan petunjuk navigasi ([ADR-0003](docs/adr/0003-landmark-catalog-and-regions.md)).
