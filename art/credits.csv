@@ -2,7 +2,6 @@ asset,creator,source,license,status
 postal_courtyard,OpenAI imagegen built-in,Original generated concept illustration (2026-11-28; imagined Surabaya postal courtyard; no people or lettering),AI-generated,Welcome art; WebP 960x640 in drawable-nodpi; no geographic claim
 observation-family,OpenAI imagegen built-in,art/source/observations-generated.png,AI-generated original,four fictional Demo sketches (sign/pillar/flow/edge); WebP 640x320
 postbird,OpenAI imagegen built-in,art/source/postbird-generated.png,AI-generated original,normalized 32px sheet; manifest in content/sprites
-halimun,OpenAI imagegen built-in,art/source/halimun-generated.png,AI-generated original,2026-11-29; normalized three 32px frames; same postal palette
 landmark-sprites,Project team,scripts/draw_landmark_sprites.py -> content/sprites/landmarks/*.png,Project-owned,2026-12-03; one original pixel sprite per landmark (44) drawn from public silhouettes; QA sheet art/qa/landmarks-sheet.png; category grids in ui/Paper.kt as fallback
 penjaga,Project team,ui/Paper.kt penjagaGrid (code-native pixel grids),Project-owned,three original paper-lantern spirits; not real or religious figures
 postal-stamp-family,Project team,card/PostalStampArt.kt,Project-owned,four motifs times three variants; shared UI and JPEG
