@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Map-first explorer. The map is home; dialogue, letter, capture, Wilayah and Album open over it. */
+/** Map-first explorer. The map is home; dialogue, letter, capture and the Album open over it. */
 @Composable fun TilasApp(vm: GameViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
                 route = when (state.encounters[id]?.phase) { Phase.OBSERVE.name, Phase.STAMP.name -> "letter"; else -> "envelope" }
             },
             onOpenCard = { id -> albumOpen = id; route = "album" },
-            onWilayah = { route = "wilayah" }, onAlbum = { albumOpen = null; route = "album" }, showSuggestions = route == "map")
+            onAlbum = { albumOpen = null; route = "album" }, showSuggestions = route == "map")
         AnimatedContent(route, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "route") { r ->
             val id = selected
             when {
@@ -111,11 +111,11 @@ class MainActivity : ComponentActivity() {
                 }
                 r == "camera" && id != null && e?.phase == Phase.OBSERVE.name -> CameraObserve(c.chapter(e.chapterId).prompt(requireNotNull(e.path)), id, busy,
                     onUse = { verdict, file -> vm.usePhoto(verdict, file); route = "letter" }) { route = "letter" }
-                r == "capture" && id != null && state.cardFor(id) != null -> CaptureScreen(c, state.cardFor(id)!!,
+                r == "capture" && id != null && state.cardFor(id) != null -> CaptureScreen(c, state.cardFor(id)!!, state.capturedIds,
                     onAlbum = { albumOpen = id; route = "album" },
                     onExplore = { route = "map"; vm.select(null); camera = CameraRequest(c.regions[c.landmark(id).kecamatanId]!!.center, 14.2) })
-                r == "wilayah" -> WilayahScreen(c, state, onLandmark = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS_ZOOM); route = "map" }) { route = "map" }
-                r == "album" -> AlbumScreen(c, state, albumOpen, { albumOpen = it }) { route = "map" }
+                r == "album" -> AlbumScreen(c, state, albumOpen, { albumOpen = it },
+                    onLandmark = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS_ZOOM); route = "map" }) { route = "map" }
                 else -> Spacer(Modifier)
             }
         }

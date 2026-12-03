@@ -73,7 +73,7 @@ Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([de
 - **Peta sebagai beranda.** Peta MapLibre layar penuh menampilkan landmark: siluet abu-abu saat terkunci, sprite pixel-art berwarna setelah tertangkap. Kecamatan yang belum dijelajah ditutup **Kabut Halimun**.
 - **Satu surat per landmark.** `MAP`/`ARRIVED` berlaku per landmark. Tiba di radius (`ArrivalGate`) membuka layar amplop (`ENVELOPE`, AR atau 2D), lalu **dialog VN**.
 - **Tangkap = menyelesaikan `CARD`.** Kartu pos landmark itu masuk Album, landmark berstatus tertangkap (diturunkan dari kartu, tanpa flag terpisah), dan kabut kecamatan tersibak.
-- **Menu Wilayah:** 31 kecamatan dengan progres `x/y landmark` dan koleksi sprite + cap.
+- **Album (Wilayah + Album digabung):** 31 kartu kecamatan dengan progres `x/y landmark`; tiap kartu membuka grid bersambung #01–#44 dengan judul kecamatan. Navigasi bawah: Pusatkan peta · Album. Setelah tangkap, layar **Terdaftar di Album** menampilkan sprite dan nomornya.
 - **Narator:** Burung Pos di semua landmark, Penjaga orisinal di 2–3 landmark unggulan. Teks dialog berasal dari berkas lokal; AI text-only opsional dengan fallback.
 - **Katalog Demo:** koordinat landmark dari snapshot OSM (belum disurvei, khusus build debug) dan batas 31 kecamatan dari snapshot OSM (relasi administratif kecamatan) ([ADR-0003](adr/0003-landmark-catalog-and-regions.md)).
 - **Momen tangkap layar penuh:** kabut tersobek, lalu kartu muncul dengan sinar dan hentakan cap, lalu kartu bisa diputar 3D (seret ke segala arah, ketuk dua kali untuk membalik).
@@ -81,7 +81,7 @@ Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([de
 - Aturan tetap tidak berubah: hasil live diputuskan server, tidak ada kunci di APK, pedoman budaya.
 
 ### Detail Setiap Tahap & Interaksi
-1. **Peta (`MAP`):** Pemain memilih landmark di peta diorama (atau lewat Menu Wilayah). Peta hanya Surabaya: kamera dibatasi ke kotak kota dan area luar ditutup kertas. Kemiringan mengikuti zoom (`MapTilt`: zoom 12 → 20° ala 2.5D, 14 → 40°, ≥16 → 60° 3D); miring dua jari dimatikan, rotasi tetap. Pemain melihat jarak aktual, catatan akses, dan pintu ke **Papan Arsip Bersama** landmark tersebut.
+1. **Peta (`MAP`):** Pemain memilih landmark di peta diorama (atau lewat Album). Peta hanya Surabaya: kamera dibatasi ke kotak kota dan area luar ditutup kertas. Kemiringan mengikuti zoom (`MapTilt`: zoom 12 → 20° ala 2.5D, 14 → 40°, ≥16 → 60° 3D); miring dua jari dimatikan, rotasi tetap. Pemain melihat jarak aktual, catatan akses, dan pintu ke **Papan Arsip Bersama** landmark tersebut.
 2. **Validasi Kedatangan (`ARRIVED`):** `ArrivalGate` memvalidasi dua pembacaan GPS segar berurutan di dalam radius `50 m` dengan akurasi `≤ 25 m`. Setelah status `ARRIVED` tersimpan di Room, keluar dari radius atau me-restart aplikasi tidak mengunci ulang surat tersebut.
 3. **Amplop & Pertemuan AR (`ENVELOPE`):** Membuka amplop dan menempatkan sprite billboard 2D dengan bayangan elips di lantai nyata (ARCore/SceneView). Adegan dibuka dalam mode 2D (latar pixel); AR bersifat opsional lewat switch **AR** (ala Pokémon GO), lengkap dengan tombol screenshot. Bila perangkat tidak mendukung ARCore atau izin kamera ditolak, switch kembali mati dan sprite tetap tampil di 2D dengan aset yang sama. Setelah adegan ini, **dialog VN** (potret Burung Pos/Penjaga, teks mesin ketik, pilihan) membawakan pengantar dan berujung pada jalur pengamatan. Narator AI text-only opsional di mode live.
 4. **Pengamatan On-Device & Watermark (`OBSERVE`):**

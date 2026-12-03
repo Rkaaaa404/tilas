@@ -40,22 +40,63 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** 04 Tangkap: 04a fog tears, 04b card reveal with rays and stamp slam, 04c rotate the card in 3D. Tap skips ahead. */
+/** 04 Tangkap: fog tears, "Terdaftar di Album" with the landmark's number, card reveal with stamp slam, then the 3D card. Tap skips ahead. */
 @Composable
-fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> Unit, onExplore: () -> Unit) {
+fun CaptureScreen(content: DemoContent, captured: CapturedCard, capturedIds: Set<String>, onAlbum: () -> Unit, onExplore: () -> Unit) {
     val l = content.landmark(captured.placeId)
     val region = content.regions[l.kecamatanId]!!
     val animate = remember { ValueAnimator.areAnimatorsEnabled() }
-    var stage by remember { mutableIntStateOf(if (animate) 0 else 2) }
+    var stage by remember { mutableIntStateOf(if (animate) 0 else 3) }
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(stage) {
-        when (stage) { 0 -> { delay(1900); stage = 1 }; 1 -> { delay(2600); stage = 2 } }
+        when (stage) { 0 -> { delay(1900); stage = 1 }; 1 -> { delay(2600); stage = 2 }; 2 -> { delay(2600); stage = 3 } }
     }
-    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, enabled = stage < 2) { stage++ }) {
+    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, enabled = stage < 3) { stage++ }) {
         when (stage) {
             0 -> FogTear(l, region.name)
-            1 -> Reveal(content, captured, l) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+            1 -> Registered(content, l, region.name, capturedIds)
+            2 -> Reveal(content, captured, l) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
             else -> Inspect(content, captured, l, onAlbum, onExplore)
+        }
+    }
+}
+
+/** Pokédex-style "registered" beat: the landmark's own sprite, its Album number, and its kecamatan neighbours. */
+@Composable private fun Registered(content: DemoContent, l: Landmark, kecamatan: String, capturedIds: Set<String>) {
+    val pop = remember { Animatable(.5f) }
+    LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = .45f, stiffness = 240f)) }
+    val pulse = rememberInfiniteTransition(label = "rings").animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "p")
+    val neighbours = content.catalog.landmarks.filter { it.kecamatanId == l.kecamatanId }
+    Box(Modifier.fillMaxSize().background(Color(0xFFDCE3DD))) {
+        Canvas(Modifier.fillMaxSize()) {
+            val c = Offset(size.width / 2, size.height * .36f)
+            for (i in 0 until 3) {
+                val t = (pulse.value + i / 3f) % 1f
+                drawCircle(Gold.copy(alpha = .5f * (1f - t)), size.width * (.22f + .3f * t), c, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+            }
+        }
+        Column(Modifier.fillMaxSize().statusBarsPadding().padding(top = 40.dp, start = 24.dp, end = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("TERDAFTAR DI ALBUM", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Green, letterSpacing = 2.sp)
+            Box(Modifier.padding(top = 36.dp).size(220.dp, 200.dp), contentAlignment = Alignment.BottomCenter) {
+                Canvas(Modifier.size(150.dp, 26.dp)) { drawOval(Ink.copy(alpha = .18f)) }
+                LandmarkArt(l, Modifier.padding(bottom = 10.dp).fillMaxSize().graphicsLayer { scaleX = pop.value; scaleY = pop.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, 1f) },
+                    description = l.name)
+            }
+            Text(albumNumber(content, l), Modifier.padding(top = 18.dp), fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Red)
+            Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Ink, textAlign = TextAlign.Center)
+            Text("Kec. $kecamatan · ${neighbours.count { it.id in capturedIds }} / ${neighbours.size}", fontSize = 14.sp, color = Green)
+            Row(Modifier.padding(top = 28.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                neighbours.take(5).forEach { n ->
+                    val got = n.id in capturedIds
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(56.dp).background(if (n.id == l.id) PaperWhite else Color(0xFFE9E1CF), RoundedCornerShape(8.dp))
+                            .border(if (n.id == l.id) 2.dp else 1.dp, if (n.id == l.id) Gold else Ink.copy(alpha = .3f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                            LandmarkArt(n, Modifier.padding(7.dp).fillMaxSize(), mono = if (got) null else Stone)
+                        }
+                        Text(albumNumber(content, n), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    }
+                }
+            }
         }
     }
 }

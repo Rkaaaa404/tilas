@@ -54,7 +54,8 @@ object LandmarkSprites {
     }
 }
 
-private val Stone = Color(0xFF8E8676)
+/** Silhouette fill for landmarks not yet captured. */
+val Stone = Color(0xFF8E8676)
 
 /**
  * A landmark standing on a paper shadow with a progress badge: green check when captured, red envelope otherwise.

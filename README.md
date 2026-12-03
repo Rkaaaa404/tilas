@@ -12,7 +12,7 @@ Repo tim: https://github.com/Rkaaaa404/tilas. Proyek akhir Pemrograman Mobile.
 | GPS `ArrivalGate` + Teleport debug, adegan amplop AR (ARCore/SceneView) dengan fallback 2D, dialog VN dengan 3 Penjaga orisinal | |
 | Sketsa pengamatan, `ShakeDetector` + tombol, momen tangkap dengan kartu 3D | |
 | Kamera `OBSERVE` + pemeriksaan foto di HP (OCR ML Kit, ketajaman, arah tepi), bonus +1 dadu, kartu foto ≤50 KB tanpa EXIF | |
-| Menu Wilayah, Album, Room v3 tahan force-stop | Mode live (Retrofit ke backend), katalog hasil survei |
+| Album ala Pokédex (daftar kecamatan → grid #01–#44), Room v3 tahan force-stop | Mode live (Retrofit ke backend), katalog hasil survei |
 | Backend FastAPI Demo + narator lokal opsional (belum dipanggil app) | |
 
 Hasil Demo dihitung lokal dan hanya ada di build debug ([ADR-0001](docs/adr/0001-debug-demo-and-live-boundary.md)). Titik landmark berasal dari snapshot OpenStreetMap dan **belum disurvei**, jadi bukan petunjuk navigasi ([ADR-0003](docs/adr/0003-landmark-catalog-and-regions.md)).
@@ -23,7 +23,7 @@ Hasil Demo dihitung lokal dan hanya ada di build debug ([ADR-0001](docs/adr/0001
 2. Pasang APK debug dengan salah satu cara:
    - Tekan **Run** di Android Studio (lihat bawah).
    - Unduh artifact dari workflow *Android debug*, lalu pasang lewat `adb install -r app-debug.apk`.
-3. Ketuk **Mulai menjelajah**, lalu ketuk satu landmark di peta (atau buka **Wilayah**).
+3. Ketuk **Mulai menjelajah**, lalu ketuk satu landmark di peta (atau buka **Album**, pilih kecamatan, lalu ketuk landmark di grid).
 4. Di lembar landmark, ketuk **Aktifkan lokasi** untuk GPS nyata, atau **Teleport · debug** untuk mensimulasikan dua bacaan.
 5. Layar amplop terbuka dalam mode 2D: pengirim berdiri di adegan pixel. Untuk AR, nyalakan switch **AR** di kanan atas (butuh "Google Play Services for AR" dan izin kamera), arahkan kamera ke lantai, lalu ketuk lantai bertitik. Tombol kamera di tengah atas menyimpan screenshot ke `Pictures/Tilas`. Ketuk tombol bulat **Terima surat**.
 6. Dialog muncul. Pilih jalur, ketuk **Potret jejak** (atau **Gunakan sketsa ini**), lalu kocok HP tiga kali atau ketuk **Lempar dadu**.

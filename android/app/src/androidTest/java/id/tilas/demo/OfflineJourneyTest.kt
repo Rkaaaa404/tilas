@@ -43,15 +43,16 @@ class OfflineJourneyTest {
         try { file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
         finally { bitmap.recycle() }
     }
-    /** With every kecamatan listed, Bubutan may be off-screen: use the Wilayah search. */
+    /** With every kecamatan listed, Bubutan may be off-screen: use the Album search; its card opens the #01–#44 grid there. */
     private fun pickBubutan() {
         clickDesc("Cari kecamatan")
         ui.onNode(hasSetTextAction()).performTextInput("Bubutan")
         click("BUBUTAN")
     }
     private fun openTuguSheet() {
-        clickDesc("Wilayah")
+        clickDesc("Album")
         pickBubutan()
+        clickDesc("#01 Tugu Pahlawan")
         waitText("Tugu Pahlawan")
     }
     private fun captureTugu() {
@@ -70,9 +71,11 @@ class OfflineJourneyTest {
         snapshot("01-welcome")
         click("Mulai menjelajah")
         snapshot("02-map")
-        clickDesc("Wilayah")
-        snapshot("05-wilayah-empty")
+        clickDesc("Album")
+        snapshot("05-album-empty")
         pickBubutan()
+        snapshot("05b-album-grid")
+        clickDesc("#01 Tugu Pahlawan")
         waitText("Teleport · debug")
         snapshot("03-sheet")
         click("Teleport · debug")
@@ -94,12 +97,12 @@ class OfflineJourneyTest {
         ui.waitUntil(15000) { exists(hasTestTag("explore-tray")) }
         ui.activityRule.scenario.recreate()
         waitText("1/${DemoContent.load(ApplicationProvider.getApplicationContext()).catalog.landmarks.size} landmark", substring = true)
-        clickDesc("Wilayah")
-        waitText("1 / 2")
-        snapshot("09-wilayah-progress")
-        clickDesc("Tutup")
         clickDesc("Album")
-        click("Tugu Pahlawan")
+        waitText("Tertangkap: 1")
+        pickBubutan()
+        waitText("1 / 2")
+        snapshot("09-album-progress")
+        clickDesc("#01 Tugu Pahlawan")
         waitText("Seret untuk memutar", substring = true)
         snapshot("10-album-inspect")
     }

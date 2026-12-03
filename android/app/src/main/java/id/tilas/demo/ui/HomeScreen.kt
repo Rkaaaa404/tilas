@@ -37,7 +37,7 @@ import id.tilas.demo.*
 fun HomeScreen(
     content: DemoContent, state: GameState, selected: String?, position: PositionFix?, arrival: ArrivalStatus, busy: Boolean,
     camera: CameraRequest?, onCamera: (CameraRequest) -> Unit, onSelect: (String?) -> Unit, onFix: (PositionFix) -> Unit,
-    onTeleport: () -> Unit, onContinue: (String) -> Unit, onOpenCard: (String) -> Unit, onWilayah: () -> Unit, onAlbum: () -> Unit,
+    onTeleport: () -> Unit, onContinue: (String) -> Unit, onOpenCard: (String) -> Unit, onAlbum: () -> Unit,
     showSuggestions: Boolean = true,
 ) {
     val context = LocalContext.current
@@ -83,10 +83,9 @@ fun HomeScreen(
             onSelect(id)
             onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM))
         }
-        // Bottom bar: Wilayah · Pusatkan · Album, round paper buttons as in the frame.
+        // Bottom bar: Pusatkan (the map is home) · Album (kecamatan list and the #01–#44 grid).
         Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            RoundPaperButton("Wilayah", onClick = onWilayah) { Glyph("wilayah") }
             RoundPaperButton("Pusatkan peta", size = 64.dp, color = Red, onClick = {
                 if (!granted) askLocation()
                 onCamera(CameraRequest(position?.point ?: content.catalog.center, if (position != null) FOCUS_ZOOM else HOME_ZOOM))
