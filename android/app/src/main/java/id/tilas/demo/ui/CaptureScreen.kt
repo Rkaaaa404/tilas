@@ -16,10 +16,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -27,6 +30,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.tilas.demo.*
@@ -37,22 +41,63 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** 04 Tangkap: 04a fog tears, 04b card reveal with rays and stamp slam, 04c rotate the card in 3D. Tap skips ahead. */
+/** 04 Tangkap: fog tears, "Terdaftar di Album" with the landmark's number, card reveal with stamp slam, then the 3D card. Tap skips ahead. */
 @Composable
-fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> Unit, onExplore: () -> Unit) {
+fun CaptureScreen(content: DemoContent, captured: CapturedCard, capturedIds: Set<String>, onNote: (String) -> Unit, onAlbum: () -> Unit, onExplore: () -> Unit) {
     val l = content.landmark(captured.placeId)
     val region = content.regions[l.kecamatanId]!!
     val animate = remember { ValueAnimator.areAnimatorsEnabled() }
-    var stage by remember { mutableIntStateOf(if (animate) 0 else 2) }
+    var stage by remember { mutableIntStateOf(if (animate) 0 else 3) }
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(stage) {
-        when (stage) { 0 -> { delay(1900); stage = 1 }; 1 -> { delay(2600); stage = 2 } }
+        when (stage) { 0 -> { delay(1900); stage = 1 }; 1 -> { delay(2600); stage = 2 }; 2 -> { delay(2600); stage = 3 } }
     }
-    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, enabled = stage < 2) { stage++ }) {
+    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, enabled = stage < 3) { stage++ }) {
         when (stage) {
             0 -> FogTear(l, region.name)
-            1 -> Reveal(content, captured, l) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
-            else -> Inspect(content, captured, l, onAlbum, onExplore)
+            1 -> Registered(content, l, region.name, capturedIds)
+            2 -> Reveal(content, captured, l) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+            else -> Inspect(content, captured, l, onNote, onAlbum, onExplore)
+        }
+    }
+}
+
+/** Pokédex-style "registered" beat: the landmark's own sprite, its Album number, and its kecamatan neighbours. */
+@Composable private fun Registered(content: DemoContent, l: Landmark, kecamatan: String, capturedIds: Set<String>) {
+    val pop = remember { Animatable(.5f) }
+    LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = .45f, stiffness = 240f)) }
+    val pulse = rememberInfiniteTransition(label = "rings").animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "p")
+    val neighbours = content.catalog.landmarks.filter { it.kecamatanId == l.kecamatanId }
+    Box(Modifier.fillMaxSize().background(Color(0xFFDCE3DD))) {
+        Canvas(Modifier.fillMaxSize()) {
+            val c = Offset(size.width / 2, size.height * .36f)
+            for (i in 0 until 3) {
+                val t = (pulse.value + i / 3f) % 1f
+                drawCircle(Gold.copy(alpha = .5f * (1f - t)), size.width * (.22f + .3f * t), c, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+            }
+        }
+        Column(Modifier.fillMaxSize().statusBarsPadding().padding(top = 40.dp, start = 24.dp, end = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("TERDAFTAR DI ALBUM", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Green, letterSpacing = 2.sp)
+            Box(Modifier.padding(top = 36.dp).size(220.dp, 200.dp), contentAlignment = Alignment.BottomCenter) {
+                Canvas(Modifier.size(150.dp, 26.dp)) { drawOval(Ink.copy(alpha = .18f)) }
+                LandmarkArt(l, Modifier.padding(bottom = 10.dp).fillMaxSize().graphicsLayer { scaleX = pop.value; scaleY = pop.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, 1f) },
+                    description = l.name)
+            }
+            Text(albumNumber(content, l), Modifier.padding(top = 18.dp), fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Red)
+            Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Ink, textAlign = TextAlign.Center)
+            Text("Kec. $kecamatan · ${neighbours.count { it.id in capturedIds }} / ${neighbours.size}", fontSize = 14.sp, color = Green)
+            Row(Modifier.padding(top = 28.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                neighbours.take(5).forEach { n ->
+                    val got = n.id in capturedIds
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(56.dp).background(if (n.id == l.id) PaperWhite else Color(0xFFE9E1CF), RoundedCornerShape(8.dp))
+                            .border(if (n.id == l.id) 2.dp else 1.dp, if (n.id == l.id) Gold else Ink.copy(alpha = .3f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                            LandmarkArt(n, Modifier.padding(7.dp).fillMaxSize(), mono = if (got) null else Stone)
+                        }
+                        Text(albumNumber(content, n), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    }
+                }
+            }
         }
     }
 }
@@ -62,7 +107,7 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> U
     LaunchedEffect(Unit) { delay(350); t.animateTo(1f, tween(1200, easing = FastOutSlowInEasing)) }
     Box(Modifier.fillMaxSize().background(Cream)) {
         Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            PixelStandee(l.sprite, true, Modifier.size(110.dp, 136.dp).graphicsLayer { scaleX = .8f + .2f * t.value; scaleY = .8f + .2f * t.value })
+            PixelStandee(l, true, Modifier.size(110.dp, 136.dp).graphicsLayer { scaleX = .8f + .2f * t.value; scaleY = .8f + .2f * t.value })
             Text("Halimun tersibak!", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Ink, textAlign = TextAlign.Center)
             Text("Kec. $kecamatan mulai pulih", fontSize = 15.sp, color = Green)
         }
@@ -127,7 +172,7 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> U
                 }
             }
             Spacer(Modifier.height(22.dp))
-            Text("★ Cap ${Progress.stampTier(captured.card.stampVariant)} · ${captured.card.stampVariant}",
+            Text("★ Kartu ${Progress.stampTier(captured.card.stampVariant)}" + listOf("", " · kilau", " · holo")[cardTier(captured.card.stampVariant)],
                 Modifier.background(Gold, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 8.dp), fontWeight = FontWeight.Bold, color = Ink)
             Spacer(Modifier.weight(1f))
             Text("Ketuk untuk melihat kartu", color = Cream.copy(alpha = .6f), fontSize = 12.sp)
@@ -141,13 +186,13 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> U
     }
 }
 
-@Composable private fun Inspect(content: DemoContent, captured: CapturedCard, l: Landmark, onAlbum: () -> Unit, onExplore: () -> Unit) {
+@Composable private fun Inspect(content: DemoContent, captured: CapturedCard, l: Landmark, onNote: (String) -> Unit, onAlbum: () -> Unit, onExplore: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Ink).statusBarsPadding().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Putar kartu", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = Cream)
-        Text("Seret ke segala arah · ketuk 2× untuk membalik", color = Cream.copy(alpha = .7f), fontSize = 13.sp)
+        Text("Seret ke mana saja · lepas = menetap di sisi terdekat", color = Cream.copy(alpha = .7f), fontSize = 13.sp)
         CardInspector(content, captured, l, Modifier.weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { PaperChip("↔ horizontal"); PaperChip("↕ vertikal"); PaperChip("↗ diagonal") }
+        NoteButton(captured.card, onNote)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PostalAction("Lihat di Album", Modifier.weight(1f), action = onAlbum)
             PostalAction("Lanjut jelajah", Modifier.weight(1f), color = Gold, action = onExplore)
@@ -155,68 +200,143 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> U
     }
 }
 
-/** A postcard you can tilt on both axes (and diagonally) by dragging; double-tap flips it. Springs back on release. */
+/** A postcard you can turn freely on both axes by dragging; it rests on the nearest side on release, double-tap flips it. */
 @Composable
 fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, modifier: Modifier = Modifier) {
     val rx = remember { Animatable(0f) }
     val ry = remember { Animatable(0f) }
-    var flipped by remember { mutableStateOf(false) }
-    val flip by animateFloatAsState(if (flipped) 180f else 0f, spring(dampingRatio = .7f, stiffness = 180f), label = "flip")
     val scope = rememberCoroutineScope()
+    val rest = spring<Float>(dampingRatio = .6f, stiffness = 120f)
+    val settle = {
+        scope.launch { rx.animateTo(CardPose.settle(rx.value), rest) }
+        scope.launch { ry.animateTo(CardPose.settle(ry.value), rest) }
+    }
     val idle = rememberInfiniteTransition(label = "idle").animateFloat(-4f, 4f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "w")
-    val wobble = if (ValueAnimator.areAnimatorsEnabled() && !rx.isRunning && rx.value == 0f && ry.value == 0f) idle.value else 0f
+    val resting = !rx.isRunning && !ry.isRunning && rx.value % 180f == 0f && ry.value % 180f == 0f
+    val wobble = if (ValueAnimator.areAnimatorsEnabled() && resting) idle.value else 0f
     Box(modifier.fillMaxWidth().pointerInput(Unit) {
-        detectDragGestures(onDragEnd = {
-            scope.launch { rx.animateTo(0f, spring(dampingRatio = .45f, stiffness = 90f)) }
-            scope.launch { ry.animateTo(0f, spring(dampingRatio = .45f, stiffness = 90f)) }
-        }) { change, d ->
+        detectDragGestures(onDragEnd = { settle() }, onDragCancel = { settle() }) { change, d ->
             change.consume()
-            scope.launch { rx.snapTo((rx.value - d.y * .35f).coerceIn(-65f, 65f)) }
-            scope.launch { ry.snapTo((ry.value + d.x * .35f).coerceIn(-75f, 75f)) }
+            scope.launch { rx.snapTo(rx.value - d.y * .4f) }
+            scope.launch { ry.snapTo(ry.value + d.x * .4f) }
         }
-    }.pointerInput(Unit) { detectTapGestures(onDoubleTap = { flipped = !flipped }) }, contentAlignment = Alignment.Center) {
-        val totalY = ry.value + flip + wobble
-        val showBack = (abs(totalY) % 360f).let { it > 90f && it < 270f }
-        Box(Modifier.graphicsLayer {
-            rotationX = rx.value; rotationY = totalY; cameraDistance = 14f * density
-            shadowElevation = 24f
-        }) {
-            Box(Modifier.graphicsLayer { if (showBack) rotationY = 180f }) { CardFace(content, captured, l, back = showBack) }
-            // A gloss band that moves with the tilt sells the paper surface.
-            Canvas(Modifier.matchParentSize().alpha(.18f)) {
-                val x = size.width * (.5f + ry.value / 120f); drawRect(Color.White, Offset(x - 30f, 0f), Size(60f, size.height))
+    }.pointerInput(Unit) {
+        detectTapGestures(onDoubleTap = { scope.launch { ry.animateTo(CardPose.settle(ry.value) + 180f, spring(dampingRatio = .7f, stiffness = 180f)) } })
+    }, contentAlignment = Alignment.Center) {
+        val x = rx.value; val y = ry.value + wobble
+        CardShadow(x, y, Modifier.matchParentSize())
+        val (fx, fy) = CardPose.faceCorrection(x, y)
+        Box(Modifier.graphicsLayer { rotationX = x; rotationY = y; cameraDistance = 14f * density }) {
+            Box(Modifier.graphicsLayer { rotationX = fx; rotationY = fy }) {
+                CardFace(content, captured, l, back = CardPose.showsBack(x, y), tilt = x to y)
+                // A diagonal gloss band that slides with both tilts sells the paper surface.
+                Canvas(Modifier.matchParentSize().alpha(.18f)) {
+                    val t = sin(Math.toRadians(y.toDouble())).toFloat() - .6f * sin(Math.toRadians(x.toDouble())).toFloat()
+                    val top = size.width * (.5f + .55f * t); val band = 60f; val lean = size.height * .35f
+                    drawPath(Path().apply { moveTo(top - band / 2, 0f); lineTo(top + band / 2, 0f); lineTo(top + band / 2 - lean, size.height); lineTo(top - band / 2 - lean, size.height); close() }, Color.White)
+                }
             }
         }
     }
 }
 
-@Composable fun CardFace(content: DemoContent, captured: CapturedCard, l: Landmark, back: Boolean, compact: Boolean = false) {
+/** Soft contact shadow on the "table" under the card. It never rotates; it only narrows as the card turns edge-on. */
+@Composable private fun CardShadow(rx: Float, ry: Float, modifier: Modifier) {
+    Canvas(modifier) {
+        val cardH = size.width / 1.42f
+        val c = Offset(size.width / 2, size.height / 2 + cardH / 2 + 22.dp.toPx())
+        val w = size.width * .82f * abs(cos(Math.toRadians(ry.toDouble()))).toFloat().coerceAtLeast(.18f)
+        val h = 24.dp.toPx() * (.6f + .4f * abs(cos(Math.toRadians(rx.toDouble()))).toFloat())
+        scale(1f, h / w, c) {
+            drawCircle(Brush.radialGradient(listOf(Color.Black.copy(alpha = .5f), Color.Transparent), c, w / 2), w / 2, c)
+        }
+    }
+}
+
+@Composable fun CardFace(content: DemoContent, captured: CapturedCard, l: Landmark, back: Boolean, compact: Boolean = false, tilt: Pair<Float, Float> = 0f to 0f) {
     val chapter = content.chapter(captured.card.chapterId)
     val shape = RoundedCornerShape(10.dp)
-    Column(Modifier.fillMaxWidth().aspectRatio(1.42f).background(PaperWhite, shape).border(1.5.dp, Ink.copy(alpha = .5f), shape)) {
-        AirmailStripe(Modifier.fillMaxWidth().height(7.dp))
+    val tier = cardTier(captured.card.stampVariant)
+    val kecamatan = content.regions[l.kecamatanId]!!.name
+    val name = l.name.substringBefore(" (")
+    Column(Modifier.fillMaxWidth().aspectRatio(1.42f).clip(shape).cardFoil(if (back) 0 else tier, tilt.first, tilt.second)
+        .background(PaperWhite, shape).border(2.dp, tierFrame(tier), shape)) {
+        AirmailStripe(Modifier.fillMaxWidth().height(if (compact) 5.dp else 7.dp))
         if (!back) {
-            Box(Modifier.weight(1f).padding(if (compact) 6.dp else 10.dp)) { PostcardArtwork(captured.card.path, captured.card.stampVariant, l.name.substringBefore(" ("), Modifier.fillMaxSize(), captured.card.imagePath) }
-            if (!compact) Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(l.name, Modifier.weight(1f), fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                Text("Dadu ${captured.roll ?: "–"} · ${chapter.prompt(captured.card.path).stamp}", fontSize = 11.sp, color = Green)
+            Box(Modifier.weight(1f).padding(horizontal = if (compact) 6.dp else 10.dp, vertical = if (compact) 5.dp else 8.dp)) {
+                PostcardArtwork(captured.card.path, captured.card.stampVariant, name, Modifier.fillMaxSize(), captured.card.imagePath)
+            }
+            if (!compact) Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f)) {
+                    Text(albumNumber(content, l), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Red, letterSpacing = 1.sp)
+                    Text(name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("Kec. $kecamatan", fontSize = 10.sp, color = Green, maxLines = 1)
+                    Text("Kartu ${GameRules.tier(captured.card.stampVariant)} · dadu ${captured.roll ?: "–"}", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Ink)
+                }
             }
         } else {
-            Row(Modifier.weight(1f).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1.4f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(chapter.title, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Red)
-                    Text(captured.card.observation, fontSize = 10.sp, lineHeight = 13.sp, color = Ink)
-                    Text(l.blurb, fontSize = 10.sp, lineHeight = 13.sp, color = Ink.copy(alpha = .8f))
-                    Text("Sumber: OSM ${l.sources.first().substringAfter("org/")} · ${chapter.sources.size} rujukan Demo", fontSize = 8.sp, color = Ink.copy(alpha = .6f))
+            Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("KARTU POS · TILAS", Modifier.weight(1f), fontSize = 8.sp, fontWeight = FontWeight.Bold, color = Green, letterSpacing = 1.5.sp)
+                Text(albumNumber(content, l), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Red)
+            }
+            Row(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1.35f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(chapter.title, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Red, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(captured.card.observation, fontSize = 9.sp, lineHeight = 12.sp, color = Ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.weight(1f))
+                    NoteLines(captured.card.note)
                 }
-                Box(Modifier.width(1.dp).fillMaxHeight().background(Ink.copy(alpha = .25f)))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PostalStamp(captured.card.path, captured.card.stampVariant, compact = true)
-                    Text("Untuk: Surabaya", fontSize = 10.sp, color = Ink)
-                    Text("Kec. ${content.regions[l.kecamatanId]!!.name}", fontSize = 10.sp, color = Ink)
+                Box(Modifier.width(1.dp).fillMaxHeight().background(Ink.copy(alpha = .2f)))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) { PostalStamp(captured.card.path, captured.card.stampVariant, compact = true) }
+                    AddressLine("Kepada: Arsip Kota")
+                    AddressLine("Surabaya · Kec. $kecamatan")
+                    AddressLine(cardDate(captured.card.createdAt))
                 }
             }
+            Text("Sumber titik: OpenStreetMap · ${chapter.sources.size} rujukan cerita", Modifier.padding(start = 12.dp, bottom = 5.dp), fontSize = 7.sp, color = Ink.copy(alpha = .55f))
         }
-        if (!compact) Text("TILAS · KANTOR POS HALIMUN / DEMO", Modifier.padding(start = 12.dp, bottom = 6.dp), fontSize = 8.sp, color = Green, letterSpacing = 1.sp)
+    }
+}
+
+/** The player's note in handwriting-like italics on ruled lines; empty lines invite one. */
+@Composable private fun NoteLines(note: String?) {
+    Box(Modifier.fillMaxWidth().height(38.dp)) {
+        Canvas(Modifier.matchParentSize()) {
+            for (i in 1..3) drawLine(Ink.copy(alpha = .18f), Offset(0f, size.height * i / 3f - 1f), Offset(size.width, size.height * i / 3f - 1f), 1f)
+        }
+        Text(note ?: "Catatan: …", fontFamily = Fraunces, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontSize = 10.sp, lineHeight = 12.6.sp,
+            color = if (note == null) Ink.copy(alpha = .35f) else AirBlue, maxLines = 3, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable private fun AddressLine(text: String) {
+    Column {
+        Text(text, fontSize = 9.sp, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.copy(alpha = .25f)))
+    }
+}
+
+private fun cardDate(ms: Long): String = java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale("id", "ID")).format(java.util.Date(ms))
+
+/** "Tulis catatan" opens a small dialog; saving writes the cleaned note to the card (blank clears it). */
+@Composable fun NoteButton(card: Postcard, onSave: (String) -> Unit, modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    androidx.compose.material3.OutlinedButton({ open = true }, modifier.heightIn(min = 48.dp)) {
+        Text(if (card.note == null) "✎ Tulis catatan" else "✎ Ubah catatan", color = Cream)
+    }
+    if (open) {
+        var text by remember { mutableStateOf(card.note ?: "") }
+        androidx.compose.material3.AlertDialog(onDismissRequest = { open = false },
+            title = { Text("Catatan di kartu", fontFamily = Fraunces) },
+            text = {
+                androidx.compose.material3.OutlinedTextField(text, { text = it.take(CardNote.MAX) }, Modifier.fillMaxWidth(),
+                    placeholder = { Text("Apa yang kamu lihat di sini?") },
+                    supportingText = { Text("${text.length} / ${CardNote.MAX}") }, minLines = 2, maxLines = 4)
+            },
+            confirmButton = { androidx.compose.material3.TextButton({ onSave(text); open = false }) { Text("Simpan") } },
+            dismissButton = { androidx.compose.material3.TextButton({ open = false }) { Text("Batal") } })
     }
 }

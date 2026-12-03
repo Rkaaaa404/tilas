@@ -50,7 +50,7 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, onPath:
         .clickable(remember { MutableInteractionSource() }, null) { tap() }) {
         // Backdrop: the landmark's paper silhouette under thinning Halimun.
         Canvas(Modifier.fillMaxSize()) { halftone(Ink.copy(alpha = .06f), 18f, 1.6f) }
-        PixelArt(spriteFor(l.sprite), Modifier.align(Alignment.TopCenter).padding(top = 120.dp).size(260.dp).alpha(.22f), mono = Ink)
+        LandmarkArt(l, Modifier.align(Alignment.TopCenter).padding(top = 120.dp).size(260.dp).alpha(.22f), mono = Ink)
         Row(Modifier.statusBarsPadding().padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             RoundPaperButton("Kembali ke peta", size = 44.dp, onClick = onBack) { Glyph("back") }
             Column(Modifier.weight(1f)) {
@@ -62,7 +62,7 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, onPath:
             Toggle("Lewati", false) { shown = Int.MAX_VALUE / 2; runner = runner.skip() }
         }
         val portraitMod = Modifier.align(Alignment.BottomCenter).padding(bottom = 250.dp).size(230.dp).graphicsLayer { translationY = bob.value.dp.toPx() }
-        if (node.speaker == "penjaga") KeeperPortrait(portraitMod, description = "Penjaga ${l.name}, tokoh orisinal")
+        if (node.speaker == "penjaga") KeeperPortrait(l.keeperId ?: "penjaga-tugu", portraitMod, description = "Penjaga ${l.name}, tokoh orisinal", mood = node.portrait)
         // The Postbird sheet has idle/celebrate only; surprised and worried are posed with the same frames.
         else Postbird(portraitMod.graphicsLayer {
             when (node.portrait) {

@@ -1,5 +1,8 @@
 # Pastel 3D direction — 3 December 2026
 
+> **Digantikan (3 Desember 2026)** oleh [ADR-0004](../adr/0004-pixel-art-direction.md): aset dunia kembali ke pixel art. Dokumen ini disimpan sebagai riwayat.
+
+
 User steering, incorporating Rayka's feedback: the saturated, detailed painted assets clash with the soft postal UI. New world work should target coherent pastel stylized 3D. This supersedes the old pixel-sprite art direction for world assets, not the gameplay/data contracts.
 
 Two approaches: continue painted billboards with adjusted colours, or create actual volumetric assets. The latter matches the requested world experience. Existing PNGs remain interim art/reference so the playable loop is preserved; recolouring them would not make them 3D.

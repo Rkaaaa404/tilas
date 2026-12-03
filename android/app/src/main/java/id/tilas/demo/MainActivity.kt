@@ -17,8 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,7 +37,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Map-first explorer. The map is home; dialogue, letter, capture, Wilayah and Album open over it. */
+/** Map-first explorer. The map is home; dialogue, letter, capture and the Album open over it. */
 @Composable fun TilasApp(vm: GameViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
@@ -52,7 +51,6 @@ class MainActivity : ComponentActivity() {
     var shakeDebug by remember { mutableStateOf("Sensor belum aktif") }
     val c = vm.content
     val e = selected?.let { state.encounters[it] }
-    val haptics = LocalHapticFeedback.current
 
     // Phase changes drive the route: arriving opens the envelope scene, choosing a path opens the letter, resolving opens the capture.
     var last by remember { mutableStateOf<Pair<String?, String?>?>(null) }
@@ -66,12 +64,17 @@ class MainActivity : ComponentActivity() {
         }
         last = selected to p
     }
-    var previousRoll by remember { mutableStateOf(e?.roll) }
-    LaunchedEffect(e?.roll) {
-        if (previousRoll == null && e?.roll != null && route == "letter") haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        previousRoll = e?.roll
+    // Three shakes (sensor or button, counted together) roll the die; each one buzzes harder.
+    val context = LocalContext.current
+    var shakes by remember(selected, e?.phase) { mutableIntStateOf(0) }
+    val addShake = {
+        if (shakes < ShakeDetector.SHAKES) {
+            shakes++
+            shakeBuzz(context, shakes)
+            if (shakes == ShakeDetector.SHAKES) vm.roll()
+        }
     }
-    ObserveShake(route == "letter" && e?.phase == Phase.STAMP.name && e.roll == null && !busy, { shakeDebug = it }, vm::roll)
+    ObserveShake(route == "letter" && e?.phase == Phase.STAMP.name && e.roll == null && !busy && shakes < ShakeDetector.SHAKES, { shakeDebug = it }, addShake)
     BackHandler(route != "map") { route = when { route == "album" && albumOpen != null -> { albumOpen = null; route }; route == "camera" -> "letter"; else -> "map" } }
 
     if (!state.loaded) {
@@ -87,7 +90,7 @@ class MainActivity : ComponentActivity() {
                 route = when (state.encounters[id]?.phase) { Phase.OBSERVE.name, Phase.STAMP.name -> "letter"; else -> "envelope" }
             },
             onOpenCard = { id -> albumOpen = id; route = "album" },
-            onWilayah = { route = "wilayah" }, onAlbum = { albumOpen = null; route = "album" }, showSuggestions = route == "map")
+            onAlbum = { albumOpen = null; route = "album" }, showSuggestions = route == "map")
         AnimatedContent(route, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "route") { r ->
             val id = selected
             when {
@@ -101,18 +104,18 @@ class MainActivity : ComponentActivity() {
                     LetterStage(l, c.regions[l.kecamatanId]!!.name, e.phase, { route = "map" }) {
                         when (e.phase) {
                             Phase.OBSERVE.name -> Observation(c.chapter(e.chapterId), requireNotNull(e.path), busy, vm::choose, { route = "camera" }, vm::sketch)
-                            Phase.STAMP.name -> StampDesk(e, busy, shakeDebug, vm::roll, vm::resolve)
+                            Phase.STAMP.name -> StampDesk(e, busy, shakeDebug, shakes, addShake, vm::resolve)
                             else -> {}
                         }
                     }
                 }
                 r == "camera" && id != null && e?.phase == Phase.OBSERVE.name -> CameraObserve(c.chapter(e.chapterId).prompt(requireNotNull(e.path)), id, busy,
                     onUse = { verdict, file -> vm.usePhoto(verdict, file); route = "letter" }) { route = "letter" }
-                r == "capture" && id != null && state.cardFor(id) != null -> CaptureScreen(c, state.cardFor(id)!!,
+                r == "capture" && id != null && state.cardFor(id) != null -> CaptureScreen(c, state.cardFor(id)!!, state.capturedIds, onNote = { vm.saveNote(state.cardFor(id)!!.card.id, it) },
                     onAlbum = { albumOpen = id; route = "album" },
                     onExplore = { route = "map"; vm.select(null); camera = CameraRequest(c.regions[c.landmark(id).kecamatanId]!!.center, 14.2) })
-                r == "wilayah" -> WilayahScreen(c, state, onLandmark = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS_ZOOM); route = "map" }) { route = "map" }
-                r == "album" -> AlbumScreen(c, state, albumOpen, { albumOpen = it }) { route = "map" }
+                r == "album" -> AlbumScreen(c, state, albumOpen, { albumOpen = it },
+                    onLandmark = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS_ZOOM); route = "map" }, onNote = vm::saveNote) { route = "map" }
                 else -> Spacer(Modifier)
             }
         }

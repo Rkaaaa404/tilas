@@ -13,7 +13,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import id.tilas.demo.ui.PostalTheme
 import id.tilas.demo.ui.PostcardArtwork
-import id.tilas.demo.ui.WilayahScreen
+import id.tilas.demo.ui.AlbumScreen
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -23,7 +23,7 @@ import org.junit.Test
 class PostalArtworkTest {
     @get:Rule val ui = createComposeRule()
 
-    @Test fun largeTextKeepsWilayahHeaderSeparatedOnNarrowScreen() {
+    @Test fun largeTextKeepsAlbumHeaderSeparatedOnNarrowScreen() {
         var minimumGap = 0f
         val content = DemoContent.load(ApplicationProvider.getApplicationContext())
         val state = GameState(true, progress = Progress.of(content.regions, content.catalog, emptyMap()))
@@ -32,11 +32,11 @@ class PostalArtworkTest {
             minimumGap = 12 * density
             CompositionLocalProvider(LocalDensity provides Density(density, 1.5f)) {
                 PostalTheme {
-                    Box(Modifier.width(360.dp)) { WilayahScreen(content, state, {}, {}) }
+                    Box(Modifier.width(360.dp)) { AlbumScreen(content, state, null, {}, {}, onClose = {}) }
                 }
             }
         }
-        val title = ui.onNodeWithText("WILAYAH").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val title = ui.onNodeWithText("ALBUM").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val count = ui.onNodeWithText("Tertangkap: 0").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         assertTrue("Large text must retain a gap between title and count", count.left - title.right >= minimumGap - 1)
     }

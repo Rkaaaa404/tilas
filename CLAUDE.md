@@ -7,7 +7,7 @@ Tilas · Kantor Pos Halimun is the final project for the Mobile Programming cour
 **Running now (debug Demo):**
 - The map, fog, and 44 landmarks.
 - GPS `ArrivalGate` plus a Teleport debug button.
-- An AR envelope scene (SceneView 2.3.3, 2D fallback), VN dialogue, camera observation with on-device checks (sketch fallback), `ShakeDetector`, capture, Wilayah, and Album, all on Room v3.
+- An AR envelope scene (SceneView 2.3.3, 2D fallback), VN dialogue, camera observation with on-device checks (sketch fallback), `ShakeDetector`, capture, and the Pokédex-style Album (kecamatan list → #01–#44 grid), all on Room v4 (cards carry an optional player note).
 - A local FastAPI backend.
 
 **In progress (M3):**
@@ -19,7 +19,7 @@ Single sources of truth (read before changing their area):
 - [docs/BLUEPRINT.md](docs/BLUEPRINT.md): scope, the 6-phase flow, team split, and milestone status.
 - [GLOSSARY.md](GLOSSARY.md): terms and code identifiers.
 - [docs/data-contract.md](docs/data-contract.md): content JSON, Room, and HTTP.
-- [docs/adr/](docs/adr/): decisions. ADR-0001 is the debug Demo boundary; ADR-0003 is the landmark catalog.
+- [docs/adr/](docs/adr/): decisions. ADR-0001 is the debug Demo boundary; ADR-0003 is the landmark catalog; ADR-0004 is the pixel art direction.
 - [docs/test-results.md](docs/test-results.md): what was actually verified, and on which device.
 
 **Always load the `tilas` skill.** Its rules override generic skill advice.

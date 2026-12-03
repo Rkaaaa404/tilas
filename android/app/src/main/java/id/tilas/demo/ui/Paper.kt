@@ -162,13 +162,3 @@ fun DrawScope.drawPixels(grid: List<String>, cell: Float, origin: Offset, mono: 
     }
 }
 
-/** Shared fantasy postal beacon; category remains visible before capture. */
-@Composable fun PixelStandee(sprite: String, captured: Boolean, modifier: Modifier = Modifier, tilt: Float = 0f, dark: Boolean = false) {
-    val resources = LocalContext.current.resources
-    val art = landmarkArtResource(sprite)
-    val base = remember(resources, art) { BitmapFactory.decodeResource(resources, art) }
-    val image = remember(base, sprite, captured, dark) {
-        fantasyLandmarkBitmap(base, sprite, captured, selected = false, fogged = dark).asImageBitmap()
-    }
-    Image(image, contentDescription = null, modifier = modifier.rotate(tilt))
-}

@@ -36,7 +36,7 @@ Each capture lifts the fog of its kecamatan. Cards live in the **Album** (Room) 
 3. **Three sensors drive gameplay:**
    - GPS: `ArrivalGate` needs 2 fresh fixes within the radius at ≤25 m accuracy.
    - Camera: the observation photo and the AR envelope (SceneView 2.3.3).
-   - Accelerometer: `ShakeDetector`, a 3-peak trigger.
+   - Accelerometer: `ShakeDetector`, three separate shakes (each needs a calm gap before the next).
    
    Each one changes the game state; none is decoration.
 4. **Arrival is latched.** Once `ARRIVED` is in Room, GPS drift or a restart does not relock the letter. Distance and boundary math are pure functions with tests.

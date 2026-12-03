@@ -27,6 +27,7 @@ import okhttp3.Cache
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
@@ -63,15 +64,15 @@ private object MapNetworking {
 }
 
 private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
-private const val MAP_TILT = 60.0
 const val HOME_ZOOM = 14.4
 const val FOCUS_ZOOM = 16.4
 
 /** Where the camera should go next; a new [nonce] re-triggers the same target. */
 data class CameraRequest(val target: GeoPoint, val zoom: Double, val nonce: Long = System.nanoTime())
 
+/** Three looks per landmark: captured, open, or silhouette (uncaptured in fog and not selected). */
 private fun iconId(l: Landmark, captured: Boolean, selected: Boolean, fogged: Boolean) =
-    "lm-${l.sprite}-${if (captured) "c" else "u"}-${if (selected) "s" else "n"}-${if (fogged) "f" else "o"}"
+    "lm-${l.id}-${if (captured) "c" else if (fogged && !selected) "f" else "o"}"
 
 private fun ring(center: GeoPoint, radiusM: Double): String {
     val dLat = radiusM / 111_320.0
@@ -87,7 +88,9 @@ private fun playerBitmap(context: Context): Bitmap {
 }
 
 /**
- * The home map: OpenFreeMap vector tiles restyled as a paper diorama, tilted 60° with extruded paper blocks.
+ * The home map: OpenFreeMap vector tiles restyled as a paper diorama with extruded paper blocks. Zoom drives the tilt
+ * ([MapTilt]: 2.5D far out, 3D close in); two-finger tilt is off, rotation stays. The camera stays over Surabaya and
+ * a paper mask covers everything outside the city.
  * Halimun fog covers every kecamatan without a capture; landmarks stand on it as pixel standees.
  * Fog and standees are local GeoJSON, so the map stays playable when tiles cannot load.
  */
@@ -130,8 +133,15 @@ fun DioramaMap(
     LaunchedEffect(mapView) {
         mapView.getMapAsync { m ->
             val home = content.catalog.center.let { LatLng(it.lat, it.lon) }
-            m.cameraPosition = CameraPosition.Builder().target(home).zoom(HOME_ZOOM).tilt(MAP_TILT).bearing(-12.0).build()
-            m.setMinZoomPreference(11.0); m.setMaxZoomPreference(18.5)
+            m.cameraPosition = CameraPosition.Builder().target(home).zoom(HOME_ZOOM).tilt(MapTilt.forZoom(HOME_ZOOM)).bearing(-12.0).build()
+            m.setMinZoomPreference(11.5); m.setMaxZoomPreference(18.5)
+            m.setLatLngBoundsForCameraTarget(content.regions.bounds.let { (sw, ne) -> LatLngBounds.from(ne.lat, ne.lon, sw.lat, sw.lon) })
+            m.uiSettings.isTiltGesturesEnabled = false
+            // Follow the zoom with the pitch; skip tiny differences so the camera is not nudged every frame.
+            m.addOnCameraMoveListener {
+                val want = MapTilt.forZoom(m.cameraPosition.zoom)
+                if (kotlin.math.abs(m.cameraPosition.tilt - want) > 0.5) m.moveCamera(CameraUpdateFactory.tiltTo(want))
+            }
             m.uiSettings.isAttributionEnabled = false
             m.uiSettings.isLogoEnabled = false
             m.uiSettings.isCompassEnabled = false
@@ -145,17 +155,23 @@ fun DioramaMap(
                 centerRegion(content.regions.at(GeoPoint(t.latitude, t.longitude)))
             }
             m.setStyle(Style.Builder().fromJson(context.assets.open("maps/tilas-postal.json").bufferedReader().use { it.readText() })) { ready ->
-                content.catalog.landmarks.distinctBy { it.sprite }.forEach { l ->
-                    val beacon = BitmapFactory.decodeResource(context.resources, landmarkArtResource(l.sprite))
-                    for (c in listOf(false, true)) for (s in listOf(false, true)) for (f in listOf(false, true))
-                        ready.addImage(iconId(l, c, s, f), fantasyLandmarkBitmap(beacon, l.sprite, c, s, f), false)
-                    beacon.recycle()
+                content.catalog.landmarks.forEach { l ->
+                    val sprite = LandmarkSprites.of(context, l)
+                    ready.addImage(iconId(l, true, false, false), landmarkIcon(sprite, captured = true, fogged = false, scale = 3), false)
+                    ready.addImage(iconId(l, false, false, false), landmarkIcon(sprite, captured = false, fogged = false, scale = 3), false)
+                    ready.addImage(iconId(l, false, false, true), landmarkIcon(sprite, captured = false, fogged = true, scale = 3), false)
                 }
                 ready.addImage("player", playerBitmap(context), false)
                 ready.addSource(GeoJsonSource("kecamatan", content.regions.geoJson))
-                ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor("#DCE3DD"), fillOpacity(0.38f)))
-                ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor("#20333D"), lineOpacity(0.3f), lineWidth(1.2f), lineDasharray(arrayOf(3f, 2f))))
-                ready.addLayer(LineLayer("clear-edge", "kecamatan").withProperties(lineColor("#49766B"), lineOpacity(0.9f), lineWidth(3f)))
+                ready.addSource(GeoJsonSource("outside", context.assets.open("maps/surabaya-mask.geojson").bufferedReader().use { it.readText() }))
+                ready.addLayer(FillLayer("outside-paper", "outside").withProperties(fillColor("#EFE6D2"), fillOpacity(0.97f)))
+                ready.addLayer(LineLayer("outside-edge", "outside").withProperties(lineColor("#20333D"), lineOpacity(0.45f), lineWidth(2f)))
+                val fog = RegionLook.FOGGED; val open = RegionLook.UNLOCKED
+                ready.addLayer(FillLayer("clear-fill", "kecamatan").withProperties(fillColor(open.fill), fillOpacity(open.fillOpacity)))
+                ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor(fog.fill), fillOpacity(fog.fillOpacity)))
+                ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor(fog.line), lineOpacity(0.6f), lineWidth(fog.lineWidth), lineDasharray(arrayOf(3f, 2f))))
+                ready.addLayer(LineLayer("clear-halo", "kecamatan").withProperties(lineColor("#FFFAEE"), lineOpacity(0.85f), lineWidth(RegionLook.HALO_WIDTH)))
+                ready.addLayer(LineLayer("clear-edge", "kecamatan").withProperties(lineColor(open.line), lineWidth(open.lineWidth)))
                 ready.addSource(GeoJsonSource("unlock-ring", EMPTY))
                 ready.addLayer(FillLayer("ring-fill", "unlock-ring").withProperties(fillColor("#A23A35"), fillOpacity(0.12f)))
                 ready.addLayer(LineLayer("ring-line", "unlock-ring").withProperties(lineColor("#A23A35"), lineWidth(2.5f), lineDasharray(arrayOf(2f, 1.5f))))
@@ -167,7 +183,9 @@ fun DioramaMap(
                 ready.addLayer(SymbolLayer("landmarks", "landmark-points").withProperties(
                     iconImage(Expression.get("icon")), iconAnchor("bottom"), iconAllowOverlap(true), iconIgnorePlacement(true),
                     iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT), symbolSortKey(Expression.get("z")),
-                    iconSize(Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.55f), Expression.stop(15, 0.85f), Expression.stop(17, 1.1f)))))
+                    iconSize(Expression.product(
+                        Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.5f), Expression.stop(15, 0.9f), Expression.stop(17, 1.35f)),
+                        Expression.switchCase(Expression.get("sel"), Expression.literal(1.3f), Expression.literal(1f))))))
                 style = ready; map = m
             }
         }
@@ -179,12 +197,14 @@ fun DioramaMap(
         s.getLayerAs<FillLayer>("fog-fill")?.setFilter(Expression.`in`(Expression.get("id"), ids))
         s.getLayerAs<LineLayer>("fog-edge")?.setFilter(Expression.`in`(Expression.get("id"), ids))
         s.getLayerAs<LineLayer>("clear-edge")?.setFilter(Expression.`in`(Expression.get("id"), clear))
+        s.getLayerAs<LineLayer>("clear-halo")?.setFilter(Expression.`in`(Expression.get("id"), clear))
+        s.getLayerAs<FillLayer>("clear-fill")?.setFilter(Expression.`in`(Expression.get("id"), clear))
     }
     LaunchedEffect(captured, selected, fogged, style) {
         val s = style ?: return@LaunchedEffect
         val features = content.catalog.landmarks.joinToString(",") { l ->
             val sel = l.id == selected
-            """{"type":"Feature","properties":{"id":"${l.id}","icon":"${iconId(l, l.id in captured, sel, l.kecamatanId in fogged)}","z":${if (sel) 2 else if (l.id in captured) 1 else 0}},""" +
+            """{"type":"Feature","properties":{"id":"${l.id}","icon":"${iconId(l, l.id in captured, sel, l.kecamatanId in fogged)}","sel":$sel,"z":${if (sel) 2 else if (l.id in captured) 1 else 0}},""" +
                 """"geometry":{"type":"Point","coordinates":[${l.point.lon},${l.point.lat}]}}"""
         }
         s.getSourceAs<GeoJsonSource>("landmark-points")?.setGeoJson("""{"type":"FeatureCollection","features":[$features]}""")
@@ -197,7 +217,7 @@ fun DioramaMap(
         val m = map ?: return@LaunchedEffect
         val c = camera ?: return@LaunchedEffect
         m.animateCamera(CameraUpdateFactory.newCameraPosition(CameraPosition.Builder().target(LatLng(c.target.lat, c.target.lon))
-            .zoom(c.zoom).tilt(MAP_TILT).bearing(m.cameraPosition.bearing).build()), 900)
+            .zoom(c.zoom).tilt(MapTilt.forZoom(c.zoom)).bearing(m.cameraPosition.bearing).build()), 900)
     }
     Box(modifier) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())

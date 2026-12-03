@@ -2,33 +2,41 @@ package id.tilas.demo
 
 import kotlin.math.sqrt
 
-/** One event per armed screen. Peaks need a low valley, spacing, and a short time window. */
+/**
+ * Counts three separate shakes, like a Pokéball wobbling three times. A shake is a burst of motion with at least one
+ * peak ≥ 14 m/s²; continuous shaking stays one burst until the phone is calm (< 7 m/s²) for [CALM_MS].
+ * The third shake disarms the detector until [arm] is called again.
+ */
 class ShakeDetector(private val linearSensor: Boolean = false) {
     private var armed = false
-    private var high = false
-    private val peaks = ArrayDeque<Long>()
+    private var burst = false
+    private var lastActiveMs = 0L
     private val gravity = FloatArray(3)
     private var gravityInitialized = false
-    var peakCount: Int = 0; private set
-    fun arm() { armed = true; high = false; peaks.clear(); peakCount = 0; gravityInitialized = false }
+    var count: Int = 0; private set
+    fun arm() { armed = true; burst = false; count = 0; gravityInitialized = false }
     fun disarm() { armed = false }
-    fun sample(x: Float, y: Float, z: Float, timeMs: Long): Boolean {
-        if (!armed || !x.isFinite() || !y.isFinite() || !z.isFinite()) return false
+
+    /** Returns the new shake count (1..[SHAKES]) when this sample starts a shake, otherwise 0. */
+    fun sample(x: Float, y: Float, z: Float, timeMs: Long): Int {
+        if (!armed || !x.isFinite() || !y.isFinite() || !z.isFinite()) return 0
         val values = floatArrayOf(x, y, z)
         if (!linearSensor) {
-            if (!gravityInitialized) { values.copyInto(gravity); gravityInitialized = true; return false }
+            if (!gravityInitialized) { values.copyInto(gravity); gravityInitialized = true; return 0 }
             for (i in 0..2) { gravity[i] = 0.8f * gravity[i] + 0.2f * values[i]; values[i] -= gravity[i] }
         }
         val magnitude = sqrt(values.sumOf { (it * it).toDouble() })
-        if (magnitude < 7.0) high = false
-        if (magnitude < 14.0 || high) return false
-        high = true
-        while (peaks.isNotEmpty() && timeMs - peaks.first() > 1200) peaks.removeFirst()
-        if (peaks.isNotEmpty() && timeMs - peaks.last() < 180) return false
-        peaks.addLast(timeMs)
-        peakCount = peaks.size
-        if (peaks.size < 3) return false
-        armed = false
-        return true
+        if (burst && timeMs - lastActiveMs >= CALM_MS) burst = false
+        if (magnitude >= 7.0) lastActiveMs = timeMs
+        if (magnitude < 14.0 || burst) return 0
+        burst = true
+        count++
+        if (count >= SHAKES) armed = false
+        return count
+    }
+
+    companion object {
+        const val SHAKES = 3
+        const val CALM_MS = 250L
     }
 }

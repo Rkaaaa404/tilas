@@ -33,8 +33,8 @@ Outdoors in daylight, one-handed, walking, often on mid-range Android phones wit
 
 ## Brand Commitments
 
-- **Target art direction (user steering, 3 Dec 2026): pastel stylized 3D / postal heritage.** World characters and major interactive props should have real volume, rounded readable silhouettes, matte surfaces and restrained detail. UI and postcards remain 2D. Preserve warm paper backgrounds and readable dark text; use softer cream, sage, muted terracotta and pale gold on world materials. Avoid glossy realistic metals and saturated painted assets that clash with the UI.
-- **Implementation status:** the current map has 3D building extrusions, but character and landmark PNGs remain 2D billboards. Generated illustrations are interim assets/reference, not completion of the 3D target. The old 32–64px sprite direction is superseded for new world art. Validate one actual 3D character and one prop in runtime before producing a full family; retain the playable 2D fallback.
+- **Art direction: full pixel art** ([ADR-0004](docs/adr/0004-pixel-art-direction.md), 3 Dec 2026; replaces the short-lived pastel 3D direction). Every landmark has its own pixel sprite (`content/sprites/landmarks/`), the Penjaga and Burung Pos are pixel sprites, and uncaptured landmarks under fog show as stone silhouettes. Sprites are scaled by whole pixels with no filtering.
+- **Implementation status:** the map keeps its paper 3D building extrusions and tilts with zoom; landmarks, characters and the AR sender are flat pixel billboards by design.
 - Existing accessible UI palette (do not lighten text merely to make it pastel):
   - **Paper Cream (`#F4E8CE`)**
   - **Deep Ink (`#20333D`)**

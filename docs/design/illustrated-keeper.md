@@ -1,5 +1,8 @@
 # Illustrated Penjaga — 2026-12-02
 
+> **Digantikan (3 Desember 2026)** oleh [ADR-0004](../adr/0004-pixel-art-direction.md): aset dunia kembali ke pixel art. Dokumen ini disimpan sebagai riwayat.
+
+
 The user's physical AR screenshot showed the old code-grid Penjaga, not the generated map art. This change replaces that character input in EnvelopeScene, the 2D fallback and DialogueScreen with keeper_halimun.png. Shared neutral delivery pose for all keepers; individual keeper identities and dialogue moods do not yet have separate illustrations. The postcard-map miniatures are unchanged.
 
 Original fantasy postal lantern spirit, not a real person or religious figure. Built-in imagegen prompt: full-body friendly lantern courier, sculptural painted volume, teal helmet/tunic, terracotta cape, gold ornament, leather satchel, gloves offering sealed letter, boots, upper-left lighting, transparent background; no text, Pokémon imagery, pixel grid or religious symbols. A follow-up edit preserved the design and removed exterior halo/background. Both generated sources are retained in art/source/keeper-generated.png and keeper-cutout-generated.png. Selected cutout verified over checkerboard.

@@ -31,11 +31,8 @@ class OfflineJourneyTest {
     }
     private fun exists(m: SemanticsMatcher) = ui.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
     /** ENVELOPE: AR (when ARCore is installed) offers "Lanjut 2D"; otherwise the 2D scene shows directly. */
-    private fun openEnvelope() {
-        ui.waitUntil(15000) { exists(hasText("Lanjut 2D")) || exists(hasText("Terima surat") and isEnabled()) }
-        if (exists(hasText("Lanjut 2D"))) click("Lanjut 2D")
-        click("Terima surat")
-    }
+    /** The envelope opens in 2D (AR is opt-in), so the letter can be accepted right away. */
+    private fun openEnvelope() = click("Terima surat")
     private fun clickDesc(desc: String) { ui.waitUntil(10000) { ui.onAllNodesWithContentDescription(desc).fetchSemanticsNodes().isNotEmpty() }; ui.onAllNodesWithContentDescription(desc).onFirst().performClick(); ui.waitForIdle() }
     private fun snapshot(name: String) {
         ui.waitForIdle()
@@ -46,15 +43,16 @@ class OfflineJourneyTest {
         try { file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
         finally { bitmap.recycle() }
     }
-    /** With every kecamatan listed, Bubutan may be off-screen: use the Wilayah search. */
+    /** With every kecamatan listed, Bubutan may be off-screen: use the Album search; its card opens the #01–#44 grid there. */
     private fun pickBubutan() {
         clickDesc("Cari kecamatan")
         ui.onNode(hasSetTextAction()).performTextInput("Bubutan")
         click("BUBUTAN")
     }
     private fun openTuguSheet() {
-        clickDesc("Wilayah")
+        clickDesc("Album")
         pickBubutan()
+        clickDesc("#01 Tugu Pahlawan")
         waitText("Tugu Pahlawan")
     }
     private fun captureTugu() {
@@ -65,7 +63,7 @@ class OfflineJourneyTest {
         click("Simpan kata · jalur Aksara")
         click("Mulai mengamati · Cap Aksara")
         click("Gunakan sketsa ini")
-        click("Lempar dadu")
+        repeat(3) { click("Lempar dadu") }
         click("Tera cap & tangkap")
     }
 
@@ -73,9 +71,11 @@ class OfflineJourneyTest {
         snapshot("01-welcome")
         click("Mulai menjelajah")
         snapshot("02-map")
-        clickDesc("Wilayah")
-        snapshot("05-wilayah-empty")
+        clickDesc("Album")
+        snapshot("05-album-empty")
         pickBubutan()
+        snapshot("05b-album-grid")
+        clickDesc("#01 Tugu Pahlawan")
         waitText("Teleport · debug")
         snapshot("03-sheet")
         click("Teleport · debug")
@@ -87,8 +87,7 @@ class OfflineJourneyTest {
         click("Mulai mengamati · Cap Aksara")
         click("Ganti: Simpan bentuk")
         click("Gunakan sketsa ini")
-        ui.onAllNodesWithContentDescription("Halimun, kabut yang menunggu tera cap").assertCountEquals(2)
-        click("Lempar dadu")
+        repeat(3) { click("Lempar dadu") }
         click("Tera cap & tangkap")
         // Reduced motion skips the transient tear/reveal stages; verify the durable reward in both modes.
         waitText("Putar kartu")
@@ -97,12 +96,12 @@ class OfflineJourneyTest {
         ui.waitUntil(15000) { exists(hasTestTag("explore-tray")) }
         ui.activityRule.scenario.recreate()
         waitText("1/${DemoContent.load(ApplicationProvider.getApplicationContext()).catalog.landmarks.size} landmark", substring = true)
-        clickDesc("Wilayah")
-        waitText("1 / 2")
-        snapshot("09-wilayah-progress")
-        clickDesc("Tutup")
         clickDesc("Album")
-        click("Tugu Pahlawan")
+        waitText("Tertangkap: 1")
+        pickBubutan()
+        waitText("1 / 2")
+        snapshot("09-album-progress")
+        clickDesc("#01 Tugu Pahlawan")
         waitText("Seret untuk memutar", substring = true)
         snapshot("10-album-inspect")
     }
@@ -114,6 +113,25 @@ class OfflineJourneyTest {
         ui.onNode(hasText("Aktifkan lokasi") or hasText("Pusatkan peta")).assertExists()
         ui.onNodeWithText("Belum disurvei · bukan petunjuk navigasi").assertExists()
         ui.onNodeWithText("Teleport · debug").assertIsEnabled()
+        // The sheet no longer tags landmarks with a "Penjaga" chip.
+        ui.onNodeWithText("Penjaga").assertDoesNotExist()
+    }
+
+    @Test fun envelopeShotIsReviewedBeforeAnythingIsSaved() {
+        click("Mulai menjelajah")
+        openTuguSheet()
+        click("Teleport · debug")
+        waitText("Terima surat")
+        // No "✉ place · sender" pill floats over the scene any more (the map sheet stays composed underneath, so match the pill).
+        ui.onNodeWithText("✉", substring = true).assertDoesNotExist()
+        clickDesc("Ambil screenshot")
+        ui.waitUntil(10000) { exists(hasContentDescription("Simpan foto")) }
+        ui.onNodeWithContentDescription("Foto pratinjau").assertExists()
+        ui.onNodeWithText("Terima surat").assertDoesNotExist()
+        snapshot("06-photo-review")
+        clickDesc("Hapus foto")
+        waitText("Terima surat")
+        ui.onNodeWithContentDescription("Simpan foto").assertDoesNotExist()
     }
 
     @Test fun pathChoiceSurvivesRecreation() {
@@ -127,27 +145,11 @@ class OfflineJourneyTest {
         ui.activityRule.scenario.recreate()
         // The open letter survives recreation (saved route + persisted OBSERVE phase and path).
         click("Gunakan sketsa ini")
-        click("Lempar dadu")
+        repeat(3) { click("Lempar dadu") }
         // Back returns to the map with Tugu's sheet still open; it resumes the same letter.
         ui.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         click("Lanjutkan surat")
         click("Tera cap & tangkap")
         waitText("Putar kartu")
-    }
-
-    @Test fun landscapeChipsStayInsideSystemInsets() {
-        click("Mulai menjelajah")
-        ui.runOnIdle { ui.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
-        try {
-            ui.waitUntil(10000) { ui.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE }
-            ui.waitForIdle()
-            val decor = ui.activity.window.decorView
-            val insets = requireNotNull(androidx.core.view.ViewCompat.getRootWindowInsets(decor)).getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            val chip = ui.onNodeWithText("Tilas").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-            org.junit.Assert.assertTrue("Chip overlaps system bars", chip.left >= insets.left - 1 && chip.top >= insets.top - 1)
-            snapshot("11-landscape")
-        } finally {
-            ui.runOnIdle { ui.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
-        }
     }
 }

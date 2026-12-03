@@ -60,7 +60,7 @@ flowchart TD
     B -- Ya --> C["3. ENVELOPE (Amplop & Pertemuan AR/2D)<br/>Sprite tokoh + Burung Pos & Narasi AI (Text-Only)"]
     C --> D["4. OBSERVE (Pengamatan Kamera / Sketsa)<br/>Pilih jalur (Aksara / Bentuk) & foto objek nyata"]
     D --> E["Verifikasi On-Device (0 Token AI):<br/>OCR / Edge Density + Kecerahan & Ketajaman<br/>Lulus tajam -> +1 Bonus Dadu + hapus EXIF + compress"]
-    E --> F["5. STAMP (Tera Cap / Akselerometer)<br/>Kocok HP (3 puncak) atau ketuk tombol untuk undi dadu Cap Pos"]
+    E --> F["5. STAMP (Tera Cap / Akselerometer)<br/>Kocok HP 3 kali terpisah (atau ketuk 3 kali), dadu berputar, lalu Tercap!"]
     F --> G["Server / Rules hitung angka dadu + bonus -> Rarity Cap:<br/>1-2 Perunggu (Terbalik) | 3-4 Perak (Rapi) | 5-6 Emas (Sayap)"]
     G --> H["6. CARD (Kartu Pos, Album Room & Papan Arsip)<br/>Long-press Haptic Stamp, render kartu + watermark + cap (<=50KB),<br/>balik kartu 2 sisi, simpan ke Room & unggah ke Papan Arsip Bersama"]
     H --> A
@@ -73,7 +73,7 @@ Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([de
 - **Peta sebagai beranda.** Peta MapLibre layar penuh menampilkan landmark: siluet abu-abu saat terkunci, sprite pixel-art berwarna setelah tertangkap. Kecamatan yang belum dijelajah ditutup **Kabut Halimun**.
 - **Satu surat per landmark.** `MAP`/`ARRIVED` berlaku per landmark. Tiba di radius (`ArrivalGate`) membuka layar amplop (`ENVELOPE`, AR atau 2D), lalu **dialog VN**.
 - **Tangkap = menyelesaikan `CARD`.** Kartu pos landmark itu masuk Album, landmark berstatus tertangkap (diturunkan dari kartu, tanpa flag terpisah), dan kabut kecamatan tersibak.
-- **Menu Wilayah:** 31 kecamatan dengan progres `x/y landmark` dan koleksi sprite + cap.
+- **Album (Wilayah + Album digabung):** 31 kartu kecamatan dengan progres `x/y landmark`; tiap kartu membuka grid bersambung #01–#44 dengan judul kecamatan. Navigasi bawah: Pusatkan peta · Album. Setelah tangkap, layar **Terdaftar di Album** menampilkan sprite dan nomornya.
 - **Narator:** Burung Pos di semua landmark, Penjaga orisinal di 2–3 landmark unggulan. Teks dialog berasal dari berkas lokal; AI text-only opsional dengan fallback.
 - **Katalog Demo:** koordinat landmark dari snapshot OSM (belum disurvei, khusus build debug) dan batas 31 kecamatan dari snapshot OSM (relasi administratif kecamatan) ([ADR-0003](adr/0003-landmark-catalog-and-regions.md)).
 - **Momen tangkap layar penuh:** kabut tersobek, lalu kartu muncul dengan sinar dan hentakan cap, lalu kartu bisa diputar 3D (seret ke segala arah, ketuk dua kali untuk membalik).
@@ -81,9 +81,9 @@ Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([de
 - Aturan tetap tidak berubah: hasil live diputuskan server, tidak ada kunci di APK, pedoman budaya.
 
 ### Detail Setiap Tahap & Interaksi
-1. **Peta (`MAP`):** Pemain memilih landmark di peta diorama (atau lewat Menu Wilayah), melihat jarak aktual, catatan akses, dan pintu ke **Papan Arsip Bersama** landmark tersebut.
+1. **Peta (`MAP`):** Pemain memilih landmark di peta diorama (atau lewat Album). Peta hanya Surabaya: kamera dibatasi ke kotak kota dan area luar ditutup kertas. Kemiringan mengikuti zoom (`MapTilt`: zoom 12 → 20° ala 2.5D, 14 → 40°, ≥16 → 60° 3D); miring dua jari dimatikan, rotasi tetap. Pemain melihat jarak aktual, catatan akses, dan pintu ke **Papan Arsip Bersama** landmark tersebut.
 2. **Validasi Kedatangan (`ARRIVED`):** `ArrivalGate` memvalidasi dua pembacaan GPS segar berurutan di dalam radius `50 m` dengan akurasi `≤ 25 m`. Setelah status `ARRIVED` tersimpan di Room, keluar dari radius atau me-restart aplikasi tidak mengunci ulang surat tersebut.
-3. **Amplop & Pertemuan AR (`ENVELOPE`):** Membuka amplop dan menempatkan sprite billboard 2D dengan bayangan elips di lantai nyata (ARCore/SceneView). Bila bidang tidak terdeteksi atau perangkat tidak mendukung ARCore, tombol **"Lanjut 2D"** menampilkan sprite di atas kamera/ilustrasi dengan aset yang sama. Setelah adegan ini, **dialog VN** (potret Burung Pos/Penjaga, teks mesin ketik, pilihan) membawakan pengantar dan berujung pada jalur pengamatan. Narator AI text-only opsional di mode live.
+3. **Amplop & Pertemuan AR (`ENVELOPE`):** Membuka amplop dan menempatkan sprite billboard 2D dengan bayangan elips di lantai nyata (ARCore/SceneView). Adegan dibuka dalam mode 2D (latar pixel); AR bersifat opsional lewat switch **AR** (ala Pokémon GO), lengkap dengan tombol screenshot. Bila perangkat tidak mendukung ARCore atau izin kamera ditolak, switch kembali mati dan sprite tetap tampil di 2D dengan aset yang sama. Setelah adegan ini, **dialog VN** (potret Burung Pos/Penjaga, teks mesin ketik, pilihan) membawakan pengantar dan berujung pada jalur pengamatan. Narator AI text-only opsional di mode live.
 4. **Pengamatan On-Device & Watermark (`OBSERVE`):**
    - Pemain memilih satu dari dua sudut pandang pengamatan pada bab tersebut, lalu memotret objek dengan `CameraX`.
    - **Verifikasi On-Device (Tanpa LLM Vision / 0 Token AI):**
@@ -93,7 +93,7 @@ Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([de
    - **Batas kepercayaan:** `qualityTier` ditentukan oleh HP. Server hanya memvalidasi bentuk data dan membatasi hasil maksimal 6; server tidak dapat memverifikasi foto. Bonus +1 tidak diklaim anti-curang.
    - **Fallback Sketsa:** Jika kamera ditolak, kondisi gelap di malam hari, atau pemain memilih mode sketsa offline, pemain menggunakan ilustrasi sketsa bab (`evidenceKind = "sketch"`, tanpa bonus dadu +1).
 5. **Tera Cap & Tingkat Kelangkaan (`STAMP`):**
-   - Kabut *Halimun* menyelimuti kolom prangko. Pemain **mengocok ponsel** (`ShakeDetector`: 3 puncak `≥ 14 m/s²`, lembah `< 7 m/s²`, jarak antarpuncak `≥ 180 ms` dalam jendela `1.2 detik`) atau mengetuk tombol **"Lempar dadu"**.
+   - Kabut *Halimun* menyelimuti kolom prangko. Pemain **mengocok ponsel** (`ShakeDetector`: 3 kocokan terpisah; satu kocokan = ledakan gerak dengan puncak `≥ 14 m/s²`, dan kocokan berikutnya baru dihitung setelah HP tenang `< 7 m/s²` selama `250 ms`) atau mengetuk tombol **"Lempar dadu"** tiga kali. Tiap kocokan bergetar makin kuat; setelah yang ketiga dadu berputar ±1,2 detik dan mendarat di hasil.
    - Angka akhir (`1..6`, setelah ditambah bonus +1 dari foto pengamatan yang tajam, maksimal 6) menentukan **Tier Kelangkaan (*Rarity*) Cap Pos**:
      - 🎲 **1–2 → Perunggu (`Terbalik + panah`):** Cap miring jenaka karena gangguan kabut.
      - 🎲 **3–4 → Perak (`Rapi`):** Cap pos standar kurir Lelana.
@@ -177,7 +177,7 @@ Setiap anggota memiliki file secara utuh, sehingga keduanya hanya bergantung sat
 - **Data lokal:** Room schema v2 + migrasi non-destruktif, `GameRepository`/`GameDao` multi-bab, sakelar mode Demo/live. Hanya A yang mengubah `Database.kt`, `GameRepository.kt`, `GameViewModel.kt`, dan navigasi `MainActivity.kt` (termasuk titik panggil layar milik B).
 - **Pengamatan:** layar `CameraX` (`OBSERVE`), alur izin kamera, fallback sketsa.
 - **Verifikasi on-device** sebagai fungsi murni dengan TDD: kecerahan, Laplacian (blur), Sobel edge density (+ rasio tepi vertikal opsional); ML Kit OCR (model bundled) untuk jalur Aksara; hapus EXIF dan kompresi foto.
-- **Adegan AR/2D** (paket `ar/`): sprite billboard SceneView + bayangan lantai, fallback "Lanjut 2D", animasi flipbook yang membaca sprite sheet dari B.
+- **Adegan AR/2D** (paket `ar/`): sprite billboard SceneView + bayangan lantai, mode 2D bawaan + switch AR + screenshot, animasi flipbook yang membaca sprite sheet dari B.
 - **Interaksi Kartu Pos:** long-press *Haptic Stamp*, balik kartu 2 sisi, Album, panorama 2 kartu (gambar kartu dari renderer B).
 - **Lapangan & perangkat:** survei lapangan (pengukuran GPS dan titik berdiri), tuning ambang kocokan, uji `ArrivalGate`, uji AR dan kamera di HP fisik bernama, smoke test force-stop, pindai APK untuk kunci API.
 
@@ -227,7 +227,7 @@ Setiap anggota memiliki file secara utuh, sehingga keduanya hanya bergantung sat
 |---|---|
 | Posisi di luar radius, lokasi kedaluwarsa, atau akurasi `> 25 m` | Surat belum terbuka; panel menjelaskan status (`Menunggu posisi lebih akurat` / `Di luar radius`); Demo & Album tetap bisa diakses. |
 | Dua pembacaan GPS valid di dalam radius `≤ 50 m` | Fase berpindah ke `ARRIVED` dan tersimpan di Room; goyangan sinyal berikutnya tidak mengunci ulang surat. |
-| Berjalan biasa atau satu benturan vs 3 puncak kocokan pada fase `STAMP` | Jalan/benturan tunggal diabaikan; 3 puncak kocokan atau tombol ketuk memicu tepat 1 lemparan dadu idempoten. |
+| Berjalan biasa, satu benturan, atau kocokan terus-menerus vs 3 kocokan terpisah pada fase `STAMP` | Jalan diabaikan; kocokan terus-menerus = 1 kocokan; 3 kocokan terpisah (atau 3 ketukan) memicu tepat 1 lemparan dadu idempoten. |
 | Foto gelap/blur vs foto tajam sesuai jalur (*Aksara* OCR / *Bentuk* Edge) | Foto gelap/blur diminta ambil ulang atau fallback sketsa; foto tajam memberi bonus +1 dadu dan dihapus EXIF-nya. Kartu akhir dirender dengan watermark Tilas + cap dan dikompresi `≤ 50 KB`. |
 | Mode live tanpa koneksi di fase `STAMP` | Aplikasi tetap di `STAMP` dengan pesan butuh koneksi dan tombol coba lagi; tidak ada angka dadu lokal ([ADR-0002](adr/0002-live-outcomes-require-network.md)). |
 | AR tidak mendeteksi lantai atau izin kamera ditolak | Tombol fallback 2D / jalur sketsa berfungsi mulus tanpa crash. |

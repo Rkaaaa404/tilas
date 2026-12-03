@@ -16,6 +16,11 @@ class Regions(val list: List<Region>, val geoJson: String) {
     private val byId = list.associateBy { it.id }
     operator fun get(id: String) = byId[id]
     fun at(p: GeoPoint) = list.firstOrNull { it.contains(p) }
+    /** South-west and north-east corners around every kecamatan. */
+    val bounds: Pair<GeoPoint, GeoPoint> by lazy {
+        val pts = list.flatMap { it.rings.flatten() }
+        GeoPoint(pts.minOf { it.lat }, pts.minOf { it.lon }) to GeoPoint(pts.maxOf { it.lat }, pts.maxOf { it.lon })
+    }
 
     companion object {
         fun parse(json: String): Regions {

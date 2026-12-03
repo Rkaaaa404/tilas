@@ -38,7 +38,7 @@ Bab saat ini:
 | `lat`, `lon`, `radiusM` | Titik dan radius (default 50, rentang 10–150) |
 | `kecamatanId` | Kecamatan yang memuat titik |
 | `category` | `monumen` \| `museum` \| `gedung` \| `jembatan` \| `taman` \| `kapal` \| `stasiun` \| `stadion` \| `pasar` \| `air` \| `menara` |
-| `spriteId` | Kunci sprite pixel; kosong berarti sprite kategori, mis. `garuda` |
+| `spriteId` | Kunci sprite kategori cadangan; kosong berarti kategori, mis. `garuda`. Sprite utama adalah `content/sprites/landmarks/<id>.png` ([ADR-0004](adr/0004-pixel-art-direction.md)) |
 | `keeperId` | Penjaga (nullable; null berarti Burung Pos saja) |
 | `dialogueId`, `chapterId` | Dialog VN dan bab template |
 | `blurb` | Satu kalimat netral |
@@ -80,7 +80,7 @@ Sheet 96×32 (tiga frame 32×32), alpha cutout, baseline 30, filter nearest. Man
 
 Kosong sampai survei. Divalidasi oleh `SurveyCatalog` (batas kota, metadata survei, alias tidak ambigu) sebelum titik boleh terbit.
 
-## Progres lokal (Room v3, sudah berjalan)
+## Progres lokal (Room v4, sudah berjalan)
 
 Skema diekspor di `android/app/schemas`. Database Demo: `tilas-demo.db`, hanya untuk build debug.
 
@@ -93,6 +93,7 @@ Skema diekspor di `android/app/schemas`. Database Demo: `tilas-demo.db`, hanya u
 - `id`, `encounterId`, `mode`, `chapterId`, `path`
 - `stampVariant`, `evidenceKind`, `observation`, `createdAt` (epoch ms)
 - v3: `imagePath` (kartu JPEG ≤50 KB di `filesDir/cards`), `archiveState` (`NONE` \| `PENDING` \| `SHARED` \| `DECLINED`, default `NONE`), `archiveId`
+- v4: `note` (TEXT, null = tanpa catatan): catatan pemain di sisi belakang kartu, dirapikan `CardNote.clean` (satu baris, ≤140 karakter, kosong menghapus)
 
 "Tertangkap" berarti ada kartu untuk `placeId` (`GameDao.observeCaptured`). Progres kecamatan dan kabut dihitung oleh `Progress.of`, tanpa kolom status.
 

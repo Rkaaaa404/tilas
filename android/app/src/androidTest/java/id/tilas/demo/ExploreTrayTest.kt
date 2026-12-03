@@ -28,4 +28,14 @@ class ExploreTrayTest {
         ui.onNodeWithText(landmarks.first().name).assertDoesNotExist()
         ui.onNodeWithText(landmarks[1].name).assertExists()
     }
+
+    @Test fun shortAndLongNamesGiveIdenticalCards() {
+        val content = DemoContent.load(ApplicationProvider.getApplicationContext())
+        // Tugu Pahlawan (one line) next to Kantor Gubernur Jawa Timur (two lines).
+        val landmarks = listOf(content.landmark("tugu-pahlawan"), content.landmark("kantor-gubernur"))
+        ui.setContent { PostalTheme { ExploreTray(landmarks, emptySet(), null) { } } }
+        val sizes = ui.onAllNodesWithTag("tray-card").fetchSemanticsNodes().map { it.size }
+        assertEquals(2, sizes.size)
+        assertEquals(sizes[0], sizes[1])
+    }
 }

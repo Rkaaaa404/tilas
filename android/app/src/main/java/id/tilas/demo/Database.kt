@@ -42,6 +42,8 @@ data class Postcard(
     /** v3: rendered card JPEG (≤50 KB) in filesDir/cards. */
     val imagePath: String? = null,
     @ColumnInfo(defaultValue = "NONE") val archiveState: String = ArchiveState.NONE.name,
+    /** v4: the player's own note on the back ([CardNote]); null = none. */
+    val note: String? = null,
     val archiveId: String? = null
 )
 
@@ -61,9 +63,10 @@ interface GameDao {
     @Update suspend fun update(encounter: Encounter)
     @Insert suspend fun insert(card: Postcard)
     @Query("UPDATE cards SET imagePath = :path WHERE id = :id") suspend fun setImage(id: String, path: String)
+    @Query("UPDATE cards SET note = :note WHERE id = :id") suspend fun setNote(id: String, note: String?)
 }
 
-@Database(entities = [Encounter::class, Postcard::class], version = 3, exportSchema = true)
+@Database(entities = [Encounter::class, Postcard::class], version = 4, exportSchema = true)
 abstract class TilasDatabase : RoomDatabase() {
     abstract fun game(): GameDao
     companion object {
@@ -90,7 +93,11 @@ abstract class TilasDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE cards ADD COLUMN archiveId TEXT")
             }
         }
+        /** v4 lets the player write a note on a card; existing cards start without one. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) { db.execSQL("ALTER TABLE cards ADD COLUMN note TEXT") }
+        }
         fun open(context: Context, name: String = DEMO_NAME): TilasDatabase =
-            Room.databaseBuilder(context.applicationContext, TilasDatabase::class.java, name).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+            Room.databaseBuilder(context.applicationContext, TilasDatabase::class.java, name).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
     }
 }

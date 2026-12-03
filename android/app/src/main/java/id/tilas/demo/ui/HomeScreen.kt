@@ -37,7 +37,7 @@ import id.tilas.demo.*
 fun HomeScreen(
     content: DemoContent, state: GameState, selected: String?, position: PositionFix?, arrival: ArrivalStatus, busy: Boolean,
     camera: CameraRequest?, onCamera: (CameraRequest) -> Unit, onSelect: (String?) -> Unit, onFix: (PositionFix) -> Unit,
-    onTeleport: () -> Unit, onContinue: (String) -> Unit, onOpenCard: (String) -> Unit, onWilayah: () -> Unit, onAlbum: () -> Unit,
+    onTeleport: () -> Unit, onContinue: (String) -> Unit, onOpenCard: (String) -> Unit, onAlbum: () -> Unit,
     showSuggestions: Boolean = true,
 ) {
     val context = LocalContext.current
@@ -58,8 +58,7 @@ fun HomeScreen(
 
     val fogged = state.progress.filter { it.fogged }.map { it.region.id }.toSet()
     val total = content.catalog.landmarks.size
-    BoxWithConstraints(Modifier.fillMaxSize().background(Cream)) {
-        val compactMap = maxHeight < 480.dp
+    Box(Modifier.fillMaxSize().background(Cream)) {
         DioramaMap(content, fogged, state.capturedIds, selected, position, camera, onSelect, { region = it }, Modifier.fillMaxSize())
         // Cream vignette so the diorama reads as a paper sheet and the chips stay legible.
         Box(Modifier.fillMaxWidth().height(96.dp).background(Brush.verticalGradient(listOf(Cream.copy(alpha = .85f), Cream.copy(alpha = 0f)))))
@@ -79,15 +78,14 @@ fun HomeScreen(
                     color = if (p?.fogged == false) Green else FogInk, textColor = PaperWhite)
             }
         }
-        if (showSuggestions && selected == null && !compactMap) ExploreTray(content.catalog.landmarks, state.capturedIds, position,
+        if (showSuggestions && selected == null) ExploreTray(content.catalog.landmarks, state.capturedIds, position,
             Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start=16.dp, end=16.dp, bottom=96.dp)) { id ->
             onSelect(id)
             onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM))
         }
-        // Bottom bar: Wilayah · Pusatkan · Album, round paper buttons as in the frame.
+        // Bottom bar: Pusatkan (the map is home) · Album (kecamatan list and the #01–#44 grid).
         Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            RoundPaperButton("Wilayah", onClick = onWilayah) { Glyph("wilayah") }
             RoundPaperButton("Pusatkan peta", size = 64.dp, color = Red, onClick = {
                 if (!granted) askLocation()
                 onCamera(CameraRequest(position?.point ?: content.catalog.center, if (position != null) FOCUS_ZOOM else HOME_ZOOM))
@@ -122,21 +120,20 @@ private fun LandmarkSheet(
         .navigationBarsPadding().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).background(Ink.copy(alpha = .25f), RoundedCornerShape(50)))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            PixelStandee(l.sprite, captured, Modifier.size(76.dp, 92.dp), tilt = -4f)
+            PixelStandee(l, captured, Modifier.size(76.dp, 92.dp), tilt = -4f)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Ink, lineHeight = 26.sp)
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     PaperChip("Kec. ${region.name}", color = Green, textColor = PaperWhite)
                     PaperChip(l.category.name.replaceFirstChar { it.uppercase() })
-                    if (l.keeperId != null) PaperChip("Penjaga", color = Gold)
                 }
                 Text(l.blurb, fontSize = 13.sp, color = Ink.copy(alpha = .85f))
             }
         }
         if (captured) {
             val card = state.cardFor(l.id)!!.card
-            Text("Tertangkap · Cap ${Progress.stampTier(card.stampVariant)} (${card.stampVariant})", fontWeight = FontWeight.Bold, color = Green)
+            Text("Tertangkap · Kartu ${Progress.stampTier(card.stampVariant)}", fontWeight = FontWeight.Bold, color = Green)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PostalAction("Lihat kartu", Modifier.weight(1f), action = onOpenCard)
                 OutlinedButton(onClick = onClose, Modifier.heightIn(min = 52.dp)) { Text("Tutup") }
@@ -190,6 +187,14 @@ private fun LandmarkSheet(
                 drawLine(color, Offset(0f, h * .5f), Offset(w * .18f, h * .5f), s); drawLine(color, Offset(w * .82f, h * .5f), Offset(w, h * .5f), s) }
             "album" -> { drawRect(color, Offset(w * .2f, h * .1f), Size(w * .62f, h * .8f), style = Stroke(s)); drawLine(color, Offset(w * .34f, h * .1f), Offset(w * .34f, h * .9f), s) }
             "back" -> { drawLine(color, Offset(w * .7f, h * .15f), Offset(w * .3f, h * .5f), s * 1.2f); drawLine(color, Offset(w * .3f, h * .5f), Offset(w * .7f, h * .85f), s * 1.2f) }
+            "camera" -> { drawRect(color, Offset(w * .1f, h * .3f), Size(w * .8f, h * .55f), style = Stroke(s)); drawRect(color, Offset(w * .34f, h * .16f), Size(w * .32f, h * .14f))
+                drawCircle(color, w * .16f, Offset(w * .5f, h * .575f), style = Stroke(s)) }
+            "envelope" -> { drawRect(color, Offset(w * .08f, h * .22f), Size(w * .84f, h * .56f), style = Stroke(s))
+                drawLine(color, Offset(w * .08f, h * .22f), Offset(w * .5f, h * .55f), s); drawLine(color, Offset(w * .92f, h * .22f), Offset(w * .5f, h * .55f), s) }
+            "trash" -> { drawRect(color, Offset(w * .22f, h * .3f), Size(w * .56f, h * .6f), style = Stroke(s)); drawLine(color, Offset(w * .12f, h * .22f), Offset(w * .88f, h * .22f), s)
+                drawRect(color, Offset(w * .38f, h * .1f), Size(w * .24f, h * .12f), style = Stroke(s))
+                drawLine(color, Offset(w * .4f, h * .42f), Offset(w * .4f, h * .78f), s); drawLine(color, Offset(w * .6f, h * .42f), Offset(w * .6f, h * .78f), s) }
+            "check" -> { drawLine(color, Offset(w * .18f, h * .52f), Offset(w * .42f, h * .76f), s * 1.4f); drawLine(color, Offset(w * .42f, h * .76f), Offset(w * .84f, h * .26f), s * 1.4f) }
             "close" -> { drawLine(color, Offset(w * .2f, h * .2f), Offset(w * .8f, h * .8f), s * 1.2f); drawLine(color, Offset(w * .8f, h * .2f), Offset(w * .2f, h * .8f), s * 1.2f) }
             "search" -> { drawCircle(color, w * .26f, Offset(w * .42f, h * .42f), style = Stroke(s)); drawLine(color, Offset(w * .62f, h * .62f), Offset(w * .88f, h * .88f), s * 1.3f) }
         }
