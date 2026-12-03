@@ -1,6 +1,6 @@
 ---
 name: ar-pixel-sprites
-description: "Render 2D pixel-art characters inside an ARCore/SceneView scene: textured sprite planes, nearest-neighbor filtering, flipbook sprite-sheet animation, billboard vs fixed facing, a floor shadow plane, and the non-AR 2D fallback. Use when building or debugging the AR encounter view, placing characters or heirlooms on detected planes, or when sprites look blurry, wrongly scaled or wrongly lit."
+description: "Render 2D pixel-art characters inside an ARCore/SceneView scene: textured sprite planes, nearest-neighbor filtering, flipbook sprite-sheet animation, billboard vs fixed facing, a floor shadow plane, and the non-AR 2D fallback. Use when building or debugging the AR encounter view, placing characters or the envelope on detected planes, or when sprites look blurry, wrongly scaled or wrongly lit."
 ---
 
 # Pixel-art sprites in AR
