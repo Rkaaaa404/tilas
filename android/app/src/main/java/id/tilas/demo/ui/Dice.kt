@@ -2,7 +2,9 @@ package id.tilas.demo.ui
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.media.AudioAttributes
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -20,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import id.tilas.demo.ShakeDetector
+import id.tilas.demo.ShakeHaptics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -46,15 +49,21 @@ fun diceGrid(n: Int): List<String> {
 
 val SPARKLE = listOf("...y...", "...y...", "..yWy..", "yyWWWyy", "..yWy..", "...y...", "...y...")
 
-/** Shake n (1..3) buzzes stronger each time; n = 0 is the landing burst after the spin. */
+/**
+ * Shake n (1..3) buzzes longer and stronger each time; n = 0 is the landing burst after the spin.
+ * Sent as game/media vibration: an attribute-less vibration counts as touch feedback, which many phones
+ * (and silent mode) mute, so the shakes were not felt on the Xiaomi test phone.
+ */
 fun shakeBuzz(context: Context, n: Int) {
     val vibrator = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(VibratorManager::class.java)?.defaultVibrator
         else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)
     if (vibrator == null || !vibrator.hasVibrator()) return
     val effect = if (n in 1..ShakeDetector.SHAKES) {
-        VibrationEffect.createOneShot(30L + n * 20L, if (vibrator.hasAmplitudeControl()) listOf(90, 160, 255)[n - 1] else VibrationEffect.DEFAULT_AMPLITUDE)
-    } else VibrationEffect.createWaveform(longArrayOf(0, 60, 70, 60, 70, 180), intArrayOf(0, 255, 0, 200, 0, 255), -1)
-    vibrator.vibrate(effect)
+        val (ms, amp) = ShakeHaptics.pulse(n)
+        VibrationEffect.createOneShot(ms, if (vibrator.hasAmplitudeControl()) amp else VibrationEffect.DEFAULT_AMPLITUDE)
+    } else VibrationEffect.createWaveform(ShakeHaptics.LANDING_TIMINGS, ShakeHaptics.LANDING_AMPLITUDES, -1)
+    if (Build.VERSION.SDK_INT >= 33) vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA))
+    else @Suppress("DEPRECATION") vibrator.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build())
 }
 
 /**
