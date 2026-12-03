@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -129,7 +130,7 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> U
                 }
             }
             Spacer(Modifier.height(22.dp))
-            Text("★ Cap ${Progress.stampTier(captured.card.stampVariant)} · ${captured.card.stampVariant}",
+            Text("★ Kartu ${Progress.stampTier(captured.card.stampVariant)}" + listOf("", " · kilau", " · holo")[cardTier(captured.card.stampVariant)],
                 Modifier.background(Gold, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 8.dp), fontWeight = FontWeight.Bold, color = Ink)
             Spacer(Modifier.weight(1f))
             Text("Ketuk untuk melihat kartu", color = Cream.copy(alpha = .6f), fontSize = 12.sp)
@@ -184,7 +185,7 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
         val (fx, fy) = CardPose.faceCorrection(x, y)
         Box(Modifier.graphicsLayer { rotationX = x; rotationY = y; cameraDistance = 14f * density }) {
             Box(Modifier.graphicsLayer { rotationX = fx; rotationY = fy }) {
-                CardFace(content, captured, l, back = CardPose.showsBack(x, y))
+                CardFace(content, captured, l, back = CardPose.showsBack(x, y), tilt = x to y)
                 // A diagonal gloss band that slides with both tilts sells the paper surface.
                 Canvas(Modifier.matchParentSize().alpha(.18f)) {
                     val t = sin(Math.toRadians(y.toDouble())).toFloat() - .6f * sin(Math.toRadians(x.toDouble())).toFloat()
@@ -209,10 +210,12 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
     }
 }
 
-@Composable fun CardFace(content: DemoContent, captured: CapturedCard, l: Landmark, back: Boolean, compact: Boolean = false) {
+@Composable fun CardFace(content: DemoContent, captured: CapturedCard, l: Landmark, back: Boolean, compact: Boolean = false, tilt: Pair<Float, Float> = 0f to 0f) {
     val chapter = content.chapter(captured.card.chapterId)
     val shape = RoundedCornerShape(10.dp)
-    Column(Modifier.fillMaxWidth().aspectRatio(1.42f).background(PaperWhite, shape).border(1.5.dp, Ink.copy(alpha = .5f), shape)) {
+    val tier = cardTier(captured.card.stampVariant)
+    Column(Modifier.fillMaxWidth().aspectRatio(1.42f).clip(shape).cardFoil(if (back) 0 else tier, tilt.first, tilt.second)
+        .background(PaperWhite, shape).border(2.dp, tierFrame(tier), shape)) {
         AirmailStripe(Modifier.fillMaxWidth().height(7.dp))
         if (!back) {
             Box(Modifier.weight(1f).padding(if (compact) 6.dp else 10.dp)) { PostcardArtwork(captured.card.path, captured.card.stampVariant, l.name.substringBefore(" ("), Modifier.fillMaxSize(), captured.card.imagePath) }

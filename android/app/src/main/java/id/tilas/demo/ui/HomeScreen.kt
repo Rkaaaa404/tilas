@@ -135,7 +135,7 @@ private fun LandmarkSheet(
         }
         if (captured) {
             val card = state.cardFor(l.id)!!.card
-            Text("Tertangkap · Cap ${Progress.stampTier(card.stampVariant)} (${card.stampVariant})", fontWeight = FontWeight.Bold, color = Green)
+            Text("Tertangkap · Kartu ${Progress.stampTier(card.stampVariant)}", fontWeight = FontWeight.Bold, color = Green)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PostalAction("Lihat kartu", Modifier.weight(1f), action = onOpenCard)
                 OutlinedButton(onClick = onClose, Modifier.heightIn(min = 52.dp)) { Text("Tutup") }
