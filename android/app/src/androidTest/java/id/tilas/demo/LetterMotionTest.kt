@@ -5,7 +5,8 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -17,11 +18,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import org.junit.Assert.assertTrue
 
 /** Keep motion enabled even on the reduced-motion acceptance emulator. */
 @OptIn(ExperimentalTestApi::class)
 class LetterMotionTest {
-    @get:Rule val ui = createComposeRule(effectContext = object : MotionDurationScale {
+    @get:Rule val ui = createAndroidComposeRule<ComponentActivity>(effectContext = object : MotionDurationScale {
         override val scaleFactor = 1f
     })
 
@@ -32,6 +36,13 @@ class LetterMotionTest {
 
     private fun snapshot(name: String) {
         ui.waitForIdle()
+        val committed = CountDownLatch(1)
+        ui.runOnUiThread {
+            val view = ui.activity.window.decorView
+            view.viewTreeObserver.registerFrameCommitCallback { committed.countDown() }
+            view.invalidate()
+        }
+        assertTrue("Screenshot requires a committed rendered frame", committed.await(5, TimeUnit.SECONDS))
         val context = ApplicationProvider.getApplicationContext<Context>()
         val bitmap = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
         try { File(context.getExternalFilesDir(null), "$name.png").outputStream().use {
