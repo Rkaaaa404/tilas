@@ -122,8 +122,8 @@ class OfflineJourneyTest {
         openTuguSheet()
         click("Teleport · debug")
         waitText("Terima surat")
-        // No place label floats over the scene any more.
-        ui.onNodeWithText("Tugu Pahlawan", substring = true).assertDoesNotExist()
+        // No "✉ place · sender" pill floats over the scene any more (the map sheet stays composed underneath, so match the pill).
+        ui.onNodeWithText("✉", substring = true).assertDoesNotExist()
         clickDesc("Ambil screenshot")
         ui.waitUntil(10000) { exists(hasContentDescription("Simpan foto")) }
         ui.onNodeWithContentDescription("Foto pratinjau").assertExists()

@@ -4,13 +4,13 @@ Hanya hasil yang benar-benar dijalankan. Entri terbaru di atas. Klaim GPS lapang
 
 Cara menjalankan pemeriksaan ada di [README](../README.md#build-dan-pengujian).
 
-## 3 Desember 2026 · Putaran umpan balik kedua (build saja, HP belum tersambung)
+## 3 Desember 2026 · Putaran umpan balik kedua (Xiaomi 25069PTEBG)
 
-`assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` hijau. `device_acceptance.sh` **belum dijalankan**: HP 25069PTEBG terputus. Tiap perbaikan punya tes:
+`assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` hijau; `device_acceptance.sh` di Xiaomi 25069PTEBG: **OK (35 tests)**. Run pertama gagal 1 tes karena asersinya salah: lembar peta tetap tersusun di bawah amplop, jadi teks "Tugu Pahlawan" ditemukan di sana. Asersi diganti mencari pil `✉`; run kedua 35/35. Tangkapan layar `06-photo-review` (bingkai putih + hapus/simpan), `03-sheet` (tanpa chip Penjaga), `08-capture-inspect` (kartu baru + "Tulis catatan"). Tiap perbaikan punya tes:
 
 | Perbaikan | Akar masalah | Tes |
 |---|---|---|
-| Getar kocokan tidak terasa | Getaran tanpa atribut dihitung sentuhan dan dibisukan sebagian HP | `ShakeHapticsTest` (pulsa makin panjang dan kuat); rasa di HP **belum dicek** |
+| Getar kocokan tidak terasa | Getaran tanpa atribut dihitung sentuhan dan dibisukan sebagian HP | `ShakeHapticsTest` (pulsa makin panjang dan kuat); rasa di HP belum dicek tangan |
 | Halimun di samping dadu dihapus | Permintaan pengguna | Asersi lama dibuang dari `OfflineJourneyTest` |
 | Sprite peta dan Album pudar | Alpha bayangan 28% ikut ke `drawBitmap` di `landmarkIcon` | `LandmarkSpritesTest.capturedIconDrawsTheSpriteAtFullOpacity` |
 | Ikon peta kecil saat zoom dekat | Skala bitmap 2 | Skala 3 dan `iconSize` 1,35 di zoom 17; cek visual di HP |
