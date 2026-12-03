@@ -81,7 +81,7 @@ Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([de
 - Aturan tetap tidak berubah: hasil live diputuskan server, tidak ada kunci di APK, pedoman budaya.
 
 ### Detail Setiap Tahap & Interaksi
-1. **Peta (`MAP`):** Pemain memilih landmark di peta diorama (atau lewat Menu Wilayah), melihat jarak aktual, catatan akses, dan pintu ke **Papan Arsip Bersama** landmark tersebut.
+1. **Peta (`MAP`):** Pemain memilih landmark di peta diorama (atau lewat Menu Wilayah). Peta hanya Surabaya: kamera dibatasi ke kotak kota dan area luar ditutup kertas. Kemiringan mengikuti zoom (`MapTilt`: zoom 12 → 20° ala 2.5D, 14 → 40°, ≥16 → 60° 3D); miring dua jari dimatikan, rotasi tetap. Pemain melihat jarak aktual, catatan akses, dan pintu ke **Papan Arsip Bersama** landmark tersebut.
 2. **Validasi Kedatangan (`ARRIVED`):** `ArrivalGate` memvalidasi dua pembacaan GPS segar berurutan di dalam radius `50 m` dengan akurasi `≤ 25 m`. Setelah status `ARRIVED` tersimpan di Room, keluar dari radius atau me-restart aplikasi tidak mengunci ulang surat tersebut.
 3. **Amplop & Pertemuan AR (`ENVELOPE`):** Membuka amplop dan menempatkan sprite billboard 2D dengan bayangan elips di lantai nyata (ARCore/SceneView). Adegan dibuka dalam mode 2D (latar pixel); AR bersifat opsional lewat switch **AR** (ala Pokémon GO), lengkap dengan tombol screenshot. Bila perangkat tidak mendukung ARCore atau izin kamera ditolak, switch kembali mati dan sprite tetap tampil di 2D dengan aset yang sama. Setelah adegan ini, **dialog VN** (potret Burung Pos/Penjaga, teks mesin ketik, pilihan) membawakan pengantar dan berujung pada jalur pengamatan. Narator AI text-only opsional di mode live.
 4. **Pengamatan On-Device & Watermark (`OBSERVE`):**

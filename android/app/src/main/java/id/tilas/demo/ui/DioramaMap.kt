@@ -27,6 +27,7 @@ import okhttp3.Cache
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
@@ -63,7 +64,6 @@ private object MapNetworking {
 }
 
 private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
-private const val MAP_TILT = 60.0
 const val HOME_ZOOM = 14.4
 const val FOCUS_ZOOM = 16.4
 
@@ -87,7 +87,9 @@ private fun playerBitmap(context: Context): Bitmap {
 }
 
 /**
- * The home map: OpenFreeMap vector tiles restyled as a paper diorama, tilted 60° with extruded paper blocks.
+ * The home map: OpenFreeMap vector tiles restyled as a paper diorama with extruded paper blocks. Zoom drives the tilt
+ * ([MapTilt]: 2.5D far out, 3D close in); two-finger tilt is off, rotation stays. The camera stays over Surabaya and
+ * a paper mask covers everything outside the city.
  * Halimun fog covers every kecamatan without a capture; landmarks stand on it as pixel standees.
  * Fog and standees are local GeoJSON, so the map stays playable when tiles cannot load.
  */
@@ -130,8 +132,15 @@ fun DioramaMap(
     LaunchedEffect(mapView) {
         mapView.getMapAsync { m ->
             val home = content.catalog.center.let { LatLng(it.lat, it.lon) }
-            m.cameraPosition = CameraPosition.Builder().target(home).zoom(HOME_ZOOM).tilt(MAP_TILT).bearing(-12.0).build()
-            m.setMinZoomPreference(11.0); m.setMaxZoomPreference(18.5)
+            m.cameraPosition = CameraPosition.Builder().target(home).zoom(HOME_ZOOM).tilt(MapTilt.forZoom(HOME_ZOOM)).bearing(-12.0).build()
+            m.setMinZoomPreference(11.5); m.setMaxZoomPreference(18.5)
+            m.setLatLngBoundsForCameraTarget(content.regions.bounds.let { (sw, ne) -> LatLngBounds.from(ne.lat, ne.lon, sw.lat, sw.lon) })
+            m.uiSettings.isTiltGesturesEnabled = false
+            // Follow the zoom with the pitch; skip tiny differences so the camera is not nudged every frame.
+            m.addOnCameraMoveListener {
+                val want = MapTilt.forZoom(m.cameraPosition.zoom)
+                if (kotlin.math.abs(m.cameraPosition.tilt - want) > 0.5) m.moveCamera(CameraUpdateFactory.tiltTo(want))
+            }
             m.uiSettings.isAttributionEnabled = false
             m.uiSettings.isLogoEnabled = false
             m.uiSettings.isCompassEnabled = false
@@ -153,6 +162,9 @@ fun DioramaMap(
                 }
                 ready.addImage("player", playerBitmap(context), false)
                 ready.addSource(GeoJsonSource("kecamatan", content.regions.geoJson))
+                ready.addSource(GeoJsonSource("outside", context.assets.open("maps/surabaya-mask.geojson").bufferedReader().use { it.readText() }))
+                ready.addLayer(FillLayer("outside-paper", "outside").withProperties(fillColor("#EFE6D2"), fillOpacity(0.97f)))
+                ready.addLayer(LineLayer("outside-edge", "outside").withProperties(lineColor("#20333D"), lineOpacity(0.45f), lineWidth(2f)))
                 ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor("#DCE3DD"), fillOpacity(0.38f)))
                 ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor("#20333D"), lineOpacity(0.3f), lineWidth(1.2f), lineDasharray(arrayOf(3f, 2f))))
                 ready.addLayer(LineLayer("clear-edge", "kecamatan").withProperties(lineColor("#49766B"), lineOpacity(0.9f), lineWidth(3f)))
@@ -197,7 +209,7 @@ fun DioramaMap(
         val m = map ?: return@LaunchedEffect
         val c = camera ?: return@LaunchedEffect
         m.animateCamera(CameraUpdateFactory.newCameraPosition(CameraPosition.Builder().target(LatLng(c.target.lat, c.target.lon))
-            .zoom(c.zoom).tilt(MAP_TILT).bearing(m.cameraPosition.bearing).build()), 900)
+            .zoom(c.zoom).tilt(MapTilt.forZoom(c.zoom)).bearing(m.cameraPosition.bearing).build()), 900)
     }
     Box(modifier) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())

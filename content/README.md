@@ -7,6 +7,7 @@ Lihat **[../docs/data-contract.md](../docs/data-contract.md)** dan **[../docs/BL
 - `fixtures/surabaya-demo-v2.json`: Tiga bab template Demo yang dipakai bersama oleh landmark: sejarah (Aksara/Pilar), legenda (Arus/Tepian), dan Jejak Sudut Kota untuk landmark biasa (Aksara/Tepian).
 - `places/surabaya-landmarks.json`: 44 landmark Demo dari snapshot OSM, minimal satu per kecamatan (belum disurvei, khusus build debug, ADR-0003).
 - `maps/surabaya-kecamatan.geojson`: Batas 31 kecamatan Surabaya, snapshot OSM disederhanakan (ODbL) untuk Kabut Halimun dan Menu Wilayah.
+- `maps/surabaya-mask.geojson`: Kertas penutup area di luar Kota Surabaya (persegi dikurangi gabungan 31 kecamatan), dibuat oleh `scripts/make_surabaya_mask.py` (ODbL).
 - `maps/tilas-postal.json`: Style vektor OpenFreeMap bergaya diorama kertas (gedung diekstrusi) untuk peta beranda.
 - `dialogue/*.json`: Graf dialog VN (Burung Pos per bab: `pos-history`, `pos-legend`, `pos-landmark`; 3 Penjaga orisinal). App memuat file yang disebut `dialogueId` di katalog.
 - `sprites/*.png|json`: Sprite sheet Burung Pos dan Halimun beserta manifest (frame, fps, baseline).
