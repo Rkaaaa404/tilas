@@ -100,27 +100,26 @@ import id.tilas.demo.*
     Text("Foto diperiksa di HP ini saja. Foto tajam yang cocok dengan jalur memberi +1 dadu (maksimal 6).", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .7f))
 }
 
-@Composable fun StampDesk(e: Encounter, busy: Boolean, debug: String, roll: () -> Unit, resolve: () -> Unit) {
-    PostalHeading(if (e.roll == null) "Beri cerita ini\nsebuah cap." else "Capmu sudah siap.")
-    Text(if (e.roll == null) "Kocok HP tiga kali atau ketuk tombol. Setiap rupa cap membawa cerita yang sama berharganya." else "Tinggal tera cap untuk menangkap landmark ini.", color = Ink)
+@Composable fun StampDesk(e: Encounter, busy: Boolean, debug: String, shakes: Int, tap: () -> Unit, resolve: () -> Unit) {
+    var landed by remember(e.id) { mutableStateOf(e.roll != null) }
+    PostalHeading(if (!landed) "Beri cerita ini\nsebuah cap." else "Tercap!")
+    Text(if (e.roll == null) "Kocok HP tiga kali, satu per satu, atau ketuk tombol tiga kali." else if (!landed) "Dadu berputar…" else "Tinggal tera cap untuk menangkap landmark ini.", color = Ink)
     LetterPaper {
-        Box(Modifier.fillMaxWidth().padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
-                    Canvas(Modifier.width(52.dp).height(8.dp).align(Alignment.BottomCenter)) { drawOval(Ink.copy(alpha = .3f)) }
-                    Postbird(Modifier.align(Alignment.BottomCenter), celebrate = e.roll != null)
-                    if (e.roll == null) { Halimun(Modifier.align(Alignment.BottomStart)); Halimun(Modifier.align(Alignment.BottomEnd)) }
-                }
-                Text(e.roll?.toString() ?: "?", fontFamily = Fraunces, fontSize = 80.sp, color = Red)
-                Text(e.roll?.let { GameRules.variant(it) + " · Cap " + Progress.stampTier(GameRules.variant(it)) } ?: "Menunggu tera cap", style = MaterialTheme.typography.titleMedium, color = Ink)
-                if (e.roll != null && e.diceBonus > 0) Text("Dadu ${e.baseRoll} + 1 jejak jelas", style = MaterialTheme.typography.bodySmall, color = Green)
-                if (e.roll == null) Text(if (e.diceBonus > 0) "Jejak jelas ★ · dadumu nanti +1" else "Halimun menunggu capmu.", style = MaterialTheme.typography.bodySmall, color = Green)
-                else PostalStamp(requireNotNull(e.path), GameRules.variant(e.roll))
+        Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            DiceStage(shakes, e.roll, onLanded = { landed = true })
+            if (e.roll == null) {
+                ShakeDots(shakes)
+                Text(if (e.diceBonus > 0) "Jejak jelas ★ · dadumu nanti +1" else "Halimun menunggu capmu.", style = MaterialTheme.typography.bodySmall, color = Green)
+            } else if (landed) {
+                val variant = GameRules.variant(e.roll)
+                Text("Dadu ${e.roll} · Kartu ${Progress.stampTier(variant)}" + listOf("", " · kilau", " · holo")[cardTier(variant)], style = MaterialTheme.typography.titleMedium, color = Ink)
+                if (e.diceBonus > 0) Text("Dadu ${e.baseRoll} + 1 jejak jelas", style = MaterialTheme.typography.bodySmall, color = Green)
+                PostalStamp(requireNotNull(e.path), variant)
             }
         }
     }
-    if (e.roll == null) { PostalAction("Lempar dadu", enabled = !busy, action = roll); Text(debug, style = MaterialTheme.typography.bodySmall, color = Green) }
-    else PostalAction("Tera cap & tangkap", enabled = !busy, color = Gold, action = resolve)
+    if (e.roll == null) { PostalAction("Lempar dadu", enabled = !busy, action = tap); Text(debug, style = MaterialTheme.typography.bodySmall, color = Green) }
+    else if (landed) PostalAction("Tera cap & tangkap", enabled = !busy, color = Gold, action = resolve)
 }
 
 @Composable fun PostalSketch(kind: String) {

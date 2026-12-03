@@ -65,7 +65,7 @@ class OfflineJourneyTest {
         click("Simpan kata · jalur Aksara")
         click("Mulai mengamati · Cap Aksara")
         click("Gunakan sketsa ini")
-        click("Lempar dadu")
+        repeat(3) { click("Lempar dadu") }
         click("Tera cap & tangkap")
     }
 
@@ -88,7 +88,7 @@ class OfflineJourneyTest {
         click("Ganti: Simpan bentuk")
         click("Gunakan sketsa ini")
         ui.onAllNodesWithContentDescription("Halimun, kabut yang menunggu tera cap").assertCountEquals(2)
-        click("Lempar dadu")
+        repeat(3) { click("Lempar dadu") }
         click("Tera cap & tangkap")
         // Reduced motion skips the transient tear/reveal stages; verify the durable reward in both modes.
         waitText("Putar kartu")
@@ -127,7 +127,7 @@ class OfflineJourneyTest {
         ui.activityRule.scenario.recreate()
         // The open letter survives recreation (saved route + persisted OBSERVE phase and path).
         click("Gunakan sketsa ini")
-        click("Lempar dadu")
+        repeat(3) { click("Lempar dadu") }
         // Back returns to the map with Tugu's sheet still open; it resumes the same letter.
         ui.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         click("Lanjutkan surat")

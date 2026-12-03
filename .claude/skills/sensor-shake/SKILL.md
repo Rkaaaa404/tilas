@@ -21,7 +21,7 @@ SensorEvent (accelerometer) → magnitude → ShakeDetector (pure) → one armed
 - Sensor: `Sensor.TYPE_LINEAR_ACCELERATION` when available (`linearSensor = true`, gravity already removed). Otherwise `Sensor.TYPE_ACCELEROMETER` with a high-pass gravity filter (`gravity = 0.8f * gravity + 0.2f * raw`, `linear = raw - gravity`).
 - Magnitude `m = sqrt(x² + y² + z²)` in m/s².
 - **Peak & valley hysteresis:** a peak counts when `m >= 14.0` m/s², and the detector re-arms for the next peak only after dipping into a valley of `m < 7.0` m/s².
-- **Spacing & sliding window:** peaks must be separated by at least `180 ms`, and `>= 3` peaks within a `1200 ms` (`1.2 s`) sliding window trigger the roll and immediately disarm the detector (`armed = false`) so a single shake never rolls twice.
+- **Three separate shakes:** a shake is a burst with a peak `>= 14 m/s²`. Continuous shaking stays one burst; the next shake only counts after the phone has been calm (`< 7 m/s²`) for `250 ms`. `sample()` returns the new count (1..3) or 0. The third shake disarms the detector (`armed = false`). Taps on "Lempar dadu" add to the same counter; each count buzzes harder (amplitude 90/160/255).
 - **Intensity** (`peakCount` or magnitude) only drives UI feedback/animation. It is never sent as a roll modifier.
 
 ## False positives to reject

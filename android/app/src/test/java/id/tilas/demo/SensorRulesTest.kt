@@ -54,41 +54,44 @@ class SensorRulesTest {
         gate.update(fix(1000, accuracy = 20.0), 1000)
         assertFalse(gate.update(fix(2000, accuracy = 20.0), 2000).unlocked)
     }
-    @Test fun linearSensorRequiresThreePeaksWithoutGravity() {
-        val detector = ShakeDetector(linearSensor = true); detector.arm()
-        for (i in 0..2) {
-            detector.sample(0f, 0f, 0f, 950L + i * 250)
-            assertEquals(i == 2, detector.sample(18f, 0f, 0f, 1000L + i * 250))
-        }
-        assertFalse(detector.sample(18f, 0f, 0f, 2000))
+    // Shakes: each one is a separate burst; the count only moves on after the phone has been calm for a moment.
+    private fun jolt(d: ShakeDetector, t: Long): Int {
+        for (k in 5 downTo 1) d.sample(0f, 0f, 9.8f, t - k * 50L)
+        return d.sample(24f, 0f, 9.8f, t)
     }
-    private fun peak(d: ShakeDetector, t: Long): Boolean {
-        d.sample(0f, 0f, 9.8f, t - 50)
-        return d.sample(24f, 0f, 0f, t)
+    @Test fun linearSensorCountsThreeSeparateShakesThenStops() {
+        val d = ShakeDetector(linearSensor = true); d.arm()
+        assertEquals(1, d.sample(18f, 0f, 0f, 1000))
+        assertEquals(2, d.sample(18f, 0f, 0f, 1600))
+        assertEquals(3, d.sample(18f, 0f, 0f, 2200))
+        assertEquals(0, d.sample(18f, 0f, 0f, 2800))
     }
-    @Test fun walkingAndSingleImpactNeverRoll() {
+    @Test fun gravityIsRemovedBeforeCounting() {
         val d = ShakeDetector(); d.arm()
-        repeat(100) { assertFalse(d.sample(0f, 0f, 12f, it * 50L)) }
-        assertFalse(peak(d, 6000))
-        assertFalse(peak(d, 8000))
+        d.sample(0f, 0f, 9.8f, 0)
+        assertEquals(1, jolt(d, 1000)); assertEquals(2, jolt(d, 1600)); assertEquals(3, jolt(d, 2200))
     }
-    @Test fun threeSpacedPeaksYieldExactlyOneEvent() {
+    @Test fun continuousShakingIsOneShake() {
+        val d = ShakeDetector(linearSensor = true); d.arm()
+        val counts = (0 until 12).map { i -> d.sample(10f, 0f, 0f, 1000 + i * 120L - 60); d.sample(20f, 0f, 0f, 1000 + i * 120L) }
+        assertEquals(listOf(1) + List(11) { 0 }, counts)
+    }
+    @Test fun nextShakeNeedsACalmGap() {
+        val d = ShakeDetector(linearSensor = true); d.arm()
+        assertEquals(1, d.sample(18f, 0f, 0f, 1000))
+        assertEquals(0, d.sample(18f, 0f, 0f, 1200))
+        assertEquals(2, d.sample(18f, 0f, 0f, 1700))
+    }
+    @Test fun walkingNeverCounts() {
         val d = ShakeDetector(); d.arm()
-        assertFalse(peak(d, 1000)); assertFalse(peak(d, 1250)); assertTrue(peak(d, 1500))
-        repeat(10) { assertFalse(peak(d, 1800 + it * 250L)) }
+        repeat(100) { assertEquals(0, d.sample(0f, 0f, 12f, it * 50L)) }
     }
-    @Test fun sustainedOrTooFastPeaksAreNotShake() {
-        val d = ShakeDetector(); d.arm()
-        repeat(10) { assertFalse(d.sample(24f, 0f, 0f, 1000 + it * 200L)) }
-        d.arm()
-        assertFalse(peak(d, 1000)); assertFalse(peak(d, 1050)); assertFalse(peak(d, 1100))
-    }
-    @Test fun inactiveSensorCannotRollAndRearmClearsPeaks() {
-        val d = ShakeDetector()
-        repeat(3) { assertFalse(peak(d, it * 250L)) }
-        d.arm(); peak(d, 1000); peak(d, 1250); d.disarm()
-        assertFalse(peak(d, 1500)); d.arm()
-        assertFalse(peak(d, 1750))
+    @Test fun disarmedSensorIgnoresShakesAndArmResetsCount() {
+        val d = ShakeDetector(linearSensor = true)
+        assertEquals(0, d.sample(18f, 0f, 0f, 1000))
+        d.arm(); d.sample(18f, 0f, 0f, 2000); d.disarm()
+        assertEquals(0, d.sample(18f, 0f, 0f, 3000))
+        d.arm(); assertEquals(1, d.sample(18f, 0f, 0f, 4000))
     }
     @Test fun aliasesNormalizeButAmbiguityIsRetained() {
         assertEquals("tugu pahlawan", AliasMatcher.normalize(" MONUMEN Tugu-Pahlawan! "))

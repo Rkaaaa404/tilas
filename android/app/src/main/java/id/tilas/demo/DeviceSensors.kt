@@ -70,13 +70,14 @@ fun ObserveShake(enabled: Boolean, onDebug: (String) -> Unit, onShake: () -> Uni
         val manager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val sensor = manager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION) ?: manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         val detector = ShakeDetector(linearSensor = sensor?.type == Sensor.TYPE_LINEAR_ACCELERATION)
-        var lastCount = -1
         val listener = object : SensorEventListener {
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
             override fun onSensorChanged(event: SensorEvent) {
-                val fired = detector.sample(event.values[0], event.values[1], event.values[2], event.timestamp / 1_000_000)
-                if (lastCount != detector.peakCount) { lastCount = detector.peakCount; debug("Sensor aktif • puncak ${detector.peakCount}/3") }
-                if (fired) { debug("Satu kocokan terdeteksi • hasil sedang disimpan"); manager.unregisterListener(this); shake() }
+                val n = detector.sample(event.values[0], event.values[1], event.values[2], event.timestamp / 1_000_000)
+                if (n == 0) return
+                debug("Kocokan $n/${ShakeDetector.SHAKES} terdeteksi")
+                if (n >= ShakeDetector.SHAKES) manager.unregisterListener(this)
+                shake()
             }
         }
         fun stop() { detector.disarm(); manager.unregisterListener(listener) }
@@ -84,9 +85,9 @@ fun ObserveShake(enabled: Boolean, onDebug: (String) -> Unit, onShake: () -> Uni
             stop()
             if (!enabled) return
             if (sensor == null) { debug("Akselerometer tidak tersedia • gunakan tombol lempar"); return }
-            detector.arm(); lastCount = -1
+            detector.arm()
             if (!manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)) debug("Sensor tidak dapat diaktifkan • gunakan tombol")
-            else debug("Siap • kocok tiga kali singkat atau ketuk Lempar dadu")
+            else debug("Siap • kocok HP, berhenti sejenak, ulangi tiga kali")
         }
         val observer = LifecycleEventObserver { _, event ->
             when (event) { Lifecycle.Event.ON_RESUME -> start(); Lifecycle.Event.ON_PAUSE -> stop(); else -> Unit }
