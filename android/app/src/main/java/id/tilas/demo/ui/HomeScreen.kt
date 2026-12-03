@@ -121,7 +121,7 @@ private fun LandmarkSheet(
         .navigationBarsPadding().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).background(Ink.copy(alpha = .25f), RoundedCornerShape(50)))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            PixelStandee(l.sprite, captured, Modifier.size(76.dp, 92.dp), tilt = -4f)
+            PixelStandee(l, captured, Modifier.size(76.dp, 92.dp), tilt = -4f)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Ink, lineHeight = 26.sp)
                 @OptIn(ExperimentalLayoutApi::class)

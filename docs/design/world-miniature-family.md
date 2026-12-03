@@ -1,5 +1,8 @@
 # World miniature family — 2026-12-02
 
+> **Digantikan (3 Desember 2026)** oleh [ADR-0004](../adr/0004-pixel-art-direction.md): aset dunia kembali ke pixel art. Dokumen ini disimpan sebagai riwayat.
+
+
 Four new silhouettes extend the postal beacon: garden/tree, arched bridge, postal signal tower and archive building. Shared miniature palette and upper-left lighting; 2D transparent billboards for native Android MapLibre and Compose, not 3D AR models or accurate replicas of surveyed sites.
 
 Chosen over recolouring the beacon: silhouette differences remain visible at map scale. Garden maps to taman; bridge to jembatan; tower to monumen/menara; archive to gedung/museum/stasiun/pasar. Other categories retain the beacon. Runtime category medallions preserve the finer category distinction. No extra fake map locations are added.

@@ -51,7 +51,7 @@ fun WilayahScreen(content: DemoContent, state: GameState, onLandmark: (String) -
                     items(content.catalog.landmarks.sortedByDescending { it.id in state.capturedIds }, key = { it.id }) { l ->
                         val got = l.id in state.capturedIds
                         Column(Modifier.clickable { onLandmark(l.id) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            PixelStandee(l.sprite, got, Modifier.size(84.dp, 100.dp), tilt = if (l.id.hashCode() % 2 == 0) -3f else 3f)
+                            PixelStandee(l, got, Modifier.size(84.dp, 100.dp), tilt = if (l.id.hashCode() % 2 == 0) -3f else 3f)
                             Text(if (got) l.name.substringBefore(" (") else "???", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -131,7 +131,7 @@ fun WilayahScreen(content: DemoContent, state: GameState, onLandmark: (String) -
         }
         Row(Modifier.align(Alignment.CenterEnd).padding(end = 10.dp), horizontalArrangement = Arrangement.spacedBy((-14).dp)) {
             p.landmarks.take(3).forEachIndexed { i, l ->
-                PixelStandee(l.sprite, l.id in capturedIds, Modifier.padding(top = if (i % 2 == 1) 22.dp else 0.dp).size(56.dp, 68.dp), tilt = if (i % 2 == 1) 5f else -4f, dark = fog)
+                PixelStandee(l, l.id in capturedIds, Modifier.padding(top = if (i % 2 == 1) 22.dp else 0.dp).size(56.dp, 68.dp), tilt = if (i % 2 == 1) 5f else -4f, dark = fog)
             }
         }
         Column(Modifier.padding(16.dp).fillMaxWidth(.52f), verticalArrangement = Arrangement.spacedBy(6.dp)) {

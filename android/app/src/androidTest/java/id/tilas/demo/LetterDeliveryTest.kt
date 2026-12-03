@@ -19,7 +19,7 @@ class LetterDeliveryTest {
     @Test fun reducedMotionFinishesOnceEvenAfterRecomposition() {
         var calls = 0
         val place = mutableStateOf("Tugu Pahlawan")
-        ui.setContent { LetterDelivery(true, place.value, { calls++ }, animate = false) }
+        ui.setContent { LetterDelivery("penjaga-tugu", place.value, { calls++ }, animate = false) }
         ui.waitForIdle()
         ui.runOnIdle { place.value = "Demo" }
         ui.waitForIdle()
@@ -32,7 +32,7 @@ class LetterDeliveryTest {
         val prefs = context.getSharedPreferences("tilas-presentation", 0)
         prefs.edit().putBoolean("delivery-sound", false).commit()
         try {
-            ui.setContent { LetterDelivery(true, "Demo", {}, animate = false) }
+            ui.setContent { LetterDelivery("penjaga-tugu", "Demo", {}, animate = false) }
             ui.onNodeWithText("Suara: mati").performClick()
             assertTrue(prefs.getBoolean("delivery-sound", false))
             val player = MediaPlayer.create(context, R.raw.letter_delivery)

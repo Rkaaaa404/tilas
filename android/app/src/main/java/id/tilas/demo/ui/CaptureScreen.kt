@@ -65,7 +65,7 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, onAlbum: () -> U
     LaunchedEffect(Unit) { delay(350); t.animateTo(1f, tween(1200, easing = FastOutSlowInEasing)) }
     Box(Modifier.fillMaxSize().background(Cream)) {
         Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            PixelStandee(l.sprite, true, Modifier.size(110.dp, 136.dp).graphicsLayer { scaleX = .8f + .2f * t.value; scaleY = .8f + .2f * t.value })
+            PixelStandee(l, true, Modifier.size(110.dp, 136.dp).graphicsLayer { scaleX = .8f + .2f * t.value; scaleY = .8f + .2f * t.value })
             Text("Halimun tersibak!", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Ink, textAlign = TextAlign.Center)
             Text("Kec. $kecamatan mulai pulih", fontSize = 15.sp, color = Green)
         }

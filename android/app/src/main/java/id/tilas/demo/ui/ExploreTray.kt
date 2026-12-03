@@ -34,7 +34,7 @@ import id.tilas.demo.PositionFix
             items(choices, key = { it.id }) { landmark ->
                 PaperCard(Modifier.width(160.dp).clickable(role=Role.Button) { onSelect(landmark.id) }) {
                     Row(Modifier.padding(10.dp), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        PixelStandee(landmark.sprite, landmark.id in captured, Modifier.size(36.dp,48.dp))
+                        PixelStandee(landmark, landmark.id in captured, Modifier.size(36.dp,48.dp))
                         Column(Modifier.weight(1f)) {
                             Text(landmark.name, maxLines=2, overflow=TextOverflow.Ellipsis,
                                 fontSize=12.sp, fontWeight=FontWeight.Bold, color=Ink)

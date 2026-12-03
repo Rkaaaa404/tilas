@@ -70,8 +70,9 @@ const val FOCUS_ZOOM = 16.4
 /** Where the camera should go next; a new [nonce] re-triggers the same target. */
 data class CameraRequest(val target: GeoPoint, val zoom: Double, val nonce: Long = System.nanoTime())
 
+/** Three looks per landmark: captured, open, or silhouette (uncaptured in fog and not selected). */
 private fun iconId(l: Landmark, captured: Boolean, selected: Boolean, fogged: Boolean) =
-    "lm-${l.sprite}-${if (captured) "c" else "u"}-${if (selected) "s" else "n"}-${if (fogged) "f" else "o"}"
+    "lm-${l.id}-${if (captured) "c" else if (fogged && !selected) "f" else "o"}"
 
 private fun ring(center: GeoPoint, radiusM: Double): String {
     val dLat = radiusM / 111_320.0
@@ -154,11 +155,11 @@ fun DioramaMap(
                 centerRegion(content.regions.at(GeoPoint(t.latitude, t.longitude)))
             }
             m.setStyle(Style.Builder().fromJson(context.assets.open("maps/tilas-postal.json").bufferedReader().use { it.readText() })) { ready ->
-                content.catalog.landmarks.distinctBy { it.sprite }.forEach { l ->
-                    val beacon = BitmapFactory.decodeResource(context.resources, landmarkArtResource(l.sprite))
-                    for (c in listOf(false, true)) for (s in listOf(false, true)) for (f in listOf(false, true))
-                        ready.addImage(iconId(l, c, s, f), fantasyLandmarkBitmap(beacon, l.sprite, c, s, f), false)
-                    beacon.recycle()
+                content.catalog.landmarks.forEach { l ->
+                    val sprite = LandmarkSprites.of(context, l)
+                    ready.addImage(iconId(l, true, false, false), landmarkIcon(sprite, captured = true, fogged = false), false)
+                    ready.addImage(iconId(l, false, false, false), landmarkIcon(sprite, captured = false, fogged = false), false)
+                    ready.addImage(iconId(l, false, false, true), landmarkIcon(sprite, captured = false, fogged = true), false)
                 }
                 ready.addImage("player", playerBitmap(context), false)
                 ready.addSource(GeoJsonSource("kecamatan", content.regions.geoJson))
@@ -179,7 +180,9 @@ fun DioramaMap(
                 ready.addLayer(SymbolLayer("landmarks", "landmark-points").withProperties(
                     iconImage(Expression.get("icon")), iconAnchor("bottom"), iconAllowOverlap(true), iconIgnorePlacement(true),
                     iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT), symbolSortKey(Expression.get("z")),
-                    iconSize(Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.55f), Expression.stop(15, 0.85f), Expression.stop(17, 1.1f)))))
+                    iconSize(Expression.product(
+                        Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.6f), Expression.stop(15, 0.95f), Expression.stop(17, 1.25f)),
+                        Expression.switchCase(Expression.get("sel"), Expression.literal(1.3f), Expression.literal(1f))))))
                 style = ready; map = m
             }
         }
@@ -196,7 +199,7 @@ fun DioramaMap(
         val s = style ?: return@LaunchedEffect
         val features = content.catalog.landmarks.joinToString(",") { l ->
             val sel = l.id == selected
-            """{"type":"Feature","properties":{"id":"${l.id}","icon":"${iconId(l, l.id in captured, sel, l.kecamatanId in fogged)}","z":${if (sel) 2 else if (l.id in captured) 1 else 0}},""" +
+            """{"type":"Feature","properties":{"id":"${l.id}","icon":"${iconId(l, l.id in captured, sel, l.kecamatanId in fogged)}","sel":$sel,"z":${if (sel) 2 else if (l.id in captured) 1 else 0}},""" +
                 """"geometry":{"type":"Point","coordinates":[${l.point.lon},${l.point.lat}]}}"""
         }
         s.getSourceAs<GeoJsonSource>("landmark-points")?.setGeoJson("""{"type":"FeatureCollection","features":[$features]}""")

@@ -1,5 +1,8 @@
 # Fantasy postal beacon
 
+> **Digantikan (3 Desember 2026)** oleh [ADR-0004](../adr/0004-pixel-art-direction.md): aset dunia kembali ke pixel art. Dokumen ini disimpan sebagai riwayat.
+
+
 2026-12-02 — B presentation work, on top of Rayka's MapLibre map.
 
 The chosen small slice is an original floating postal beacon shared by map markers and catalog cards. An alternative of separate 3D landmark models would require a larger asset and renderer pipeline; this slice uses transparent 2D billboards in the existing renderer.

@@ -57,7 +57,7 @@ class LetterMotionTest {
         var calls = 0
         ui.runOnUiThread { owner.registry.currentState = Lifecycle.State.RESUMED }
         ui.setContent { CompositionLocalProvider(LocalLifecycleOwner provides owner) {
-            LetterDelivery(true, "Tugu Pahlawan · Demo", { calls++ }, animate = true)
+            LetterDelivery("penjaga-tugu", "Tugu Pahlawan · Demo", { calls++ }, animate = true)
         } }
         ui.waitForIdle()
         ui.mainClock.advanceTimeByFrame()
@@ -82,7 +82,7 @@ class LetterMotionTest {
     @Test fun skipDuringActiveMotionDoesNotCompleteAgainAtTheEnd() {
         ui.mainClock.autoAdvance = false
         var calls = 0
-        ui.setContent { LetterDelivery(false, "Demo", { calls++ }, animate = true) }
+        ui.setContent { LetterDelivery(null, "Demo", { calls++ }, animate = true) }
         ui.waitForIdle()
         ui.mainClock.advanceTimeByFrame()
         ui.mainClock.advanceTimeBy(500)

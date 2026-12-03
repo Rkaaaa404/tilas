@@ -30,7 +30,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import id.tilas.demo.R
 
 /** Presentation only: the existing letter callback still owns progression. */
-@Composable fun LetterDelivery(keeper: Boolean, placeName: String, onFinished: () -> Unit,
+@Composable fun LetterDelivery(keeperId: String?, placeName: String, onFinished: () -> Unit,
     animate: Boolean = ValueAnimator.areAnimatorsEnabled()) {
     val progress = remember { Animatable(0f) }
     val latestFinished by rememberUpdatedState(onFinished)
@@ -77,7 +77,7 @@ import id.tilas.demo.R
                         translationY = (1f - arrival) * 24.dp.toPx()
                         scaleX = .94f + .06f * arrival; scaleY = scaleX
                     }
-                if (keeper) KeeperPortrait(character, "Penjaga mengantar surat") else Postbird(character)
+                if (keeperId != null) KeeperPortrait(keeperId, character, "Penjaga mengantar surat") else Postbird(character)
                 Canvas(Modifier.size(160.dp, 108.dp)
                     .align(Alignment.BottomCenter).graphicsLayer {
                         val delivery = FastOutSlowInEasing.transform(((progress.value - .3f) / .55f).coerceIn(0f, 1f))

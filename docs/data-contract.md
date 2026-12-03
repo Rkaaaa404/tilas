@@ -38,7 +38,7 @@ Bab saat ini:
 | `lat`, `lon`, `radiusM` | Titik dan radius (default 50, rentang 10–150) |
 | `kecamatanId` | Kecamatan yang memuat titik |
 | `category` | `monumen` \| `museum` \| `gedung` \| `jembatan` \| `taman` \| `kapal` \| `stasiun` \| `stadion` \| `pasar` \| `air` \| `menara` |
-| `spriteId` | Kunci sprite pixel; kosong berarti sprite kategori, mis. `garuda` |
+| `spriteId` | Kunci sprite kategori cadangan; kosong berarti kategori, mis. `garuda`. Sprite utama adalah `content/sprites/landmarks/<id>.png` ([ADR-0004](adr/0004-pixel-art-direction.md)) |
 | `keeperId` | Penjaga (nullable; null berarti Burung Pos saja) |
 | `dialogueId`, `chapterId` | Dialog VN dan bab template |
 | `blurb` | Satu kalimat netral |

@@ -76,7 +76,7 @@ import id.tilas.demo.*
                     Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Ink)
                     Text("Kec. $kecamatan", fontSize = 12.sp, color = Green)
                 }
-                PixelStandee(l.sprite, false, Modifier.size(40.dp, 48.dp), tilt = 4f)
+                PixelStandee(l, false, Modifier.size(40.dp, 48.dp), tilt = 4f)
             }
             Box(Modifier.padding(horizontal = 20.dp)) { JourneyProgress(phase) }
             key(phase) {

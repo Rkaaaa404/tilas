@@ -125,7 +125,7 @@ import kotlin.coroutines.resume
     val sender = remember(landmark.id) { senderSprite(context, landmark) }
     var delivering by remember(landmark.id) { mutableStateOf(false) }
     if (delivering) {
-        LetterDelivery(landmark.keeperId != null, landmark.name, onOpen)
+        LetterDelivery(landmark.keeperId, landmark.name, onOpen)
         return
     }
     Box(Modifier.fillMaxSize().background(Ink)) {
@@ -171,7 +171,7 @@ import kotlin.coroutines.resume
 private class Sender(val bitmap: Bitmap, val heightMetres: Float, val name: String)
 
 private fun senderSprite(context: Context, l: Landmark): Sender = if (l.keeperId != null) {
-    Sender(BitmapFactory.decodeResource(context.resources, R.drawable.keeper_halimun), 1.0f, "Penjaga ${l.name.substringBefore(" (")}")
+    Sender(gridBitmap(penjagaGrid(l.keeperId, "hopeful")), 1.0f, "Penjaga ${l.name.substringBefore(" (")}")
 } else {
     val sheet = context.assets.open("sprites/postbird.png").use(BitmapFactory::decodeStream)
     Sender(Bitmap.createBitmap(sheet, 0, 0, 32, 32).also { if (it !== sheet) sheet.recycle() }, 0.6f, "Burung Pos")
@@ -260,7 +260,7 @@ private fun shadowBitmap(): Bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.A
 /** The 2D scene: the place drawn as faded pixel art on paper sky, the sender standing on a grassy mound. */
 @Composable private fun FlatEnvelope(sender: Sender, landmark: Landmark, modifier: Modifier) {
     Box(modifier.background(Brush.verticalGradient(listOf(Vellum, Cream)))) {
-        PixelArt(spriteFor(landmark.sprite), Modifier.align(Alignment.TopCenter).padding(top = 110.dp).fillMaxWidth(.55f).aspectRatio(1f).alpha(.35f))
+        LandmarkArt(landmark, Modifier.align(Alignment.TopCenter).padding(top = 110.dp).fillMaxWidth(.55f).aspectRatio(1f).alpha(.35f))
         ComposeCanvas(Modifier.fillMaxSize()) {
             val top = size.height * .56f
             drawPath(Path().apply { moveTo(0f, top + 60f); quadraticTo(size.width / 2, top - 40f, size.width, top + 60f); lineTo(size.width, size.height); lineTo(0f, size.height); close() }, Color(0xFFCFD9B8))
@@ -268,7 +268,7 @@ private fun shadowBitmap(): Bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.A
         Box(Modifier.align(Alignment.Center).offset(y = 120.dp).fillMaxWidth(.5f), contentAlignment = Alignment.BottomCenter) {
             ComposeCanvas(Modifier.fillMaxWidth(.8f).height(22.dp)) { drawOval(Ink.copy(alpha = .25f), Offset(0f, 0f), UiSize(size.width, size.height)) }
             val sprite = Modifier.padding(bottom = 10.dp).fillMaxWidth().aspectRatio(sender.bitmap.width.toFloat() / sender.bitmap.height)
-            if (landmark.keeperId != null) KeeperPortrait(sprite, description = sender.name) else Postbird(sprite)
+            if (landmark.keeperId != null) KeeperPortrait(landmark.keeperId, sprite, description = sender.name) else Postbird(sprite)
         }
     }
 }
