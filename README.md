@@ -25,7 +25,7 @@ Hasil Demo dihitung lokal dan hanya ada di build debug ([ADR-0001](docs/adr/0001
    - Unduh artifact dari workflow *Android debug*, lalu pasang lewat `adb install -r app-debug.apk`.
 3. Ketuk **Mulai menjelajah**, lalu ketuk satu landmark di peta (atau buka **Wilayah**).
 4. Di lembar landmark, ketuk **Aktifkan lokasi** untuk GPS nyata, atau **Teleport · debug** untuk mensimulasikan dua bacaan.
-5. Layar amplop terbuka. Bila "Google Play Services for AR" terpasang, arahkan kamera ke lantai lalu ketuk lantai bertitik agar Penjaga atau Burung Pos berdiri di sana. Tanpa ARCore (atau dengan **Lanjut 2D**) pengirim tampil di kertas. Ketuk **Terima surat**.
+5. Layar amplop terbuka dalam mode 2D: pengirim berdiri di adegan pixel. Untuk AR, nyalakan switch **AR** di kanan atas (butuh "Google Play Services for AR" dan izin kamera), arahkan kamera ke lantai, lalu ketuk lantai bertitik. Tombol kamera di tengah atas menyimpan screenshot ke `Pictures/Tilas`. Ketuk tombol bulat **Terima surat**.
 6. Dialog muncul. Pilih jalur, ketuk **Potret jejak** (atau **Gunakan sketsa ini**), lalu kocok HP tiga kali atau ketuk **Lempar dadu**.
 7. Ketuk **Tera cap & tangkap**. Kabut tersobek, kartu muncul dan bisa diputar. Kabut kecamatan itu tersibak dan kartunya masuk Album.
 

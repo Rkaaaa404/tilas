@@ -189,6 +189,10 @@ private fun LandmarkSheet(
                 drawLine(color, Offset(0f, h * .5f), Offset(w * .18f, h * .5f), s); drawLine(color, Offset(w * .82f, h * .5f), Offset(w, h * .5f), s) }
             "album" -> { drawRect(color, Offset(w * .2f, h * .1f), Size(w * .62f, h * .8f), style = Stroke(s)); drawLine(color, Offset(w * .34f, h * .1f), Offset(w * .34f, h * .9f), s) }
             "back" -> { drawLine(color, Offset(w * .7f, h * .15f), Offset(w * .3f, h * .5f), s * 1.2f); drawLine(color, Offset(w * .3f, h * .5f), Offset(w * .7f, h * .85f), s * 1.2f) }
+            "camera" -> { drawRect(color, Offset(w * .1f, h * .3f), Size(w * .8f, h * .55f), style = Stroke(s)); drawRect(color, Offset(w * .34f, h * .16f), Size(w * .32f, h * .14f))
+                drawCircle(color, w * .16f, Offset(w * .5f, h * .575f), style = Stroke(s)) }
+            "envelope" -> { drawRect(color, Offset(w * .08f, h * .22f), Size(w * .84f, h * .56f), style = Stroke(s))
+                drawLine(color, Offset(w * .08f, h * .22f), Offset(w * .5f, h * .55f), s); drawLine(color, Offset(w * .92f, h * .22f), Offset(w * .5f, h * .55f), s) }
             "close" -> { drawLine(color, Offset(w * .2f, h * .2f), Offset(w * .8f, h * .8f), s * 1.2f); drawLine(color, Offset(w * .8f, h * .2f), Offset(w * .2f, h * .8f), s * 1.2f) }
             "search" -> { drawCircle(color, w * .26f, Offset(w * .42f, h * .42f), style = Stroke(s)); drawLine(color, Offset(w * .62f, h * .62f), Offset(w * .88f, h * .88f), s * 1.3f) }
         }

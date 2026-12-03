@@ -83,7 +83,7 @@ Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([de
 ### Detail Setiap Tahap & Interaksi
 1. **Peta (`MAP`):** Pemain memilih landmark di peta diorama (atau lewat Menu Wilayah), melihat jarak aktual, catatan akses, dan pintu ke **Papan Arsip Bersama** landmark tersebut.
 2. **Validasi Kedatangan (`ARRIVED`):** `ArrivalGate` memvalidasi dua pembacaan GPS segar berurutan di dalam radius `50 m` dengan akurasi `≤ 25 m`. Setelah status `ARRIVED` tersimpan di Room, keluar dari radius atau me-restart aplikasi tidak mengunci ulang surat tersebut.
-3. **Amplop & Pertemuan AR (`ENVELOPE`):** Membuka amplop dan menempatkan sprite billboard 2D dengan bayangan elips di lantai nyata (ARCore/SceneView). Bila bidang tidak terdeteksi atau perangkat tidak mendukung ARCore, tombol **"Lanjut 2D"** menampilkan sprite di atas kamera/ilustrasi dengan aset yang sama. Setelah adegan ini, **dialog VN** (potret Burung Pos/Penjaga, teks mesin ketik, pilihan) membawakan pengantar dan berujung pada jalur pengamatan. Narator AI text-only opsional di mode live.
+3. **Amplop & Pertemuan AR (`ENVELOPE`):** Membuka amplop dan menempatkan sprite billboard 2D dengan bayangan elips di lantai nyata (ARCore/SceneView). Adegan dibuka dalam mode 2D (latar pixel); AR bersifat opsional lewat switch **AR** (ala Pokémon GO), lengkap dengan tombol screenshot. Bila perangkat tidak mendukung ARCore atau izin kamera ditolak, switch kembali mati dan sprite tetap tampil di 2D dengan aset yang sama. Setelah adegan ini, **dialog VN** (potret Burung Pos/Penjaga, teks mesin ketik, pilihan) membawakan pengantar dan berujung pada jalur pengamatan. Narator AI text-only opsional di mode live.
 4. **Pengamatan On-Device & Watermark (`OBSERVE`):**
    - Pemain memilih satu dari dua sudut pandang pengamatan pada bab tersebut, lalu memotret objek dengan `CameraX`.
    - **Verifikasi On-Device (Tanpa LLM Vision / 0 Token AI):**
@@ -177,7 +177,7 @@ Setiap anggota memiliki file secara utuh, sehingga keduanya hanya bergantung sat
 - **Data lokal:** Room schema v2 + migrasi non-destruktif, `GameRepository`/`GameDao` multi-bab, sakelar mode Demo/live. Hanya A yang mengubah `Database.kt`, `GameRepository.kt`, `GameViewModel.kt`, dan navigasi `MainActivity.kt` (termasuk titik panggil layar milik B).
 - **Pengamatan:** layar `CameraX` (`OBSERVE`), alur izin kamera, fallback sketsa.
 - **Verifikasi on-device** sebagai fungsi murni dengan TDD: kecerahan, Laplacian (blur), Sobel edge density (+ rasio tepi vertikal opsional); ML Kit OCR (model bundled) untuk jalur Aksara; hapus EXIF dan kompresi foto.
-- **Adegan AR/2D** (paket `ar/`): sprite billboard SceneView + bayangan lantai, fallback "Lanjut 2D", animasi flipbook yang membaca sprite sheet dari B.
+- **Adegan AR/2D** (paket `ar/`): sprite billboard SceneView + bayangan lantai, mode 2D bawaan + switch AR + screenshot, animasi flipbook yang membaca sprite sheet dari B.
 - **Interaksi Kartu Pos:** long-press *Haptic Stamp*, balik kartu 2 sisi, Album, panorama 2 kartu (gambar kartu dari renderer B).
 - **Lapangan & perangkat:** survei lapangan (pengukuran GPS dan titik berdiri), tuning ambang kocokan, uji `ArrivalGate`, uji AR dan kamera di HP fisik bernama, smoke test force-stop, pindai APK untuk kunci API.
 

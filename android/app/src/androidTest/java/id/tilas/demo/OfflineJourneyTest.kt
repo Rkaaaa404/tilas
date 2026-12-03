@@ -31,11 +31,8 @@ class OfflineJourneyTest {
     }
     private fun exists(m: SemanticsMatcher) = ui.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
     /** ENVELOPE: AR (when ARCore is installed) offers "Lanjut 2D"; otherwise the 2D scene shows directly. */
-    private fun openEnvelope() {
-        ui.waitUntil(15000) { exists(hasText("Lanjut 2D")) || exists(hasText("Terima surat") and isEnabled()) }
-        if (exists(hasText("Lanjut 2D"))) click("Lanjut 2D")
-        click("Terima surat")
-    }
+    /** The envelope opens in 2D (AR is opt-in), so the letter can be accepted right away. */
+    private fun openEnvelope() = click("Terima surat")
     private fun clickDesc(desc: String) { ui.waitUntil(10000) { ui.onAllNodesWithContentDescription(desc).fetchSemanticsNodes().isNotEmpty() }; ui.onAllNodesWithContentDescription(desc).onFirst().performClick(); ui.waitForIdle() }
     private fun snapshot(name: String) {
         ui.waitForIdle()
