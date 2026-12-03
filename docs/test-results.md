@@ -4,6 +4,17 @@ Hanya hasil yang benar-benar dijalankan. Entri terbaru di atas. Klaim GPS lapang
 
 Cara menjalankan pemeriksaan ada di [README](../README.md#build-dan-pengujian).
 
+## 3 Desember 2026 · v2 pixel art dan 8 perbaikan UX (Xiaomi 25069PTEBG)
+
+Cabang `v2-pixel-ux`. `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` hijau; `scripts/device_acceptance.sh` di Xiaomi 25069PTEBG: **OK (32 tests)**.
+
+- Unit test baru: `SensorRulesTest` (3 kocokan terpisah, kocokan terus-menerus = 1, jeda tenang, berjalan tidak terhitung), `CardPoseTest` (sisi kartu, menetap, koreksi wajah), `MapTiltTest` (zoom 12/14/16 → 20°/40°/60°).
+- Instrumentasi baru/ubah: `LandmarkSpritesTest` (44 sprite berbeda, ikon tiga keadaan), `KeeperPortraitTest` (Penjaga pixel), `OfflineJourneyTest` lewat Album → grid #01–#44 → tangkap → "1 / 2" → kartu 3D; tombol "Lempar dadu" diketuk 3 kali.
+- Run pertama gagal 1 tes: dua Halimun di meja cap hilang saat dadu ditulis ulang. Dikembalikan (memudar per kocokan); run kedua 32/32.
+- Tangkapan layar di HP: grid Album menampilkan nomor, siluet `???`, dan Tugu Pahlawan berwarna setelah tertangkap.
+
+Belum dicek tangan di HP: rasa 3 kocokan dan getarnya, kemiringan peta saat pinch-zoom, batas kamera dan kertas di luar Surabaya, toggle AR + screenshot ke `Pictures/Tilas`, flip kartu ke segala arah dan holo Emas, kunci portrait saat HP diputar, sprite di pin peta.
+
 ## 2 Desember 2026 · Adegan amplop AR
 
 Perangkat: Xiaomi `25069PTEBG`, Android 16, Google Play Services for AR terpasang (`SUPPORTED_INSTALLED`).

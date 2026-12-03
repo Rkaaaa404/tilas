@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -106,7 +107,13 @@ import id.tilas.demo.*
     Text(if (e.roll == null) "Kocok HP tiga kali, satu per satu, atau ketuk tombol tiga kali." else if (!landed) "Dadu berputar…" else "Tinggal tera cap untuk menangkap landmark ini.", color = Ink)
     LetterPaper {
         Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            DiceStage(shakes, e.roll, onLanded = { landed = true })
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                DiceStage(shakes, e.roll, onLanded = { landed = true })
+                // Halimun clings to the stamp until the roll; each shake thins it.
+                if (e.roll == null) listOf(Alignment.BottomStart, Alignment.BottomEnd).forEach { side ->
+                    Halimun(Modifier.align(side).alpha(1f - .25f * shakes))
+                }
+            }
             if (e.roll == null) {
                 ShakeDots(shakes)
                 Text(if (e.diceBonus > 0) "Jejak jelas ★ · dadumu nanti +1" else "Halimun menunggu capmu.", style = MaterialTheme.typography.bodySmall, color = Green)
