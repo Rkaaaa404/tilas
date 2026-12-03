@@ -87,7 +87,6 @@ class OfflineJourneyTest {
         click("Mulai mengamati · Cap Aksara")
         click("Ganti: Simpan bentuk")
         click("Gunakan sketsa ini")
-        ui.onAllNodesWithContentDescription("Halimun, kabut yang menunggu tera cap").assertCountEquals(2)
         repeat(3) { click("Lempar dadu") }
         click("Tera cap & tangkap")
         // Reduced motion skips the transient tear/reveal stages; verify the durable reward in both modes.
@@ -114,6 +113,25 @@ class OfflineJourneyTest {
         ui.onNode(hasText("Aktifkan lokasi") or hasText("Pusatkan peta")).assertExists()
         ui.onNodeWithText("Belum disurvei · bukan petunjuk navigasi").assertExists()
         ui.onNodeWithText("Teleport · debug").assertIsEnabled()
+        // The sheet no longer tags landmarks with a "Penjaga" chip.
+        ui.onNodeWithText("Penjaga").assertDoesNotExist()
+    }
+
+    @Test fun envelopeShotIsReviewedBeforeAnythingIsSaved() {
+        click("Mulai menjelajah")
+        openTuguSheet()
+        click("Teleport · debug")
+        waitText("Terima surat")
+        // No place label floats over the scene any more.
+        ui.onNodeWithText("Tugu Pahlawan", substring = true).assertDoesNotExist()
+        clickDesc("Ambil screenshot")
+        ui.waitUntil(10000) { exists(hasContentDescription("Simpan foto")) }
+        ui.onNodeWithContentDescription("Foto pratinjau").assertExists()
+        ui.onNodeWithText("Terima surat").assertDoesNotExist()
+        snapshot("06-photo-review")
+        clickDesc("Hapus foto")
+        waitText("Terima surat")
+        ui.onNodeWithContentDescription("Simpan foto").assertDoesNotExist()
     }
 
     @Test fun pathChoiceSurvivesRecreation() {

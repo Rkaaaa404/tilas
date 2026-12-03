@@ -127,7 +127,6 @@ private fun LandmarkSheet(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     PaperChip("Kec. ${region.name}", color = Green, textColor = PaperWhite)
                     PaperChip(l.category.name.replaceFirstChar { it.uppercase() })
-                    if (l.keeperId != null) PaperChip("Penjaga", color = Gold)
                 }
                 Text(l.blurb, fontSize = 13.sp, color = Ink.copy(alpha = .85f))
             }
@@ -192,6 +191,10 @@ private fun LandmarkSheet(
                 drawCircle(color, w * .16f, Offset(w * .5f, h * .575f), style = Stroke(s)) }
             "envelope" -> { drawRect(color, Offset(w * .08f, h * .22f), Size(w * .84f, h * .56f), style = Stroke(s))
                 drawLine(color, Offset(w * .08f, h * .22f), Offset(w * .5f, h * .55f), s); drawLine(color, Offset(w * .92f, h * .22f), Offset(w * .5f, h * .55f), s) }
+            "trash" -> { drawRect(color, Offset(w * .22f, h * .3f), Size(w * .56f, h * .6f), style = Stroke(s)); drawLine(color, Offset(w * .12f, h * .22f), Offset(w * .88f, h * .22f), s)
+                drawRect(color, Offset(w * .38f, h * .1f), Size(w * .24f, h * .12f), style = Stroke(s))
+                drawLine(color, Offset(w * .4f, h * .42f), Offset(w * .4f, h * .78f), s); drawLine(color, Offset(w * .6f, h * .42f), Offset(w * .6f, h * .78f), s) }
+            "check" -> { drawLine(color, Offset(w * .18f, h * .52f), Offset(w * .42f, h * .76f), s * 1.4f); drawLine(color, Offset(w * .42f, h * .76f), Offset(w * .84f, h * .26f), s * 1.4f) }
             "close" -> { drawLine(color, Offset(w * .2f, h * .2f), Offset(w * .8f, h * .8f), s * 1.2f); drawLine(color, Offset(w * .8f, h * .2f), Offset(w * .2f, h * .8f), s * 1.2f) }
             "search" -> { drawCircle(color, w * .26f, Offset(w * .42f, h * .42f), style = Stroke(s)); drawLine(color, Offset(w * .62f, h * .62f), Offset(w * .88f, h * .88f), s * 1.3f) }
         }

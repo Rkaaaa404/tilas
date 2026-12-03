@@ -1,5 +1,8 @@
 package id.tilas.demo.ui
 
+import id.tilas.demo.CameraFrame
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.layout.onSizeChanged
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -75,7 +78,8 @@ private class Shot(val bitmap: Bitmap, val verdict: PhotoVerdict, val file: File
             .build()
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    var viewSize by remember { mutableStateOf(IntSize.Zero) }
+    Box(Modifier.fillMaxSize().background(Color.Black).onSizeChanged { viewSize = it }) {
         val current = shot
         when {
             !granted -> Column(Modifier.align(Alignment.Center).padding(24.dp).background(Cream, RoundedCornerShape(14.dp)).padding(20.dp),
@@ -100,7 +104,11 @@ private class Shot(val bitmap: Bitmap, val verdict: PhotoVerdict, val file: File
                                 capture.takePicture(ContextCompat.getMainExecutor(context), object : ImageCapture.OnImageCapturedCallback() {
                                     override fun onCaptureSuccess(image: ImageProxy) {
                                         val rotation = image.imageInfo.rotationDegrees
-                                        val raw = image.toBitmap(); image.close()
+                                        // Keep only what the preview showed (it centre-crops the 4:3 frame to fill the screen).
+                                        val full = image.toBitmap(); image.close()
+                                        val crop = CameraFrame.visibleCrop(full.width, full.height, rotation, viewSize.width, viewSize.height)
+                                        val raw = if (crop.width == full.width && crop.height == full.height) full
+                                            else Bitmap.createBitmap(full, crop.left, crop.top, crop.width, crop.height).also { full.recycle() }
                                         scope.launch {
                                             try { shot = analyze(context, raw, rotation, prompt.id, placeId) }
                                             catch (e: Exception) { Log.w("TilasPhoto", "analysis failed", e); failure = "Foto gagal diperiksa. Coba lagi." }

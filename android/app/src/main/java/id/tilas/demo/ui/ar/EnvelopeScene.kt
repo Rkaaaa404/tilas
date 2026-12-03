@@ -1,6 +1,13 @@
 package id.tilas.demo.ui.ar
 
 import android.Manifest
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.Image
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Animatable
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -114,11 +121,19 @@ import kotlin.coroutines.resume
             checking = false
         }
     }
+    // Pokémon GO style: the shutter freezes the scene into a framed preview; the player keeps (✓) or bins it.
+    var photo by remember { mutableStateOf<Bitmap?>(null) }
     val shoot: () -> Unit = {
         scope.launch {
-            val bitmap = if (ar) arView?.let { pixelCopy(it) } else flatLayer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
-            val where = bitmap?.let { withContext(Dispatchers.IO) { saveScreenshot(context, it) } }
-            toast = where?.let { "Tersimpan Â· $it" } ?: "Screenshot gagal"
+            photo = if (ar) arView?.let { pixelCopy(it) } else flatLayer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
+            if (photo == null) { toast = "Foto gagal diambil"; delay(2200); toast = null }
+        }
+    }
+    val keep: (Bitmap) -> Unit = { bitmap ->
+        scope.launch {
+            val where = withContext(Dispatchers.IO) { saveScreenshot(context, bitmap) }
+            photo = null
+            toast = where?.let { "Tersimpan · $it" } ?: "Foto gagal disimpan"
             delay(2200); toast = null
         }
     }
@@ -135,12 +150,14 @@ import kotlin.coroutines.resume
             flatLayer.record { this@drawWithContent.drawContent() }
             drawLayer(flatLayer)
         })
-        EnvelopeHud(sender, landmark, ar, checking, canOpen = !ar || placed, note, toast, setAr, shoot, onClose, onOpen = { delivering = true })
+        val shot = photo
+        if (shot == null) EnvelopeHud(ar, checking, canOpen = !ar || placed, note, toast, setAr, shoot, onClose, onOpen = { delivering = true })
+        else PhotoReview(shot, onDelete = { photo = null }, onSave = { keep(shot) })
     }
 }
 
-/** PokÃ©mon GO style chrome: close (left), screenshot (centre), AR switch (right), name pill, one round action. */
-@Composable private fun EnvelopeHud(sender: Sender, landmark: Landmark, ar: Boolean, checking: Boolean, canOpen: Boolean, note: String?, toast: String?,
+/** Pokémon GO style chrome: close (left), shutter (centre), AR switch (right), one round action. No place label over the scene. */
+@Composable private fun EnvelopeHud(ar: Boolean, checking: Boolean, canOpen: Boolean, note: String?, toast: String?,
                                     setAr: (Boolean) -> Unit, shoot: () -> Unit, onClose: () -> Unit, onOpen: () -> Unit) {
     Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(16.dp)) {
         RoundPaperButton("Tutup", Modifier.align(Alignment.TopStart), size = 48.dp, onClick = onClose) { Glyph("close") }
@@ -155,15 +172,47 @@ import kotlin.coroutines.resume
             toast?.let { PaperChip(it) }
             note?.let { Text(it, Modifier.background(PaperWhite.copy(alpha = .92f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp), color = Ink, fontSize = 12.sp) }
         }
-        Text("âœ‰ ${landmark.name.substringBefore(" (")}  Â·  ${sender.name}", Modifier.align(Alignment.Center).offset(y = (-40).dp)
-            .background(Ink.copy(alpha = .6f), RoundedCornerShape(50)).padding(horizontal = 18.dp, vertical = 10.dp),
-            color = PaperWhite, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
         Column(Modifier.align(Alignment.BottomCenter).clickable(enabled = canOpen, role = Role.Button, onClick = onOpen),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.size(84.dp).paperShadow(CircleShape).background(if (canOpen) Red else FogInk, CircleShape).border(2.dp, Ink, CircleShape),
                 contentAlignment = Alignment.Center) { Box(Modifier.scale(1.6f)) { Glyph("envelope", PaperWhite) } }
             Text("Terima surat", fontWeight = FontWeight.Bold, color = if (ar) PaperWhite else Ink)
         }
+    }
+}
+
+/**
+ * The frozen shot: a white flash, then the photo settles into a white frame (scale 1 → .86) over a dim backdrop.
+ * Trash slides it away; the check saves it. Nothing is written until the player chooses.
+ */
+@Composable private fun PhotoReview(photo: Bitmap, onDelete: () -> Unit, onSave: () -> Unit) {
+    val image = remember(photo) { photo.asImageBitmap() }
+    val flash = remember(photo) { Animatable(1f) }
+    val settle = remember(photo) { Animatable(1f) }
+    val leave = remember(photo) { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    var saving by remember(photo) { mutableStateOf(false) }
+    LaunchedEffect(photo) {
+        launch { flash.animateTo(0f, tween(380)) }
+        settle.animateTo(.86f, spring(dampingRatio = .7f, stiffness = 300f))
+    }
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .55f * (1f - leave.value)))) {
+        Box(Modifier.align(Alignment.Center).fillMaxSize().graphicsLayer {
+            scaleX = settle.value; scaleY = settle.value
+            translationY = leave.value * size.height * .9f; rotationZ = -6f * leave.value; alpha = 1f - leave.value
+        }.background(PaperWhite).padding(10.dp)) {
+            Image(image, "Foto pratinjau", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        }
+        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 28.dp, vertical = 20.dp)) {
+            RoundPaperButton("Hapus foto", size = 60.dp, onClick = {
+                if (!saving) scope.launch { leave.animateTo(1f, tween(320)); onDelete() }
+            }) { Glyph("trash") }
+            Spacer(Modifier.weight(1f))
+            RoundPaperButton("Simpan foto", size = 60.dp, color = Green, onClick = { if (!saving) { saving = true; onSave() } }) {
+                if (saving) CircularProgressIndicator(Modifier.size(24.dp), color = PaperWhite, strokeWidth = 3.dp) else Glyph("check", PaperWhite)
+            }
+        }
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = flash.value }.background(Color.White))
     }
 }
 
@@ -219,7 +268,7 @@ private fun senderSprite(context: Context, l: Landmark): Sender = if (l.keeperId
         )
         Text(when {
             tracking != null && tracking != TrackingFailureReason.NONE -> "Gerakkan HP pelan-pelan agar lantai terbaca."
-            placed -> "${sender.name} Â· surat siap diterima."
+            placed -> "${sender.name} · surat siap diterima."
             planeSeen -> "Ketuk lantai yang bertitik untuk memanggil ${sender.name}."
             else -> "Arahkan kamera ke lantai dan gerakkan HP perlahan."
         }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 150.dp)
