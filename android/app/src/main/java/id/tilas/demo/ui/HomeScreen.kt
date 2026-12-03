@@ -58,8 +58,7 @@ fun HomeScreen(
 
     val fogged = state.progress.filter { it.fogged }.map { it.region.id }.toSet()
     val total = content.catalog.landmarks.size
-    BoxWithConstraints(Modifier.fillMaxSize().background(Cream)) {
-        val compactMap = maxHeight < 480.dp
+    Box(Modifier.fillMaxSize().background(Cream)) {
         DioramaMap(content, fogged, state.capturedIds, selected, position, camera, onSelect, { region = it }, Modifier.fillMaxSize())
         // Cream vignette so the diorama reads as a paper sheet and the chips stay legible.
         Box(Modifier.fillMaxWidth().height(96.dp).background(Brush.verticalGradient(listOf(Cream.copy(alpha = .85f), Cream.copy(alpha = 0f)))))
@@ -79,7 +78,7 @@ fun HomeScreen(
                     color = if (p?.fogged == false) Green else FogInk, textColor = PaperWhite)
             }
         }
-        if (showSuggestions && selected == null && !compactMap) ExploreTray(content.catalog.landmarks, state.capturedIds, position,
+        if (showSuggestions && selected == null) ExploreTray(content.catalog.landmarks, state.capturedIds, position,
             Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start=16.dp, end=16.dp, bottom=96.dp)) { id ->
             onSelect(id)
             onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM))

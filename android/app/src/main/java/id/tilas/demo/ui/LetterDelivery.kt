@@ -58,9 +58,8 @@ import id.tilas.demo.R
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); audio?.release() }
     }
-    BoxWithConstraints(Modifier.fillMaxSize().testTag("letter-delivery")
+    Box(Modifier.fillMaxSize().testTag("letter-delivery")
         .background(Brush.verticalGradient(listOf(Cream, Vellum)))) {
-        val compact = maxHeight < 480.dp
         Image(painterResource(R.drawable.postal_courtyard), null, contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().graphicsLayer {
                 scaleX = 1.04f + .05f * progress.value; scaleY = scaleX
@@ -71,7 +70,7 @@ import id.tilas.demo.R
             Text("Sepucuk jejak untukmu", color = Ink, fontFamily = Fraunces)
             Text(placeName, color = Green, maxLines = 2)
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                val character = Modifier.fillMaxHeight(if (compact) .85f else .9f).aspectRatio(2f / 3f)
+                val character = Modifier.fillMaxHeight(.9f).aspectRatio(2f / 3f)
                     .graphicsLayer {
                         val arrival = FastOutSlowInEasing.transform((progress.value * 5f).coerceIn(0f, 1f))
                         alpha = arrival * (1f - ((progress.value-.82f)/.18f).coerceIn(0f,1f))
@@ -79,7 +78,7 @@ import id.tilas.demo.R
                         scaleX = .94f + .06f * arrival; scaleY = scaleX
                     }
                 if (keeper) KeeperPortrait(character, "Penjaga mengantar surat") else Postbird(character)
-                Canvas(Modifier.size(if (compact) 100.dp else 160.dp, if (compact) 68.dp else 108.dp)
+                Canvas(Modifier.size(160.dp, 108.dp)
                     .align(Alignment.BottomCenter).graphicsLayer {
                         val delivery = FastOutSlowInEasing.transform(((progress.value - .3f) / .55f).coerceIn(0f, 1f))
                         alpha = (delivery * 5f).coerceIn(0f, 1f)

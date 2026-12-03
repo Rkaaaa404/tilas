@@ -134,20 +134,4 @@ class OfflineJourneyTest {
         click("Tera cap & tangkap")
         waitText("Putar kartu")
     }
-
-    @Test fun landscapeChipsStayInsideSystemInsets() {
-        click("Mulai menjelajah")
-        ui.runOnIdle { ui.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
-        try {
-            ui.waitUntil(10000) { ui.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE }
-            ui.waitForIdle()
-            val decor = ui.activity.window.decorView
-            val insets = requireNotNull(androidx.core.view.ViewCompat.getRootWindowInsets(decor)).getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            val chip = ui.onNodeWithText("Tilas").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-            org.junit.Assert.assertTrue("Chip overlaps system bars", chip.left >= insets.left - 1 && chip.top >= insets.top - 1)
-            snapshot("11-landscape")
-        } finally {
-            ui.runOnIdle { ui.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
-        }
-    }
 }
