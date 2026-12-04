@@ -10,6 +10,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,8 +68,10 @@ fun Modifier.paperShadow(shape: Shape, elevation: Dp = 3.dp) = this.shadow(eleva
 }
 
 @Composable fun RoundPaperButton(label: String, modifier: Modifier = Modifier, size: Dp = 52.dp, color: Color = PaperWhite, onClick: () -> Unit, icon: @Composable () -> Unit) {
-    Box(modifier.size(size).paperShadow(CircleShape, 3.dp).background(color, CircleShape).border(1.5.dp, Ink, CircleShape)
-        .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { icon() }
+    val interaction = remember { MutableInteractionSource() }
+    Box(modifier.size(size).paperPress(interaction).paperShadow(CircleShape, 3.dp).background(color, CircleShape).border(1.5.dp, Ink, CircleShape)
+        .clip(CircleShape).clickable(interactionSource = interaction, indication = LocalIndication.current,
+            role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { icon() }
 }
 
 /** Red/blue airmail stripes along an edge. */

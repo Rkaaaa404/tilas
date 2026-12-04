@@ -2,6 +2,7 @@ package id.tilas.demo.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -39,7 +40,9 @@ import id.tilas.demo.*
 /** The primary paper button: cut-paper shadow, ink edge. */
 @Composable fun PostalAction(text: String, modifier: Modifier = Modifier.fillMaxWidth(), enabled: Boolean = true, color: Color = Red, action: () -> Unit) {
     val shape = RoundedCornerShape(10.dp)
-    Button(onClick = action, enabled = enabled, modifier = modifier.heightIn(min = 54.dp).paperShadow(shape, 2.dp), shape = shape,
+    val interaction = remember { MutableInteractionSource() }
+    Button(onClick = action, enabled = enabled, interactionSource = interaction,
+        modifier = modifier.heightIn(min = 54.dp).paperPress(interaction, enabled).paperShadow(shape, 2.dp), shape = shape,
         colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = if (color == Gold) Ink else Color.White),
         border = androidx.compose.foundation.BorderStroke(1.5.dp, Ink), contentPadding = PaddingValues(14.dp)) {
         Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

@@ -3,6 +3,8 @@ package id.tilas.demo.ui
 import android.animation.ValueAnimator
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -35,10 +37,10 @@ import kotlin.math.roundToInt
             hop.animateTo(0f, keyframes {
                 durationMillis = pause + 800
                 0f at 0
-                0f at pause
-                1f at pause + 200
-                0f at pause + 400
-                .35f at pause + 550
+                0f at pause using LinearOutSlowInEasing
+                1f at pause + 200 using FastOutSlowInEasing
+                0f at pause + 400 using LinearOutSlowInEasing
+                .35f at pause + 550 using FastOutSlowInEasing
                 0f at pause + 800
             })
         }
