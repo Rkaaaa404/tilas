@@ -163,3 +163,10 @@ Catatan:
 - Android CI `47262087185`: build, unit tests, lint and instrumentation compilation passed. Backend `47262087242`: passed.
 - API 35 emulator `47262088126`: OK (38 tests), including cancelled touch versus actual click, disabled button, icon return-to-rest/reduced-motion, and postcard persistence.
 - No physical phone attached. Subjective animation feel and performance on the target phone remain unverified. Builds stayed in GitHub Actions; no APK downloaded locally.
+
+## 2026-12-04 — Postal scene motion
+
+- Commit `6583d27`, PR #8: four finite gold/green pixel flecks on selected landmark greetings, eased paper arrivals for dialogue choices and letter stage content, greeting icon in stage header, animated journey track colours, press feedback on dialogue choices. Original assets and layouts retained; no new dependencies.
+- Android CI `47268187251` passed build, unit tests, lint and instrumentation compilation. Backend `47268186941` passed.
+- API 35 emulator `47268183224`: OK (40 tests). New checks cover paper arrival remaining clickable, settling to rest, and disabled-motion stability; existing greeting/persistence tests also passed.
+- Motion remains presentation-only. Physical phone performance and subjective visual acceptance are still pending; no video or physical-device validation is claimed.
