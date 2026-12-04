@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -106,8 +107,11 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, onPath:
 
 @Composable private fun ChoiceButton(label: String, enabled: Boolean, primary: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(10.dp)
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).paperShadow(shape, 2.dp).background(if (primary) Red else PaperWhite, shape).border(1.5.dp, Ink, shape)
-        .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    val interaction = remember { MutableInteractionSource() }
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).paperEntrance(label).paperPress(interaction, enabled)
+        .paperShadow(shape, 2.dp).background(if (primary) Red else PaperWhite, shape).border(1.5.dp, Ink, shape)
+        .clickable(interactionSource = interaction, indication = LocalIndication.current, enabled = enabled,
+            role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("✉", color = if (primary) PaperWhite else Red, fontSize = 16.sp)
         Spacer(Modifier.width(10.dp))
         Text(label, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (primary) PaperWhite else Ink)
