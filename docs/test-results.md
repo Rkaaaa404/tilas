@@ -155,3 +155,11 @@ Catatan:
 - Android CI `47057788200`: build, unit tests, lint and test compilation passed. Backend `47057788205`: passed.
 - API 35 device run `47057777834`: passed, including pixel comparison proving active movement, exact return to rest and disabled-motion stability, plus existing postcard journey/recreation tests (37 total).
 - Physical phone feel/performance has not been checked; no phone attached.
+
+## 2026-12-04 — Paper interaction polish
+
+- Based on main `1b33202`; implementation `1ba9d78`, PR #8. Original palette, pixel assets, typography and layout retained.
+- Shared primary/round buttons receive restrained press feedback; round touch indication is clipped to its circle. Existing landmark hops use easing instead of linear segments. Android animator-disable preference is respected.
+- Android CI `47262087185`: build, unit tests, lint and instrumentation compilation passed. Backend `47262087242`: passed.
+- API 35 emulator `47262088126`: OK (38 tests), including cancelled touch versus actual click, disabled button, icon return-to-rest/reduced-motion, and postcard persistence.
+- No physical phone attached. Subjective animation feel and performance on the target phone remain unverified. Builds stayed in GitHub Actions; no APK downloaded locally.
