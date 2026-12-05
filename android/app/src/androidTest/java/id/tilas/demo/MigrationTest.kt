@@ -52,4 +52,18 @@ class MigrationTest {
             }
         }
     }
+
+    @Test fun v4EncounterKeepsEverythingAndStartsWithoutAnEvidenceLocation() {
+        helper.createDatabase("migration-test-5", 4).use { db ->
+            db.execSQL("INSERT INTO encounters (id, mode, placeId, chapterId, phase, path, evidenceKind, roll, rollOrigin, resolvedAt, diceBonus) VALUES ('e1','demo','tugu-pahlawan','suara-tertinggal','CARD','pilar','sketch',6,'local',1,0)")
+            db.execSQL("INSERT INTO cards (id, encounterId, mode, chapterId, path, stampVariant, evidenceKind, observation, createdAt, archiveState, note) VALUES ('e1','e1','demo','suara-tertinggal','pilar','Sayap','sketch','obs',1,'NONE','catatan')")
+        }
+        helper.runMigrationsAndValidate("migration-test-5", 5, true, TilasDatabase.MIGRATION_4_5).use { db ->
+            db.query("SELECT phase, roll, evidenceLat, evidenceLon, evidenceAccuracyM FROM encounters").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals("CARD", c.getString(0)); assertEquals(6, c.getInt(1))
+                assertTrue(c.isNull(2)); assertTrue(c.isNull(3)); assertTrue(c.isNull(4))
+            }
+            db.query("SELECT note FROM cards").use { c -> assertTrue(c.moveToFirst()); assertEquals("catatan", c.getString(0)) }
+        }
+    }
 }

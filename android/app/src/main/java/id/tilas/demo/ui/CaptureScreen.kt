@@ -295,7 +295,10 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
                     AddressLine(cardDate(captured.card.createdAt))
                 }
             }
-            Text("Sumber titik: OpenStreetMap · ${chapter.sources.size} rujukan cerita", Modifier.padding(start = 12.dp, bottom = 5.dp), fontSize = 7.sp, color = Ink.copy(alpha = .55f))
+            // ADR-0006: where the evidence was taken, when it was recorded (older cards and debug runs may have none).
+            val taken = captured.evidenceLat?.let { lat -> captured.evidenceLon?.let { lon -> GeoPoint(lat, lon).distanceTo(l.point).toInt() } }
+            Text((taken?.let { "Dipotret ±$it m dari titik · " } ?: "") + "Sumber titik: OpenStreetMap · ${chapter.sources.size} rujukan cerita",
+                Modifier.padding(start = 12.dp, bottom = 5.dp), fontSize = 7.sp, color = Ink.copy(alpha = .55f))
         }
     }
 }

@@ -8,6 +8,7 @@ import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlinx.coroutines.flow.*
@@ -115,11 +116,32 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         repo().arrive(id, result)
     }
 
+    /**
+     * Evidence gate (ADR-0006): the photo or sketch needs a fresh fix at the landmark. Re-checked every few seconds so a
+     * fix that goes stale locks the buttons again. The secret debug mode skips it, like Teleport skips the walk.
+     */
+    private val clock = flow { while (true) { emit(Unit); delay(5000) } }
+    val evidence = combine(_position, _selected, _debugTools, clock) { fix, id, debug, _ -> evidenceFor(id, fix, debug) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EvidenceStatus(false, "Menunggu lokasi…"))
+    private fun evidenceFor(id: String?, fix: PositionFix?, debug: Boolean): EvidenceStatus {
+        if (id == null) return EvidenceStatus(false, "Belum ada landmark terpilih")
+        if (debug) return EvidenceStatus(true, "Mode debug · lokasi foto tidak diperiksa")
+        val l = content.landmark(id)
+        return EvidenceGate.check(fix, l.point, l.radiusM, SystemClock.elapsedRealtime())
+    }
+    /** Runs [block] with the current fix only when the gate allows it; otherwise shows why. */
+    private fun atPlace(block: suspend (PositionFix?) -> Unit) {
+        val fix = _position.value
+        val gate = evidenceFor(_selected.value, fix, _debugTools.value)
+        if (!gate.allowed) { _error.value = gate.message; return }
+        action { block(fix) }
+    }
+
     fun openLetter() = action { repo().openLetter(requireNotNull(_selected.value)) }
     fun choose(path: String) = action { repo().choose(requireNotNull(_selected.value), path) }
-    fun sketch() = action { repo().useSketch(requireNotNull(_selected.value)) }
+    fun sketch() = atPlace { fix -> repo().useSketch(requireNotNull(_selected.value), fix) }
     fun roll() = action { repo().roll(requireNotNull(_selected.value)) }
-    fun usePhoto(verdict: PhotoVerdict, file: File) = action { repo().usePhoto(requireNotNull(_selected.value), verdict, file.path) }
+    fun usePhoto(verdict: PhotoVerdict, file: File) = atPlace { fix -> repo().usePhoto(requireNotNull(_selected.value), verdict, file.path, fix) }
     fun resolve() = action {
         val id = requireNotNull(_selected.value)
         val repo = repo()

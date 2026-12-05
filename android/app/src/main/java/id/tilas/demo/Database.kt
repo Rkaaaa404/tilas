@@ -24,7 +24,11 @@ data class Encounter(
     @ColumnInfo(defaultValue = "0") val diceBonus: Int = 0,
     val baseRoll: Int? = null,
     /** v3: re-encoded observation photo (no EXIF) until the card is rendered. */
-    val photoPath: String? = null
+    val photoPath: String? = null,
+    /** v5: where the photo or sketch was taken (ADR-0006); null for older cards and debug teleports without a fix. */
+    val evidenceLat: Double? = null,
+    val evidenceLon: Double? = null,
+    val evidenceAccuracyM: Double? = null
 )
 
 @Entity(tableName = "cards", indices = [Index(value = ["encounterId"], unique = true)],
@@ -50,13 +54,14 @@ data class Postcard(
 enum class ArchiveState { NONE, PENDING, SHARED, DECLINED }
 
 /** A saved postcard with its landmark. "Captured" is derived from this join (ADR-0003); there is no status column. */
-data class CapturedCard(@Embedded val card: Postcard, val placeId: String, val roll: Int?)
+data class CapturedCard(@Embedded val card: Postcard, val placeId: String, val roll: Int?,
+    val evidenceLat: Double? = null, val evidenceLon: Double? = null, val evidenceAccuracyM: Double? = null)
 
 @Dao
 interface GameDao {
     @Query("SELECT * FROM encounters WHERE mode = 'demo'") fun observeEncounters(): Flow<List<Encounter>>
     @Query("SELECT * FROM encounters WHERE mode = 'demo' AND placeId = :placeId") suspend fun encounter(placeId: String): Encounter?
-    @Query("SELECT cards.*, encounters.placeId AS placeId, encounters.roll AS roll FROM cards JOIN encounters ON cards.encounterId = encounters.id WHERE cards.mode = 'demo' ORDER BY cards.createdAt")
+    @Query("SELECT cards.*, encounters.placeId AS placeId, encounters.roll AS roll, encounters.evidenceLat AS evidenceLat, encounters.evidenceLon AS evidenceLon, encounters.evidenceAccuracyM AS evidenceAccuracyM FROM cards JOIN encounters ON cards.encounterId = encounters.id WHERE cards.mode = 'demo' ORDER BY cards.createdAt")
     fun observeCaptured(): Flow<List<CapturedCard>>
     @Query("SELECT * FROM cards WHERE encounterId = :id") suspend fun card(id: String): Postcard?
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(encounter: Encounter): Long
@@ -69,7 +74,7 @@ interface GameDao {
     @Query("DELETE FROM encounters WHERE mode = 'demo'") suspend fun clearEncounters()
 }
 
-@Database(entities = [Encounter::class, Postcard::class], version = 4, exportSchema = true)
+@Database(entities = [Encounter::class, Postcard::class], version = 5, exportSchema = true)
 abstract class TilasDatabase : RoomDatabase() {
     abstract fun game(): GameDao
     companion object {
@@ -100,7 +105,15 @@ abstract class TilasDatabase : RoomDatabase() {
         val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) { db.execSQL("ALTER TABLE cards ADD COLUMN note TEXT") }
         }
+        /** v5 records where the evidence was taken (ADR-0006); existing rows stay null. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE encounters ADD COLUMN evidenceLat REAL")
+                db.execSQL("ALTER TABLE encounters ADD COLUMN evidenceLon REAL")
+                db.execSQL("ALTER TABLE encounters ADD COLUMN evidenceAccuracyM REAL")
+            }
+        }
         fun open(context: Context, name: String = DEMO_NAME): TilasDatabase =
-            Room.databaseBuilder(context.applicationContext, TilasDatabase::class.java, name).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
+            Room.databaseBuilder(context.applicationContext, TilasDatabase::class.java, name).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
     }
 }

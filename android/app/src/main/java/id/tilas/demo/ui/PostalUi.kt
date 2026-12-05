@@ -88,13 +88,16 @@ import id.tilas.demo.*
     }
 }
 
-@Composable fun Observation(c: Chapter, path: String, busy: Boolean, choose: (String) -> Unit, camera: () -> Unit, sketch: () -> Unit) {
+@Composable fun Observation(c: Chapter, path: String, busy: Boolean, gate: EvidenceStatus, choose: (String) -> Unit, camera: () -> Unit, sketch: () -> Unit) {
     val p = c.prompt(path)
     PostalHeading("Foto satu detail.")
     Text(p.instruction, color = Ink)
     LetterPaper { PostalSketch(p.sketch); Text(p.observation, color = Ink); Text("Contoh sketsa · cap ${p.stamp}", color = Green, style = MaterialTheme.typography.labelMedium) }
-    PostalAction("Ambil foto", enabled = !busy, action = camera)
-    OutlinedButton(onClick = sketch, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Pakai sketsa saja") }
+    // ADR-0006: the evidence is taken at the place, even when the letter was opened earlier.
+    if (!gate.allowed) Text(gate.message, Modifier.fillMaxWidth().background(Vellum, RoundedCornerShape(8.dp)).padding(12.dp),
+        color = Red, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+    PostalAction("Ambil foto", enabled = !busy && gate.allowed, action = camera)
+    OutlinedButton(onClick = sketch, enabled = !busy && gate.allowed, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Pakai sketsa saja") }
     c.prompts.filter { it.id != path }.forEach { other ->
         OutlinedButton(onClick = { choose(other.id) }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Ganti ke: ${other.label}") }
     }

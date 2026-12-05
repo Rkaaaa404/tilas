@@ -186,7 +186,7 @@ private fun LandmarkSheet(
                 OutlinedButton(onClick = onClose, Modifier.heightIn(min = 52.dp)) { Text("Tutup") }
             }
         } else if (phase != null && phase != Phase.MAP.name) {
-            Text("Kedatangan tersimpan. Surat tetap terbuka meski kamu keluar radius.", fontSize = 13.sp, color = Green)
+            Text("Progres tersimpan. Foto hanya bisa diambil di lokasi.", fontSize = 13.sp, color = Green)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PostalAction(if (phase == Phase.ARRIVED.name) "Buka surat" else "Lanjutkan surat", Modifier.weight(1f), enabled = !busy, action = onContinue)
                 OutlinedButton(onClick = onClose, Modifier.heightIn(min = 52.dp)) { Text("Tutup") }

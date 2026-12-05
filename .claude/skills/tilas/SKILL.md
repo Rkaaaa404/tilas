@@ -39,7 +39,7 @@ Each capture lifts the fog of its kecamatan. Cards live in the **Album** (Room) 
    - Accelerometer: `ShakeDetector`, three separate shakes (each needs a calm gap before the next).
    
    Each one changes the game state; none is decoration.
-4. **Arrival is latched.** Once `ARRIVED` is in Room, GPS drift or a restart does not relock the letter. Distance and boundary math are pure functions with tests.
+4. **Arrival is latched; evidence is taken on site.** Once `ARRIVED` is in Room, GPS drift or a restart does not relock the letter. The photo or sketch (`OBSERVE`) still needs `EvidenceGate`: a fresh, accurate fix within the radius, recorded on the encounter ([ADR-0006](../../../docs/adr/0006-evidence-at-location.md)). Distance and boundary math are pure functions with tests.
 5. **The Demo is isolated.** Teleport, local dice, and the OSM-snapshot catalog (`content/places/surabaya-landmarks.json`, `surveyed: false`) exist only in Demo builds (`BuildConfig.DEMO`: the `debug` and optimized `demo` build types, never `release`/live) and `tilas-demo.db`. Teleport sits behind the secret debug mode (triple tap at the top centre of the map; on by default in `debug`, hidden in `demo`), [ADR-0005](../../../docs/adr/0005-optimized-demo-build.md). Demo points are never presented as navigation or as surveyed.
 6. **Fallbacks are part of the feature:** sketch when the camera is denied or unhelpful, 2D by default (AR is an opt-in switch and falls back to 2D when unsupported), tap when shake fails, and local text when AI is slow.
 

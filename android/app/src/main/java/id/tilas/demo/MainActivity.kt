@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
     val arrival by vm.arrival.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
     val debugTools by vm.debugTools.collectAsStateWithLifecycle()
+    val evidence by vm.evidence.collectAsStateWithLifecycle()
     val haptics by AppSettings.haptics.collectAsStateWithLifecycle()
     var guide by remember { mutableStateOf(false) }
     var route by rememberSaveable { mutableStateOf("map") }
@@ -110,7 +111,7 @@ class MainActivity : ComponentActivity() {
                     val l = c.landmark(id)
                     LetterStage(l, c.regions[l.kecamatanId]!!.name, e.phase, { route = "map" }) {
                         when (e.phase) {
-                            Phase.OBSERVE.name -> Observation(c.chapter(e.chapterId), requireNotNull(e.path), busy, vm::choose, { route = "camera" }, vm::sketch)
+                            Phase.OBSERVE.name -> Observation(c.chapter(e.chapterId), requireNotNull(e.path), busy, evidence, vm::choose, { route = "camera" }, vm::sketch)
                             Phase.STAMP.name -> StampDesk(e, busy, shakeDebug.takeIf { debugTools }, shakes, addShake, vm::resolve)
                             else -> {}
                         }
