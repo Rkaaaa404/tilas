@@ -5,10 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -31,7 +30,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
         setContent { PostalTheme {
-            if (BuildConfig.DEBUG) TilasApp()
+            if (BuildConfig.DEMO) TilasApp()
             else Text("Tilas belum tersedia untuk produksi. Gunakan APK debug Demo untuk pengujian.")
         } }
     }
@@ -44,12 +43,11 @@ class MainActivity : ComponentActivity() {
     val error by vm.error.collectAsStateWithLifecycle()
     val arrival by vm.arrival.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
-    val position by vm.position.collectAsStateWithLifecycle()
+    val debugTools by vm.debugTools.collectAsStateWithLifecycle()
     var route by rememberSaveable { mutableStateOf("map") }
     var albumOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var camera by remember { mutableStateOf<CameraRequest?>(null) }
     var shakeDebug by remember { mutableStateOf("Sensor belum aktif") }
-    val c = vm.content
     val e = selected?.let { state.encounters[it] }
 
     // Phase changes drive the route: arriving opens the envelope scene, choosing a path opens the letter, resolving opens the capture.
@@ -83,15 +81,18 @@ class MainActivity : ComponentActivity() {
         }
         return
     }
+    val c = vm.content
     Box(Modifier.fillMaxSize()) {
-        HomeScreen(c, state, selected, position, arrival, busy, camera, { camera = it }, vm::select, vm::onFix, vm::teleport,
+        // Position is collected inside HomeScreen so a GPS fix does not recompose the overlay screens.
+        HomeScreen(c, state, selected, vm.position, arrival, busy, camera, { camera = it }, vm::select, vm::onFix, vm::teleport,
             onContinue = { id ->
                 vm.select(id)
                 route = when (state.encounters[id]?.phase) { Phase.OBSERVE.name, Phase.STAMP.name -> "letter"; else -> "envelope" }
             },
             onOpenCard = { id -> albumOpen = id; route = "album" },
-            onAlbum = { albumOpen = null; route = "album" }, showSuggestions = route == "map")
-        AnimatedContent(route, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "route") { r ->
+            onAlbum = { albumOpen = null; route = "album" }, showSuggestions = route == "map",
+            debugTools = debugTools, onToggleDebugTools = vm::toggleDebugTools)
+        AnimatedContent(route, transitionSpec = { routeTransition(initialState, targetState) }, label = "route") { r ->
             val id = selected
             when {
                 r == "envelope" && id != null -> {
@@ -104,7 +105,7 @@ class MainActivity : ComponentActivity() {
                     LetterStage(l, c.regions[l.kecamatanId]!!.name, e.phase, { route = "map" }) {
                         when (e.phase) {
                             Phase.OBSERVE.name -> Observation(c.chapter(e.chapterId), requireNotNull(e.path), busy, vm::choose, { route = "camera" }, vm::sketch)
-                            Phase.STAMP.name -> StampDesk(e, busy, shakeDebug, shakes, addShake, vm::resolve)
+                            Phase.STAMP.name -> StampDesk(e, busy, shakeDebug.takeIf { debugTools }, shakes, addShake, vm::resolve)
                             else -> {}
                         }
                     }
@@ -123,5 +124,22 @@ class MainActivity : ComponentActivity() {
             Text(msg, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp, start = 16.dp, end = 16.dp)
                 .background(Red, MaterialTheme.shapes.small).clickable { vm.clearError() }.padding(12.dp), color = PaperWhite)
         }
+    }
+}
+
+private val PAPER_ROUTES = setOf("envelope", "dialogue", "letter", "capture")
+
+/** Paper screens slide up onto the desk, the Album slides in from the side, the camera only fades. Short, one-shot. */
+private fun routeTransition(from: String, to: String): ContentTransform {
+    val fade = tween<Float>(220)
+    val enter = tween<androidx.compose.ui.unit.IntOffset>(300, easing = FastOutSlowInEasing)
+    val exit = tween<androidx.compose.ui.unit.IntOffset>(240)
+    return when {
+        from == "camera" || to == "camera" -> fadeIn(fade) togetherWith fadeOut(fade)
+        to == "album" -> (slideInHorizontally(enter) { it / 3 } + fadeIn(fade)) togetherWith fadeOut(fade)
+        from == "album" -> fadeIn(fade) togetherWith (slideOutHorizontally(exit) { it / 3 } + fadeOut(fade))
+        to in PAPER_ROUTES -> (slideInVertically(enter) { it / 4 } + fadeIn(fade)) togetherWith fadeOut(fade)
+        from in PAPER_ROUTES -> fadeIn(fade) togetherWith (slideOutVertically(exit) { it / 4 } + fadeOut(fade))
+        else -> fadeIn(fade) togetherWith fadeOut(fade)
     }
 }

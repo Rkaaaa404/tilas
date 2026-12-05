@@ -4,9 +4,9 @@ Tilas · Kantor Pos Halimun is the final project for the Mobile Programming cour
 - Surabaya is fogged per kecamatan.
 - The player walks to real landmarks, talks with the Burung Pos or a Penjaga in VN dialogue, observes one detail, shakes the phone for Tera Cap, and captures the landmark as a postcard.
 
-**Running now (debug Demo):**
+**Running now (Demo: `debug` and the optimized `demo` build, ADR-0005):**
 - The map, fog, and 44 landmarks.
-- GPS `ArrivalGate` plus a Teleport debug button.
+- GPS `ArrivalGate` plus a Teleport button in the secret debug mode (triple tap at the top centre of the map).
 - An envelope scene that opens in 2D with an opt-in AR switch (SceneView 2.3.3), a shutter with a delete/save review, VN dialogue, camera observation with on-device checks (sketch fallback, photo cropped to the preview), a three-shake die (`ShakeDetector` + `ShakeHaptics`), capture, and the Pokédex-style Album (kecamatan list → #01–#44 grid), all on Room v4 (cards carry an optional player note).
 - A local FastAPI backend.
 
@@ -18,7 +18,7 @@ Single sources of truth (read before changing their area):
 - [docs/BLUEPRINT.md](docs/BLUEPRINT.md): scope, the 6-phase flow, team split, and milestone status.
 - [GLOSSARY.md](GLOSSARY.md): terms and code identifiers.
 - [docs/data-contract.md](docs/data-contract.md): content JSON, Room, and HTTP.
-- [docs/adr/](docs/adr/): decisions. ADR-0001 is the debug Demo boundary; ADR-0003 is the landmark catalog; ADR-0004 is the pixel art direction.
+- [docs/adr/](docs/adr/): decisions. ADR-0001 is the Demo boundary (amended by ADR-0005, the optimized `demo` build); ADR-0003 is the landmark catalog; ADR-0004 is the pixel art direction.
 - [docs/test-results.md](docs/test-results.md): what was actually verified, and on which device.
 
 **Always load the `tilas` skill.** Its rules override generic skill advice.
@@ -64,7 +64,7 @@ From `android/`:
 ./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest
 ```
 
-On Windows, use `.\gradlew.bat`. Instrumented tests on a connected device run with `bash scripts/device_acceptance.sh` from the repo root.
+The optimized Demo APK is `./gradlew assembleDemo` (`app/build/outputs/apk/demo/`). On Windows, use `.\gradlew.bat`; in Git Bash set `ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"` first. Never use an emulator: device checks wait for the physical phone. Instrumented tests on a connected device run with `bash scripts/device_acceptance.sh` from the repo root.
 
 - Backend tests: `py -m pytest -c backend/pytest.ini backend/tests -q`.
 - Cloudflare: use `cf.cmd` or Wrangler. A bare `cf` here is Cloud Foundry.

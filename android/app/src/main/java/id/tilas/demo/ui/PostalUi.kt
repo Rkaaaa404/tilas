@@ -39,7 +39,8 @@ import id.tilas.demo.*
 /** The primary paper button: cut-paper shadow, ink edge. */
 @Composable fun PostalAction(text: String, modifier: Modifier = Modifier.fillMaxWidth(), enabled: Boolean = true, color: Color = Red, action: () -> Unit) {
     val shape = RoundedCornerShape(10.dp)
-    Button(onClick = action, enabled = enabled, modifier = modifier.heightIn(min = 54.dp).paperShadow(shape, 2.dp), shape = shape,
+    val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Button(onClick = action, enabled = enabled, modifier = modifier.heightIn(min = 54.dp).paperPress(press).paperShadow(shape, 2.dp), shape = shape, interactionSource = press,
         colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = if (color == Gold) Ink else Color.White),
         border = androidx.compose.foundation.BorderStroke(1.5.dp, Ink), contentPadding = PaddingValues(14.dp)) {
         Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -100,7 +101,7 @@ import id.tilas.demo.*
     Text("Foto diperiksa di HP ini saja. Foto tajam yang cocok dengan jalur memberi +1 dadu (maksimal 6).", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .7f))
 }
 
-@Composable fun StampDesk(e: Encounter, busy: Boolean, debug: String, shakes: Int, tap: () -> Unit, resolve: () -> Unit) {
+@Composable fun StampDesk(e: Encounter, busy: Boolean, debug: String?, shakes: Int, tap: () -> Unit, resolve: () -> Unit) {
     var landed by remember(e.id) { mutableStateOf(e.roll != null) }
     PostalHeading(if (!landed) "Beri cerita ini\nsebuah cap." else "Tercap!")
     Text(if (e.roll == null) "Kocok HP tiga kali, satu per satu, atau ketuk tombol tiga kali." else if (!landed) "Dadu berputar…" else "Tinggal tera cap untuk menangkap landmark ini.", color = Ink)
@@ -118,7 +119,7 @@ import id.tilas.demo.*
             }
         }
     }
-    if (e.roll == null) { PostalAction("Lempar dadu", enabled = !busy, action = tap); Text(debug, style = MaterialTheme.typography.bodySmall, color = Green) }
+    if (e.roll == null) { PostalAction("Lempar dadu", enabled = !busy, action = tap); if (debug != null) Text(debug, style = MaterialTheme.typography.bodySmall, color = Green) }
     else if (landed) PostalAction("Tera cap & tangkap", enabled = !busy, color = Gold, action = resolve)
 }
 

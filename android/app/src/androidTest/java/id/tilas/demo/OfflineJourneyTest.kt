@@ -15,7 +15,12 @@ import androidx.test.rule.GrantPermissionRule
 class OfflineJourneyTest {
     private val ui = createAndroidComposeRule<MainActivity>()
     private val cleanDatabase = object : ExternalResource() {
-        override fun before() { ApplicationProvider.getApplicationContext<Context>().deleteDatabase(TilasDatabase.DEMO_NAME) }
+        override fun before() {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            context.deleteDatabase(TilasDatabase.DEMO_NAME)
+            // Debug tools back to the build default (on in the debug build).
+            context.getSharedPreferences("tilas-demo", Context.MODE_PRIVATE).edit().clear().commit()
+        }
     }
     @get:Rule val rules: RuleChain = RuleChain.outerRule(GrantPermissionRule.grant(android.Manifest.permission.CAMERA)).around(cleanDatabase).around(ui)
 
@@ -127,6 +132,18 @@ class OfflineJourneyTest {
         ui.onNodeWithText("Penjaga").assertDoesNotExist()
         clickDesc("Tutup detail landmark")
         ui.onNodeWithText("Teleport · debug").assertDoesNotExist()
+    }
+
+    @Test fun tripleTapAtTheTopHidesAndRestoresTheDebugTools() {
+        click("Mulai menjelajah")
+        openTuguSheet()
+        ui.onNodeWithText("Teleport · debug").assertIsEnabled()
+        ui.onNodeWithTag("debug-toggle").performTouchInput { click(); click(); click() }
+        waitText("Mode debug nonaktif")
+        ui.onNodeWithText("Teleport · debug").assertDoesNotExist()
+        ui.onNodeWithTag("debug-toggle").performTouchInput { click(); click(); click() }
+        waitText("Mode debug aktif")
+        ui.onNodeWithText("Teleport · debug").assertIsEnabled()
     }
 
     @Test fun envelopeShotIsReviewedBeforeAnythingIsSaved() {

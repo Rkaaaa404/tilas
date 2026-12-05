@@ -77,7 +77,7 @@ Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([de
 - **Narator:** Burung Pos di semua landmark, Penjaga orisinal di 2–3 landmark unggulan. Teks dialog berasal dari berkas lokal; AI text-only opsional dengan fallback.
 - **Katalog Demo:** koordinat landmark dari snapshot OSM (belum disurvei, khusus build debug) dan batas 31 kecamatan dari snapshot OSM (relasi administratif kecamatan) ([ADR-0003](adr/0003-landmark-catalog-and-regions.md)).
 - **Momen tangkap layar penuh:** kabut tersobek, lalu kartu muncul dengan sinar dan hentakan cap, lalu kartu bisa diputar 3D (seret ke segala arah, ketuk dua kali untuk membalik).
-- **Kedatangan:** GPS nyata (`ArrivalGate`, lokasi mock ditolak) atau tombol *Teleport · debug* yang memberi dua bacaan simulasi.
+- **Kedatangan:** GPS nyata (`ArrivalGate`, lokasi mock ditolak) atau tombol *Teleport · debug* yang memberi dua bacaan simulasi. Tombol ini ada di mode debug rahasia (ketuk tiga kali tengah atas peta), aktif bawaan di build `debug` dan tersembunyi di build `demo` ([ADR-0005](adr/0005-optimized-demo-build.md)).
 - Aturan tetap tidak berubah: hasil live diputuskan server, tidak ada kunci di APK, pedoman budaya.
 
 ### Detail Setiap Tahap & Interaksi

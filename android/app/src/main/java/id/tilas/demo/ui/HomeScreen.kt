@@ -20,6 +20,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.imageResource
@@ -37,11 +48,12 @@ import id.tilas.demo.*
 /** 01 Peta: the tilted paper diorama is home; everything else opens on top of it. */
 @Composable
 fun HomeScreen(
-    content: DemoContent, state: GameState, selected: String?, position: PositionFix?, arrival: ArrivalStatus, busy: Boolean,
+    content: DemoContent, state: GameState, selected: String?, positionFlow: StateFlow<PositionFix?>, arrival: ArrivalStatus, busy: Boolean,
     camera: CameraRequest?, onCamera: (CameraRequest) -> Unit, onSelect: (String?) -> Unit, onFix: (PositionFix) -> Unit,
     onTeleport: () -> Unit, onContinue: (String) -> Unit, onOpenCard: (String) -> Unit, onAlbum: () -> Unit,
-    showSuggestions: Boolean = true,
+    showSuggestions: Boolean = true, debugTools: Boolean = false, onToggleDebugTools: () -> Unit = {},
 ) {
+    val position by positionFlow.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var permissionVersion by remember { mutableIntStateOf(0) }
     var granted by remember { mutableStateOf(hasLocationPermission(context)) }
@@ -58,10 +70,21 @@ fun HomeScreen(
     var gpsStatus by remember { mutableStateOf<String?>(null) }
     ObservePosition(permissionVersion, onStatus = { gpsStatus = it }, onFix = onFix)
 
-    val fogged = state.progress.filter { it.fogged }.map { it.region.id }.toSet()
+    val fogged = remember(state.progress) { state.progress.filter { it.fogged }.map { it.region.id }.toSet() }
     val total = content.catalog.landmarks.size
+    // A kecamatan that just left the fog is revealed on the map once the map is visible again (after the capture).
+    var lastFogged by remember { mutableStateOf(fogged) }
+    var reveal by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(fogged) { (lastFogged - fogged).firstOrNull()?.let { reveal = it }; lastFogged = fogged }
+    var opened by remember { mutableStateOf<RegionProgress?>(null) }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(opened) { if (opened != null) { haptics.performHapticFeedback(HapticFeedbackType.Confirm); kotlinx.coroutines.delay(2600); opened = null } }
     Box(Modifier.fillMaxSize().background(Cream)) {
-        DioramaMap(content, fogged, state.capturedIds, selected, position, camera, onSelect, { region = it }, Modifier.fillMaxSize())
+        DioramaMap(content, fogged, state.capturedIds, selected, position, camera, onSelect, { region = it }, Modifier.fillMaxSize(),
+            reveal = reveal, playReveal = showSuggestions, onRevealDone = {
+                opened = state.progress.firstOrNull { it.region.id == reveal }
+                reveal = null
+            })
         // Cream vignette so the diorama reads as a paper sheet and the chips stay legible.
         Box(Modifier.fillMaxWidth().height(96.dp).background(Brush.verticalGradient(listOf(Cream.copy(alpha = .85f), Cream.copy(alpha = 0f)))))
         Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -69,12 +92,22 @@ fun HomeScreen(
                 Row(Modifier.paperShadow(RoundedCornerShape(50), 2.dp).background(PaperWhite, RoundedCornerShape(50)).border(1.5.dp, Ink, RoundedCornerShape(50))
                     .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Tilas", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Red)
-                    Text("  ${state.captured.size}/$total landmark", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    // One semantic text, so TalkBack (and tests) read "1/44 landmark" while the digit animates.
+                    Row(Modifier.padding(start = 6.dp).clearAndSetSemantics { text = AnnotatedString("${state.captured.size}/$total landmark") }) {
+                        TickingCount(state.captured.size)
+                        Text("/$total landmark", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    }
                 }
-                Spacer(Modifier.weight(1f))
+                DebugToggleTarget(debugTools, onToggleDebugTools, Modifier.weight(1f))
                 PaperChip(position?.let { "±${it.accuracyM.toInt()} m" + if (it.mock) " · simulasi" else "" } ?: if (granted) "Mencari GPS…" else "Lokasi mati", color = PaperWhite)
             }
-            region?.let { r ->
+            // Fog-lift payoff: a short pop, then it settles back into the normal region chip.
+            AnimatedVisibility(opened != null, enter = scaleIn(spring(dampingRatio = .45f, stiffness = 400f), initialScale = .6f) + fadeIn(),
+                exit = fadeOut() + shrinkVertically()) {
+                val o = opened ?: return@AnimatedVisibility
+                PaperChip("Kec. ${o.region.name} terbuka · ${o.got}/${o.total}", color = Green, textColor = PaperWhite)
+            }
+            if (opened == null) region?.let { r ->
                 val p = state.progress.firstOrNull { it.region.id == r.id }
                 PaperChip("Kec. ${r.name}" + when { p == null -> ""; p.fogged -> " · berkabut"; else -> " · ${p.got}/${p.total}" },
                     color = if (p?.fogged == false) Green else FogInk, textColor = PaperWhite)
@@ -96,7 +129,7 @@ fun HomeScreen(
         }
         AnimatedVisibility(selected != null, Modifier.align(Alignment.BottomCenter), enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
             val id = selected ?: return@AnimatedVisibility
-            LandmarkSheet(content, content.landmark(id), state, position, arrival, gpsStatus, busy, granted, ::askLocation,
+            LandmarkSheet(content, content.landmark(id), state, position, arrival, gpsStatus, busy, granted, debugTools, ::askLocation,
                 { onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM)) }, onTeleport, { onContinue(id) }, { onOpenCard(id) }, { onSelect(null) })
         }
     }
@@ -112,6 +145,7 @@ fun HomeScreen(
 @Composable
 private fun LandmarkSheet(
     content: DemoContent, l: Landmark, state: GameState, position: PositionFix?, arrival: ArrivalStatus, gpsStatus: String?, busy: Boolean, granted: Boolean,
+    debugTools: Boolean,
     askLocation: () -> Unit, onFocus: () -> Unit, onTeleport: () -> Unit, onContinue: () -> Unit, onOpenCard: () -> Unit, onClose: () -> Unit,
 ) {
     val captured = l.id in state.capturedIds
@@ -161,7 +195,7 @@ private fun LandmarkSheet(
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (position == null) {
                     Text(if (granted) "Menunggu lokasi…" else "Mulai dari lokasimu", fontWeight = FontWeight.Bold, color = Ink)
-                    Text(gpsStatus ?: "Aktifkan lokasi untuk mengukur jarak. Demo juga bisa dicoba dengan Teleport.",
+                    Text(gpsStatus ?: if (debugTools) "Aktifkan lokasi untuk mengukur jarak. Demo juga bisa dicoba dengan Teleport." else "Aktifkan lokasi untuk mengukur jarak ke landmark.",
                         fontSize = 12.sp, lineHeight = 17.sp, color = Ink.copy(alpha = .85f))
                 } else DistanceBar(arrival, l.radiusM, true)
             }
@@ -169,7 +203,7 @@ private fun LandmarkSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!granted) PostalAction("Aktifkan lokasi", Modifier.weight(1f), action = askLocation)
                 else OutlinedButton(onClick = onFocus, Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp)) { Text("Pusatkan peta") }
-                Button(onClick = onTeleport, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp),
+                if (debugTools) Button(onClick = onTeleport, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Ink)) { Text("Teleport · debug") }
             }
         }
@@ -235,4 +269,36 @@ private fun LandmarkSheet(
             }
         }
     }
+}
+
+/** Invisible top-centre target: three quick taps switch the Demo debug tools (Teleport, shake readout) on or off. */
+@Composable private fun DebugToggleTarget(on: Boolean, onToggle: () -> Unit, modifier: Modifier) {
+    val haptics = LocalHapticFeedback.current
+    val toggle by rememberUpdatedState(onToggle)
+    val current by rememberUpdatedState(on)
+    var toast by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(toast) { if (toast != null) { kotlinx.coroutines.delay(1600); toast = null } }
+    Box(modifier.height(48.dp).testTag("debug-toggle").pointerInput(Unit) {
+        var taps = 0; var last = 0L
+        detectTapGestures { _ ->
+            val now = System.currentTimeMillis()
+            taps = if (now - last <= 600) taps + 1 else 1
+            last = now
+            if (taps == 3) { taps = 0; haptics.performHapticFeedback(HapticFeedbackType.LongPress); toast = !current; toggle() }
+        }
+    }, contentAlignment = Alignment.Center) {
+        // Shown at once with a quick pop (a slow fade read as lag), below the top row so the gap doesn't clip the text.
+        AnimatedVisibility(toast != null, Modifier.wrapContentWidth(unbounded = true).offset(y = 92.dp),
+            enter = fadeIn(androidx.compose.animation.core.tween(50)) + scaleIn(spring(dampingRatio = .5f, stiffness = 900f), initialScale = .7f),
+            exit = fadeOut()) {
+            PaperChip(if (toast == true) "Mode debug aktif" else "Mode debug nonaktif", color = Ink, textColor = PaperWhite)
+        }
+    }
+}
+
+/** The capture counter: a new number slides up into place; reduce-motion swaps it instantly. */
+@Composable private fun TickingCount(n: Int) {
+    AnimatedContent(n, transitionSpec = {
+        (slideInVertically(spring(dampingRatio = .6f, stiffness = 500f)) { it } + fadeIn()) togetherWith (slideOutVertically { -it } + fadeOut())
+    }, label = "count") { v -> Text("$v", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink) }
 }

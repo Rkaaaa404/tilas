@@ -37,7 +37,9 @@ val TRAY_CARD_HEIGHT = 76.dp
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end=4.dp)) {
             items(choices, key = { it.id }) { landmark ->
                 // Fixed size: one- and two-line names give identical cards.
-                PaperCard(Modifier.size(TRAY_CARD_WIDTH, TRAY_CARD_HEIGHT).testTag("tray-card").clickable(role=Role.Button) { onSelect(landmark.id) }) {
+                val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                PaperCard(Modifier.size(TRAY_CARD_WIDTH, TRAY_CARD_HEIGHT).paperPress(press).testTag("tray-card")
+                    .clickable(press, androidx.compose.foundation.LocalIndication.current, role=Role.Button) { onSelect(landmark.id) }) {
                     Row(Modifier.fillMaxSize().padding(10.dp), horizontalArrangement=Arrangement.spacedBy(8.dp), verticalAlignment=Alignment.CenterVertically) {
                         LandmarkGreeting(landmark, landmark.id in captured, Modifier.size(36.dp,48.dp))
                         Column(Modifier.weight(1f)) {

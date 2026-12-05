@@ -1,6 +1,19 @@
 package id.tilas.demo.ui
 
+import android.animation.ValueAnimator
+import android.app.Activity
 import android.content.Context
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.clickable
@@ -64,6 +77,15 @@ private object MapNetworking {
 }
 
 private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
+/** A filter that matches no kecamatan. */
+private val NONE = Expression.literal(false)
+
+private class MapPrep(val styleJson: String, val maskJson: String, val icons: HashMap<String, Bitmap>)
+
+/** Pin size by zoom; the selected pin is drawn [selectedScale] times larger. */
+private fun pinSize(selectedScale: Float) = Expression.product(
+    Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.5f), Expression.stop(15, 0.9f), Expression.stop(17, 1.35f)),
+    Expression.switchCase(Expression.get("sel"), Expression.literal(selectedScale), Expression.literal(1f)))
 const val HOME_ZOOM = 14.4
 const val FOCUS_ZOOM = 16.4
 
@@ -98,12 +120,14 @@ private fun playerBitmap(context: Context): Bitmap {
 fun DioramaMap(
     content: DemoContent, fogged: Set<String>, captured: Set<String>, selected: String?, position: PositionFix?,
     camera: CameraRequest?, onSelect: (String?) -> Unit, onCenterRegion: (Region?) -> Unit, modifier: Modifier = Modifier,
+    reveal: String? = null, playReveal: Boolean = false, onRevealDone: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val uri = LocalUriHandler.current
     val select by rememberUpdatedState(onSelect)
     val centerRegion by rememberUpdatedState(onCenterRegion)
+    val revealDone by rememberUpdatedState(onRevealDone)
     var style by remember { mutableStateOf<Style?>(null) }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     val mapView = remember {
@@ -131,6 +155,18 @@ fun DioramaMap(
         }
     }
     LaunchedEffect(mapView) {
+        // Assets and the 132 pin bitmaps are prepared off the main thread; the style callback only hands them over.
+        val prep = withContext(Dispatchers.Default) {
+            fun read(path: String) = context.assets.open(path).bufferedReader().use { it.readText() }
+            val icons = HashMap<String, Bitmap>()
+            content.catalog.landmarks.forEach { l ->
+                icons[iconId(l, true, false, false)] = LandmarkIcons.of(context, l, captured = true, fogged = false)
+                icons[iconId(l, false, false, false)] = LandmarkIcons.of(context, l, captured = false, fogged = false)
+                icons[iconId(l, false, false, true)] = LandmarkIcons.of(context, l, captured = false, fogged = true)
+            }
+            icons["player"] = playerBitmap(context)
+            MapPrep(read("maps/tilas-postal.json"), read("maps/surabaya-mask.geojson"), icons)
+        }
         mapView.getMapAsync { m ->
             val home = content.catalog.center.let { LatLng(it.lat, it.lon) }
             m.cameraPosition = CameraPosition.Builder().target(home).zoom(HOME_ZOOM).tilt(MapTilt.forZoom(HOME_ZOOM)).bearing(-12.0).build()
@@ -147,6 +183,7 @@ fun DioramaMap(
             m.uiSettings.isCompassEnabled = false
             m.addOnMapClickListener { ll ->
                 val id = m.queryRenderedFeatures(m.projection.toScreenLocation(ll), "landmarks").firstOrNull()?.getStringProperty("id")
+                if (id != null) mapView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 select(id)
                 true
             }
@@ -154,16 +191,10 @@ fun DioramaMap(
                 val t = m.cameraPosition.target ?: return@addOnCameraIdleListener
                 centerRegion(content.regions.at(GeoPoint(t.latitude, t.longitude)))
             }
-            m.setStyle(Style.Builder().fromJson(context.assets.open("maps/tilas-postal.json").bufferedReader().use { it.readText() })) { ready ->
-                content.catalog.landmarks.forEach { l ->
-                    val sprite = LandmarkSprites.of(context, l)
-                    ready.addImage(iconId(l, true, false, false), landmarkIcon(sprite, captured = true, fogged = false, scale = 3), false)
-                    ready.addImage(iconId(l, false, false, false), landmarkIcon(sprite, captured = false, fogged = false, scale = 3), false)
-                    ready.addImage(iconId(l, false, false, true), landmarkIcon(sprite, captured = false, fogged = true, scale = 3), false)
-                }
-                ready.addImage("player", playerBitmap(context), false)
+            m.setStyle(Style.Builder().fromJson(prep.styleJson)) { ready ->
+                ready.addImages(prep.icons)
                 ready.addSource(GeoJsonSource("kecamatan", content.regions.geoJson))
-                ready.addSource(GeoJsonSource("outside", context.assets.open("maps/surabaya-mask.geojson").bufferedReader().use { it.readText() }))
+                ready.addSource(GeoJsonSource("outside", prep.maskJson))
                 ready.addLayer(FillLayer("outside-paper", "outside").withProperties(fillColor("#EFE6D2"), fillOpacity(0.97f)))
                 ready.addLayer(LineLayer("outside-edge", "outside").withProperties(lineColor("#20333D"), lineOpacity(0.45f), lineWidth(2f)))
                 val fog = RegionLook.FOGGED; val open = RegionLook.UNLOCKED
@@ -172,6 +203,10 @@ fun DioramaMap(
                 ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor(fog.line), lineOpacity(0.6f), lineWidth(fog.lineWidth), lineDasharray(arrayOf(3f, 2f))))
                 ready.addLayer(LineLayer("clear-halo", "kecamatan").withProperties(lineColor("#FFFAEE"), lineOpacity(0.85f), lineWidth(RegionLook.HALO_WIDTH)))
                 ready.addLayer(LineLayer("clear-edge", "kecamatan").withProperties(lineColor(open.line), lineWidth(open.lineWidth)))
+                // Fog-lift: the newly unlocked kecamatan keeps its fog here, above the clear look, until it fades on the map.
+                ready.addLayer(FillLayer("fog-lift", "kecamatan").withProperties(fillColor(fog.fill), fillOpacity(fog.fillOpacity)).withFilter(NONE))
+                ready.addLayer(LineLayer("fog-lift-edge", "kecamatan").withProperties(lineColor(fog.line), lineOpacity(0.6f), lineWidth(fog.lineWidth),
+                    lineDasharray(arrayOf(3f, 2f))).withFilter(NONE))
                 ready.addSource(GeoJsonSource("unlock-ring", EMPTY))
                 ready.addLayer(FillLayer("ring-fill", "unlock-ring").withProperties(fillColor("#A23A35"), fillOpacity(0.12f)))
                 ready.addLayer(LineLayer("ring-line", "unlock-ring").withProperties(lineColor("#A23A35"), lineWidth(2.5f), lineDasharray(arrayOf(2f, 1.5f))))
@@ -179,14 +214,16 @@ fun DioramaMap(
                 ready.addLayer(CircleLayer("device-halo", "device").withProperties(circleRadius(24f), circleColor("#49766B"), circleOpacity(0.22f),
                     circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP)))
                 ready.addLayer(SymbolLayer("player", "device").withProperties(iconImage("player"), iconAnchor("bottom"), iconAllowOverlap(true), iconIgnorePlacement(true)))
+                ready.addSource(GeoJsonSource("selected-pulse", EMPTY))
+                ready.addLayer(CircleLayer("selected-pulse", "selected-pulse").withProperties(circleRadius(0f), circleColor("#A23A35"), circleOpacity(0f),
+                    circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP)))
                 ready.addSource(GeoJsonSource("landmark-points", EMPTY))
                 ready.addLayer(SymbolLayer("landmarks", "landmark-points").withProperties(
                     iconImage(Expression.get("icon")), iconAnchor("bottom"), iconAllowOverlap(true), iconIgnorePlacement(true),
                     iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT), symbolSortKey(Expression.get("z")),
-                    iconSize(Expression.product(
-                        Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.5f), Expression.stop(15, 0.9f), Expression.stop(17, 1.35f)),
-                        Expression.switchCase(Expression.get("sel"), Expression.literal(1.3f), Expression.literal(1f))))))
+                    iconSize(pinSize(1.3f))))
                 style = ready; map = m
+                (context as? Activity)?.reportFullyDrawn()
             }
         }
     }
@@ -209,6 +246,48 @@ fun DioramaMap(
         }
         s.getSourceAs<GeoJsonSource>("landmark-points")?.setGeoJson("""{"type":"FeatureCollection","features":[$features]}""")
         s.getSourceAs<GeoJsonSource>("unlock-ring")?.setGeoJson(selected?.let { content.catalog[it] }?.let { ring(it.point, it.radiusM) } ?: EMPTY)
+    }
+    // Selection feedback, all one-shot: the pin pops, the unlock ring fades in, and three pulses ring out, then stop.
+    LaunchedEffect(selected, style) {
+        val s = style ?: return@LaunchedEffect
+        val l = selected?.let { content.catalog[it] }
+        s.getSourceAs<GeoJsonSource>("selected-pulse")?.setGeoJson(l?.let { """{"type":"Point","coordinates":[${it.point.lon},${it.point.lat}]}""" } ?: EMPTY)
+        val pin = s.getLayerAs<SymbolLayer>("landmarks"); val ringFill = s.getLayerAs<FillLayer>("ring-fill")
+        val ringLine = s.getLayerAs<LineLayer>("ring-line"); val pulse = s.getLayerAs<CircleLayer>("selected-pulse")
+        if (l == null || !ValueAnimator.areAnimatorsEnabled()) {
+            pin?.setProperties(iconSize(pinSize(1.3f))); ringFill?.setProperties(fillOpacity(0.12f)); ringLine?.setProperties(lineOpacity(1f))
+            pulse?.setProperties(circleOpacity(0f)); return@LaunchedEffect
+        }
+        coroutineScope {
+            launch { Animatable(1f).animateTo(1.3f, spring(dampingRatio = .4f, stiffness = 500f)) { pin?.setProperties(iconSize(pinSize(value))) } }
+            launch { Animatable(0f).animateTo(1f, tween(320)) { ringFill?.setProperties(fillOpacity(0.12f * value)); ringLine?.setProperties(lineOpacity(value)) } }
+            launch {
+                repeat(3) {
+                    Animatable(0f).animateTo(1f, tween(700, easing = LinearOutSlowInEasing)) {
+                        pulse?.setProperties(circleRadius(10f + 34f * value), circleOpacity(.45f * (1f - value)))
+                    }
+                }
+            }
+        }
+    }
+    // The reveal kecamatan is held under fog while the capture screen covers the map, then fades once the map is visible.
+    LaunchedEffect(reveal, playReveal, style) {
+        val s = style ?: return@LaunchedEffect
+        val lift = s.getLayerAs<FillLayer>("fog-lift"); val edge = s.getLayerAs<LineLayer>("fog-lift-edge")
+        val fog = RegionLook.FOGGED
+        if (reveal == null) { lift?.setFilter(NONE); edge?.setFilter(NONE); return@LaunchedEffect }
+        val only = Expression.eq(Expression.get("id"), Expression.literal(reveal))
+        lift?.setFilter(only); edge?.setFilter(only)
+        lift?.setProperties(fillOpacity(fog.fillOpacity)); edge?.setProperties(lineOpacity(0.6f))
+        if (!playReveal) return@LaunchedEffect
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            delay(950) // let the camera arrive over the kecamatan first
+            Animatable(1f).animateTo(0f, tween(1300, easing = FastOutSlowInEasing)) {
+                lift?.setProperties(fillOpacity(fog.fillOpacity * value)); edge?.setProperties(lineOpacity(0.6f * value))
+            }
+        }
+        lift?.setFilter(NONE); edge?.setFilter(NONE)
+        revealDone()
     }
     LaunchedEffect(position, style) {
         style?.getSourceAs<GeoJsonSource>("device")?.setGeoJson(position?.let { """{"type":"Point","coordinates":[${it.point.lon},${it.point.lat}]}""" } ?: EMPTY)

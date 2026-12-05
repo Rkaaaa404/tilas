@@ -6,7 +6,7 @@ import kotlin.random.Random
 
 /** Demo-only local outcomes (ADR-0001). Every action names the landmark it belongs to. */
 class GameRepository(private val db: TilasDatabase, val content: DemoContent, private val rollDice: () -> Int = { Random.nextInt(1, 7) }) {
-    init { check(BuildConfig.DEBUG) { "Local outcomes are only allowed in the debug Demo" } }
+    init { check(BuildConfig.DEMO) { "Local outcomes are only allowed in the Demo build" } }
     private val dao = db.game()
     val encounters = dao.observeEncounters()
     val captured = dao.observeCaptured()
