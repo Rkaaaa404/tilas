@@ -92,7 +92,7 @@ import id.tilas.demo.*
     val p = c.prompt(path)
     PostalHeading("Amati satu detail.")
     Text(p.instruction, color = Ink)
-    LetterPaper { PostalSketch(p.sketch); Text(p.observation, color = Ink); Text("Sketsa Demo · Cap ${p.stamp}", color = Green, style = MaterialTheme.typography.labelMedium) }
+    LetterPaper { PostalSketch(p.sketch); Text(p.observation, color = Ink); Text("Contoh sketsa · cap ${p.stamp}", color = Green, style = MaterialTheme.typography.labelMedium) }
     PostalAction("Potret jejak", enabled = !busy, action = camera)
     OutlinedButton(onClick = sketch, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Gunakan sketsa ini") }
     c.prompts.filter { it.id != path }.forEach { other ->
@@ -125,7 +125,7 @@ import id.tilas.demo.*
 
 @Composable fun PostalSketch(kind: String) {
     Box(Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(4.dp))) {
-        Image(ImageBitmap.imageResource(observationResource(kind)), "Sketsa Demo, bukan foto lokasi",
+        Image(ImageBitmap.imageResource(observationResource(kind)), "Contoh sketsa, bukan foto lokasi",
             Modifier.fillMaxSize(), contentScale = ContentScale.Fit, filterQuality = FilterQuality.None)
         if (kind == "sign") Text("SURABAYA", Modifier.align(Alignment.Center), fontFamily = Fraunces, fontSize = 20.sp, color = Ink)
     }

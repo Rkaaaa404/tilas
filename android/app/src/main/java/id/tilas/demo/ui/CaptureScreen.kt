@@ -284,7 +284,7 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
             Row(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1.35f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(chapter.title, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Red, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(captured.card.observation, fontSize = 9.sp, lineHeight = 12.sp, color = Ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(l.blurb, fontSize = 9.sp, lineHeight = 12.sp, color = Ink, maxLines = 4, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.weight(1f))
                     NoteLines(captured.card.note)
                 }

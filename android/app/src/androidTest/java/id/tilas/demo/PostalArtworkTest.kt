@@ -48,7 +48,7 @@ class PostalArtworkTest {
         }
         val fingerprints = mutableSetOf<Int>()
         fun awaitCard(path: String, variant: String): Int {
-            val description = "Kartu pos Demo Surabaya · Demo, jejak $path, cap $variant"
+            val description = "Kartu pos Surabaya · Demo, jalur $path, cap $variant"
             ui.waitUntil(10000) { ui.onAllNodesWithContentDescription(description).fetchSemanticsNodes().size == 1 }
             val pixels = ui.onNodeWithContentDescription(description).assertIsDisplayed().captureToImage().toPixelMap()
             var hash = 1

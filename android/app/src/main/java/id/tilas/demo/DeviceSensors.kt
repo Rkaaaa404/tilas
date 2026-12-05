@@ -42,14 +42,14 @@ fun ObservePosition(permissionVersion: Int, onStatus: (String) -> Unit, onFix: (
         fun start() {
             stop()
             val fine = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            if (!hasLocationPermission(context)) { status("Izin lokasi belum diberikan. Album dan Demo tetap tersedia."); return }
+            if (!hasLocationPermission(context)) { status("Izin lokasi belum diberikan. Peta dan Album tetap bisa dibuka."); return }
             val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
                 .filter { (fine || it != LocationManager.GPS_PROVIDER) && manager.isProviderEnabled(it) }
             if (providers.isEmpty()) { status("Lokasi HP nonaktif atau penyedia tidak tersedia"); return }
             try {
                 providers.forEach { manager.requestLocationUpdates(it, 1000L, 0f, listener, Looper.getMainLooper()) }
                 status(if (fine) "GPS aktif • menunggu posisi segar" else "Lokasi perkiraan • mungkin belum cukup akurat untuk membuka surat")
-            } catch (_: SecurityException) { stop(); status("Izin lokasi dicabut. Beri izin lagi atau gunakan Demo.") }
+            } catch (_: SecurityException) { stop(); status("Izin lokasi dicabut. Beri izin lagi di pengaturan HP.") }
         }
         val observer = LifecycleEventObserver { _, event ->
             when (event) { Lifecycle.Event.ON_RESUME -> start(); Lifecycle.Event.ON_PAUSE -> stop(); else -> Unit }

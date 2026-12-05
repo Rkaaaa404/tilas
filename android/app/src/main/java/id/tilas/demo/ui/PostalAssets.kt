@@ -105,7 +105,7 @@ fun observationResource(kind: String): Int = when(kind) {
         Box(modifier, contentAlignment=Alignment.Center) {
             val ready = bitmap
             if (ready == null) Text("Menyiapkan kartu…", style=MaterialTheme.typography.bodySmall)
-            else Image(ready, "Kartu pos Demo $placeName, jejak $path, cap $variant", Modifier.fillMaxSize(),filterQuality=FilterQuality.None)
+            else Image(ready, "Kartu pos $placeName, jalur $path, cap $variant", Modifier.fillMaxSize(),filterQuality=FilterQuality.None)
         }
     }
 }

@@ -111,7 +111,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             demoClock += 1000
             result = g.update(PositionFix(l.point, 5.0, demoClock, mock = true), demoClock)
         }
-        _arrival.value = result.copy(message = "Teleport Demo · kedatangan disimulasikan")
+        _arrival.value = result.copy(message = "Teleport · kedatangan disimulasikan")
         repo().arrive(id, result)
     }
 

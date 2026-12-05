@@ -31,8 +31,8 @@ val TRAY_CARD_HEIGHT = 76.dp
     Column(modifier.testTag("explore-tray"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         PaperChip(when {
             position == null -> "Pilihan jelajah · lokasi belum tersedia"
-            position.mock -> "Dekat posisi simulasi · Demo"
-            else -> "Dekat posisi terakhir · Demo"
+            position.mock -> "Dekat posisi simulasi"
+            else -> "Terdekat dari posisimu"
         })
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end=4.dp)) {
             items(choices, key = { it.id }) { landmark ->

@@ -12,14 +12,14 @@
         "surabaya-msntp"
       ],
       "localNarration": "Burung pos mematuk kolom penerima yang luntur. Alamatnya Surabaya. Yang hilang justru pesan yang mau kita titipkan. Pilih satu jejak untuk mengisi surat ini.",
-      "story": "Fiksi Demo: Lelana menyimpan satu jejak kecil agar pesan yang luntur dapat dibaca lagi. Teks sejarah dan biografi belum diterbitkan; menunggu verifikasi sumber.",
+      "story": "Fiksi: Lelana menyimpan satu jejak kecil agar pesan yang luntur dapat dibaca lagi. Teks sejarah dan biografi belum diterbitkan; menunggu verifikasi sumber.",
       "prompts": [
         {
           "id": "aksara",
           "label": "Simpan kata",
           "stamp": "Aksara",
           "instruction": "Potret tulisan publik pada penanda, cukup dekat agar hurufnya terbaca.",
-          "observation": "Pada sketsa Demo, saya menemukan kata SURABAYA pada sebuah papan.",
+          "observation": "Pada sketsa, saya menemukan kata SURABAYA pada sebuah papan.",
           "sketch": "sign"
         },
         {
@@ -27,7 +27,7 @@
           "label": "Simpan bentuk",
           "stamp": "Pilar",
           "instruction": "Potret garis tegak: tiang, pilar, atau siluet monumen, dengan kamera lurus.",
-          "observation": "Pada sketsa Demo, saya menemukan garis tegak pada siluet monumen.",
+          "observation": "Pada sketsa, saya menemukan garis tegak pada siluet monumen.",
           "sketch": "pillar"
         }
       ]
@@ -36,19 +36,19 @@
       "id": "dua-bayang",
       "kind": "legend",
       "title": "Dua Bayang di Satu Kota",
-      "figure": "Sura–Baya (adaptasi Demo, bukan sumber sejarah)",
+      "figure": "Sura–Baya (adaptasi, bukan sumber sejarah)",
       "sourceIds": [
         "blueprint"
       ],
-      "localNarration": "Fiksi Demo: Burung Pos menemukan surat dengan dua garis yang saling bersisian. Satu mengikuti arus, satu menjaga tepian. Jejak mana yang akan kamu titipkan?",
-      "story": "Adaptasi fiksi Demo terinspirasi motif Sura–Baya dari Surabaya. Dua bayang belajar berbagi ruang. Versi cerita dan sumber lokal masih menunggu audit; ini bukan kutipan legenda terverifikasi.",
+      "localNarration": "Fiksi: Burung Pos menemukan surat dengan dua garis yang saling bersisian. Satu mengikuti arus, satu menjaga tepian. Jejak mana yang akan kamu titipkan?",
+      "story": "Adaptasi fiksi terinspirasi motif Sura–Baya dari Surabaya. Dua bayang belajar berbagi ruang. Versi cerita dan sumber lokal masih menunggu audit; ini bukan kutipan legenda terverifikasi.",
       "prompts": [
         {
           "id": "arus",
           "label": "Simpan arus",
           "stamp": "Arus",
           "instruction": "Potret pola lengkung: riak, ukiran, atau taman melingkar. Jangan mendekati air untuk mengambil foto.",
-          "observation": "Pada sketsa Demo, saya menemukan garis lengkung yang mengikuti arus.",
+          "observation": "Pada sketsa, saya menemukan garis lengkung yang mengikuti arus.",
           "sketch": "flow"
         },
         {
@@ -56,7 +56,7 @@
           "label": "Simpan tepian",
           "stamp": "Tepian",
           "instruction": "Potret garis batas dua permukaan, misalnya batu dan rumput.",
-          "observation": "Pada sketsa Demo, saya menemukan batas antara dua permukaan.",
+          "observation": "Pada sketsa, saya menemukan batas antara dua permukaan.",
           "sketch": "edge"
         }
       ]
@@ -71,14 +71,14 @@
         "osm-snapshot"
       ],
       "localNarration": "Burung Pos membawa surat dari sudut kota yang sering dilewati orang. Halimun memudarkan kenangan kecilnya: tempat bertemu, belajar, bermain, dan pulang. Jejak mana yang mau kamu simpan?",
-      "story": "Fiksi Demo: setiap sudut kota menyimpan kenangan orang-orang yang singgah. Lelana menyimpan satu jejak agar tempat ini tidak terlupakan. Bukan teks sejarah.",
+      "story": "Fiksi: setiap sudut kota menyimpan kenangan orang-orang yang singgah. Lelana menyimpan satu jejak agar tempat ini tidak terlupakan. Bukan teks sejarah.",
       "prompts": [
         {
           "id": "aksara",
           "label": "Simpan nama",
           "stamp": "Aksara",
           "instruction": "Cari tulisan publik: papan nama, penanda, atau petunjuk arah. Potret cukup dekat agar hurufnya terbaca.",
-          "observation": "Pada sketsa Demo, saya menemukan nama tempat pada sebuah papan.",
+          "observation": "Pada sketsa, saya menemukan nama tempat pada sebuah papan.",
           "sketch": "sign"
         },
         {
@@ -86,7 +86,7 @@
           "label": "Simpan batas",
           "stamp": "Tepian",
           "instruction": "Cari garis pertemuan dua permukaan: rumput dan jalan setapak, air dan tanggul, lantai dan dinding. Potret satu garis batas yang panjang.",
-          "observation": "Pada sketsa Demo, saya menemukan batas tempat dua permukaan bertemu.",
+          "observation": "Pada sketsa, saya menemukan batas tempat dua permukaan bertemu.",
           "sketch": "edge"
         }
       ]
@@ -95,7 +95,7 @@
   "sources": [
     {
       "id": "blueprint",
-      "label": "docs/BLUEPRINT.md · konsep tim; narasi fiksi Demo",
+      "label": "Konsep tim Tilas · narasi fiksi",
       "url": null,
       "status": "provided"
     },
@@ -107,7 +107,7 @@
     },
     {
       "id": "osm-snapshot",
-      "label": "OpenStreetMap (ODbL) · snapshot landmark Demo 1 Desember 2026; belum disurvei",
+      "label": "OpenStreetMap (ODbL) · snapshot landmark 1 Desember 2026; belum disurvei",
       "url": "https://www.openstreetmap.org/copyright",
       "status": "provided"
     }

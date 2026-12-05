@@ -136,7 +136,7 @@ fun HomeScreen(
     var welcomed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     if (!welcomed && state.encounters.isEmpty()) Welcome(total) { welcomed = true }
     if (rationale) AlertDialog(onDismissRequest = { rationale = false }, title = { Text("Lokasi untuk kedatangan") },
-        text = { Text("Lokasi presisi mengukur jarakmu ke landmark. Pembacaan berhenti saat app ditinggalkan dan tidak dikirim ke server. Demo tetap bisa dimainkan dengan Teleport.") },
+        text = { Text("Lokasi presisi mengukur jarakmu ke landmark. Pembacaan berhenti saat app ditinggalkan dan tidak dikirim ke server. Tanpa lokasi, kamu tetap bisa melihat peta dan Album.") },
         confirmButton = { TextButton(onClick = { rationale = false; launcher.launch(request) }) { Text("Lanjutkan") } },
         dismissButton = { TextButton(onClick = { rationale = false; context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) }) { Text("Pengaturan izin") } })
 }
@@ -157,7 +157,7 @@ private fun LandmarkSheet(
         .navigationBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("SURABAYA · DEMO", fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold, color = Green)
+                Text("SURABAYA · KEC. ${region.name.uppercase()}", fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold, color = Green)
                 Text(if (captured) "Jejak dalam album" else "Sepucuk cerita menantimu", fontSize = 12.sp, color = Ink)
             }
             RoundPaperButton("Tutup detail landmark", size = 48.dp, onClick = onClose) { Glyph("close") }
@@ -195,11 +195,11 @@ private fun LandmarkSheet(
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (position == null) {
                     Text(if (granted) "Menunggu lokasi…" else "Mulai dari lokasimu", fontWeight = FontWeight.Bold, color = Ink)
-                    Text(gpsStatus ?: if (debugTools) "Aktifkan lokasi untuk mengukur jarak. Demo juga bisa dicoba dengan Teleport." else "Aktifkan lokasi untuk mengukur jarak ke landmark.",
+                    Text(gpsStatus ?: if (debugTools) "Aktifkan lokasi untuk mengukur jarak, atau pakai Teleport (debug)." else "Aktifkan lokasi untuk mengukur jarak ke landmark.",
                         fontSize = 12.sp, lineHeight = 17.sp, color = Ink.copy(alpha = .85f))
                 } else DistanceBar(arrival, l.radiusM, true)
             }
-            Text("Titik Demo · belum disurvei · bukan petunjuk navigasi", fontSize = 11.sp, color = Ink.copy(alpha = .75f))
+            Text("Titik perkiraan dari OpenStreetMap · cek kondisi sekitar", fontSize = 11.sp, color = Ink.copy(alpha = .75f))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!granted) PostalAction("Aktifkan lokasi", Modifier.weight(1f), action = askLocation)
                 else OutlinedButton(onClick = onFocus, Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp)) { Text("Pusatkan peta") }
@@ -265,7 +265,7 @@ private fun LandmarkSheet(
                 Text("Halimun menelan kota.", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Ink)
                 Text("Jadilah Lelana. Datangi landmark Surabaya, dengarkan ceritanya, lalu tangkap dalam kartu pos untuk menyibak kabut kecamatannya.", color = Ink, fontSize = 15.sp)
                 PostalAction("Mulai menjelajah", action = onStart)
-                Text("Demo · $total landmark · titik dari OpenStreetMap, belum disurvei", fontSize = 11.sp, color = Green)
+                Text("$total landmark · titik dari OpenStreetMap, belum disurvei", fontSize = 11.sp, color = Green)
             }
         }
     }

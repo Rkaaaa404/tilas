@@ -126,7 +126,7 @@ class OfflineJourneyTest {
         openTuguSheet()
         // Either state is valid: the permission may already be granted on the test device.
         ui.onNode(hasText("Aktifkan lokasi") or hasText("Pusatkan peta")).assertExists()
-        ui.onNodeWithText("Titik Demo · belum disurvei · bukan petunjuk navigasi").assertExists()
+        ui.onNodeWithText("Titik perkiraan dari OpenStreetMap · cek kondisi sekitar").assertExists()
         ui.onNodeWithText("Teleport · debug").assertIsEnabled()
         // The sheet no longer tags landmarks with a "Penjaga" chip.
         ui.onNodeWithText("Penjaga").assertDoesNotExist()
