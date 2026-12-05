@@ -88,6 +88,8 @@ private fun pinSize(selectedScale: Float) = Expression.product(
     Expression.switchCase(Expression.get("sel"), Expression.literal(selectedScale), Expression.literal(1f)))
 const val HOME_ZOOM = 14.4
 const val FOCUS_ZOOM = 16.4
+/** The Pusatkan button: close in on the player. */
+const val USER_ZOOM = 18.0
 
 /** Where the camera should go next; a new [nonce] re-triggers the same target. */
 data class CameraRequest(val target: GeoPoint, val zoom: Double, val nonce: Long = System.nanoTime())
@@ -173,8 +175,12 @@ fun DioramaMap(
             m.setMinZoomPreference(11.5); m.setMaxZoomPreference(18.5)
             m.setLatLngBoundsForCameraTarget(content.regions.bounds.let { (sw, ne) -> LatLngBounds.from(ne.lat, ne.lon, sw.lat, sw.lon) })
             m.uiSettings.isTiltGesturesEnabled = false
-            // Follow the zoom with the pitch; skip tiny differences so the camera is not nudged every frame.
+            // Follow the zoom with the pitch during finger gestures only. A moveCamera() during animateCamera() cancels the
+            // animation (the Pusatkan button stopped partway); programmatic moves already carry their final tilt.
+            var gesture = false
+            m.addOnCameraMoveStartedListener { reason -> gesture = reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE }
             m.addOnCameraMoveListener {
+                if (!gesture) return@addOnCameraMoveListener
                 val want = MapTilt.forZoom(m.cameraPosition.zoom)
                 if (kotlin.math.abs(m.cameraPosition.tilt - want) > 0.5) m.moveCamera(CameraUpdateFactory.tiltTo(want))
             }

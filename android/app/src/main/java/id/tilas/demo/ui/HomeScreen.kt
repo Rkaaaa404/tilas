@@ -123,7 +123,7 @@ fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically) {
             RoundPaperButton("Pusatkan peta", size = 64.dp, color = Red, onClick = {
                 if (!granted) askLocation()
-                onCamera(CameraRequest(position?.point ?: content.catalog.center, if (position != null) FOCUS_ZOOM else HOME_ZOOM))
+                onCamera(CameraRequest(position?.point ?: content.catalog.center, if (position != null) USER_ZOOM else HOME_ZOOM))
             }) { Glyph("pusat", PaperWhite) }
             RoundPaperButton("Album", onClick = onAlbum) { Glyph("album") }
         }
