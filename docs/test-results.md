@@ -4,6 +4,30 @@ Hanya hasil yang benar-benar dijalankan. Entri terbaru di atas. Klaim GPS lapang
 
 Cara menjalankan pemeriksaan ada di [README](../README.md#build-dan-pengujian).
 
+## 5 Desember 2026 · Sprite InfinITS Park dilebarkan (Xiaomi 25069PTEBG)
+
+- Pin InfinITS di peta kemudian dikecilkan ke 0,85× (`PIN_SCALE`), sprite Album tetap.
+- Tulisan 1 px terasa aneh di HP, jadi papan InfinITS kini huruf tebal seragam "infinITS Park", kanvas 62 px (sprite 64×21). Satu-satunya sprite di atas 40 px: `WIDE` di skrip dan `LandmarkSpritesTest` (batas 64 khusus id ini); lembar QA menggambarnya 3×.
+- `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` hijau. Di Xiaomi 25069PTEBG: `LandmarkSpritesTest` **OK (3 tests)** (dijalankan per kelas agar data demo di HP tidak terhapus); APK debug terpasang untuk dicek mata.
+- `device_acceptance.sh` penuh belum dijalankan: `OfflineJourneyTest` menghapus database demo.
+
+## 5 Desember 2026 · Putaran 2: 15 sprite lagi, tulisan infinITS, pin Pelangi, radius InfinITS (belum di perangkat)
+
+- Digambar ulang dari foto referensi: Tugu Pahlawan, Jembatan Merah, Balai Pemuda (grid gambar tangan lama dihapus), Garuda Mukti (relief dibuat abstrak, tanpa sosok dewa), Gelora 10 November, Kebun Binatang, Menggapai Cakrawala, Museum Surabaya (Siola), Gelora Bung Tomo, Taman Jangkar, Taman Puspa Raya, Taman Suroboyo, Pasar Blauran, Pasar Kendangsari, Pasar Simo. Pasar Bulak Banteng dan Menara Suar tetap (tidak ada foto).
+- InfinITS Park: tulisan kini "infinITS Park" dengan huruf 1 px, tepat 40 px (diasersi di skrip).
+- Pin peta Taman Pelangi 0,9× (`PIN_SCALE` di `DioramaMap.kt`, dikalikan di `pinSize`); Album tidak berubah.
+- Radius InfinITS Park 50 → 57,5 m (`surabaya-landmarks.json`); blurb Taman Jangkar disesuaikan (huruf warna-warni, lapangan futsal).
+- `py scripts/draw_landmark_sprites.py`: 44 sprite ≤42×38, asersi 7 gerigi dan lebar tulisan lulus; lembar QA dicek mata. `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` hijau.
+- Belum dijalankan: `device_acceptance.sh`, ukuran pin Pelangi dan cincin radius InfinITS di HP. HP tidak terhubung.
+
+## 5 Desember 2026 · 9 sprite landmark digambar ulang dari foto referensi (belum di perangkat)
+
+Sprite digambar ulang dari foto referensi pengguna (dikomposisi dari bentuk, bukan dijiplak): Titik Nol ITS, Grha ITS, InfinITS Park, Patung Suro dan Boyo, Monumen Perjuangan Polri, Jalesveva Jayamahe, Monumen Mastrip, Taman Pelangi, dan Pasar Kapasan. Roda gigi ITS kini **7 gerigi**, cincinnya terbuka (kiri biru tua, kanan biru); `scripts/draw_landmark_sprites.py` berhenti dengan error bila jumlah gerigi di lingkaran gigi bukan 7. 35 sprite lain identik byte demi byte.
+
+- `py scripts/draw_landmark_sprites.py`: 44 sprite, semua ≤42×38, asersi 7 gerigi lulus. Dicek mata di `art/qa/landmarks-sheet.png` dan pratinjau 8× beserta siluet kabutnya.
+- `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` hijau.
+- Belum dijalankan: `device_acceptance.sh` (`LandmarkSpritesTest`) dan cek visual pin peta/Album. HP tidak terhubung.
+
 ## 3 Desember 2026 · Putaran umpan balik kedua (Xiaomi 25069PTEBG)
 
 `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` hijau; `device_acceptance.sh` di Xiaomi 25069PTEBG: **OK (35 tests)**. Run pertama gagal 1 tes karena asersinya salah: lembar peta tetap tersusun di bawah amplop, jadi teks "Tugu Pahlawan" ditemukan di sana. Asersi diganti mencari pil `✉`; run kedua 35/35. Tangkapan layar `06-photo-review` (bingkai putih + hapus/simpan), `03-sheet` (tanpa chip Penjaga), `08-capture-inspect` (kartu baru + "Tulis catatan"). Tiap perbaikan punya tes:
