@@ -39,7 +39,8 @@ import id.tilas.demo.*
 /** The primary paper button: cut-paper shadow, ink edge. */
 @Composable fun PostalAction(text: String, modifier: Modifier = Modifier.fillMaxWidth(), enabled: Boolean = true, color: Color = Red, action: () -> Unit) {
     val shape = RoundedCornerShape(10.dp)
-    Button(onClick = action, enabled = enabled, modifier = modifier.heightIn(min = 54.dp).paperShadow(shape, 2.dp), shape = shape,
+    val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Button(onClick = action, enabled = enabled, modifier = modifier.heightIn(min = 54.dp).paperPress(press).paperShadow(shape, 2.dp), shape = shape, interactionSource = press,
         colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = if (color == Gold) Ink else Color.White),
         border = androidx.compose.foundation.BorderStroke(1.5.dp, Ink), contentPadding = PaddingValues(14.dp)) {
         Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -56,7 +57,7 @@ import id.tilas.demo.*
 @Composable fun JourneyProgress(phase: String) {
     val current = when (phase) { "MAP", "ARRIVED", "ENVELOPE" -> 0; "OBSERVE" -> 1; "STAMP" -> 2; else -> 3 }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf("Dialog", "Amati", "Tera cap", "Tangkap").forEachIndexed { i, label ->
+        listOf("Ngobrol", "Foto", "Kocok cap", "Kartu").forEachIndexed { i, label ->
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Box(Modifier.fillMaxWidth().height(4.dp).background(if (i <= current) Red else Color(0xFFD5C9B0), RoundedCornerShape(50)))
                 Text(label, style = MaterialTheme.typography.labelSmall, color = if (i == current) Red else Ink)
@@ -87,29 +88,32 @@ import id.tilas.demo.*
     }
 }
 
-@Composable fun Observation(c: Chapter, path: String, busy: Boolean, choose: (String) -> Unit, camera: () -> Unit, sketch: () -> Unit) {
+@Composable fun Observation(c: Chapter, path: String, busy: Boolean, gate: EvidenceStatus, choose: (String) -> Unit, camera: () -> Unit, sketch: () -> Unit) {
     val p = c.prompt(path)
-    PostalHeading("Amati satu detail.")
+    PostalHeading("Foto satu detail.")
     Text(p.instruction, color = Ink)
-    LetterPaper { PostalSketch(p.sketch); Text(p.observation, color = Ink); Text("Sketsa Demo · Cap ${p.stamp}", color = Green, style = MaterialTheme.typography.labelMedium) }
-    PostalAction("Potret jejak", enabled = !busy, action = camera)
-    OutlinedButton(onClick = sketch, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Gunakan sketsa ini") }
+    LetterPaper { PostalSketch(p.sketch); Text(p.observation, color = Ink); Text("Contoh sketsa · cap ${p.stamp}", color = Green, style = MaterialTheme.typography.labelMedium) }
+    // ADR-0006: the evidence is taken at the place, even when the letter was opened earlier.
+    if (!gate.allowed) Text(gate.message, Modifier.fillMaxWidth().background(Vellum, RoundedCornerShape(8.dp)).padding(12.dp),
+        color = Red, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+    PostalAction("Ambil foto", enabled = !busy && gate.allowed, action = camera)
+    OutlinedButton(onClick = sketch, enabled = !busy && gate.allowed, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Pakai sketsa saja") }
     c.prompts.filter { it.id != path }.forEach { other ->
-        OutlinedButton(onClick = { choose(other.id) }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Ganti: ${other.label}") }
+        OutlinedButton(onClick = { choose(other.id) }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Ganti ke: ${other.label}") }
     }
     Text("Foto diperiksa di HP ini saja. Foto tajam yang cocok dengan jalur memberi +1 dadu (maksimal 6).", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .7f))
 }
 
-@Composable fun StampDesk(e: Encounter, busy: Boolean, debug: String, shakes: Int, tap: () -> Unit, resolve: () -> Unit) {
+@Composable fun StampDesk(e: Encounter, busy: Boolean, debug: String?, shakes: Int, tap: () -> Unit, resolve: () -> Unit) {
     var landed by remember(e.id) { mutableStateOf(e.roll != null) }
     PostalHeading(if (!landed) "Beri cerita ini\nsebuah cap." else "Tercap!")
-    Text(if (e.roll == null) "Kocok HP tiga kali, satu per satu, atau ketuk tombol tiga kali." else if (!landed) "Dadu berputar…" else "Tinggal tera cap untuk menangkap landmark ini.", color = Ink)
+    Text(if (e.roll == null) "Kocok HP tiga kali, satu per satu, atau ketuk tombol tiga kali." else if (!landed) "Dadu berputar…" else "Tinggal beri cap untuk menyimpan kartu pos ini.", color = Ink)
     LetterPaper {
         Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             DiceStage(shakes, e.roll, onLanded = { landed = true })
             if (e.roll == null) {
                 ShakeDots(shakes)
-                Text(if (e.diceBonus > 0) "Jejak jelas ★ · dadumu nanti +1" else "Halimun menunggu capmu.", style = MaterialTheme.typography.bodySmall, color = Green)
+                Text(if (e.diceBonus > 0) "Jejak jelas ★ · dadumu nanti +1" else "Kocok HP 3× untuk memberi cap.", style = MaterialTheme.typography.bodySmall, color = Green)
             } else if (landed) {
                 val variant = GameRules.variant(e.roll)
                 Text("Dadu ${e.roll} · Kartu ${Progress.stampTier(variant)}" + listOf("", " · kilau", " · holo")[cardTier(variant)], style = MaterialTheme.typography.titleMedium, color = Ink)
@@ -118,13 +122,13 @@ import id.tilas.demo.*
             }
         }
     }
-    if (e.roll == null) { PostalAction("Lempar dadu", enabled = !busy, action = tap); Text(debug, style = MaterialTheme.typography.bodySmall, color = Green) }
-    else if (landed) PostalAction("Tera cap & tangkap", enabled = !busy, color = Gold, action = resolve)
+    if (e.roll == null) { PostalAction("Lempar dadu", enabled = !busy, action = tap); if (debug != null) Text(debug, style = MaterialTheme.typography.bodySmall, color = Green) }
+    else if (landed) PostalAction("Cap & simpan kartu", enabled = !busy, color = Gold, action = resolve)
 }
 
 @Composable fun PostalSketch(kind: String) {
     Box(Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(4.dp))) {
-        Image(ImageBitmap.imageResource(observationResource(kind)), "Sketsa Demo, bukan foto lokasi",
+        Image(ImageBitmap.imageResource(observationResource(kind)), "Contoh sketsa, bukan foto lokasi",
             Modifier.fillMaxSize(), contentScale = ContentScale.Fit, filterQuality = FilterQuality.None)
         if (kind == "sign") Text("SURABAYA", Modifier.align(Alignment.Center), fontFamily = Fraunces, fontSize = 20.sp, color = Ink)
     }

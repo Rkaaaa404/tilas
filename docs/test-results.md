@@ -155,3 +155,10 @@ Catatan:
 - Android CI `47057788200`: build, unit tests, lint and test compilation passed. Backend `47057788205`: passed.
 - API 35 device run `47057777834`: passed, including pixel comparison proving active movement, exact return to rest and disabled-motion stability, plus existing postcard journey/recreation tests (37 total).
 - Physical phone feel/performance has not been checked; no phone attached.
+
+## 2026-12-05 — Pusatkan, ukuran pin, tanpa teks Demo, Pengaturan, gerbang bukti (ADR-0006)
+
+- `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest`: lulus (termasuk `EvidenceGateTest` baru).
+- HP fisik (model 25069PTEBG, `goya`): APK debug dipasang di atas data lama. Migrasi Room v4→v5 berjalan; progres 1/44 tetap ada. Panduan 3 langkah muncul, tombol Pusatkan menganimasikan kamera sampai zoom 18 dengan Burung Pos di tengah (GPS ±5 m), layar Pengaturan terbuka dari tombol roda gigi.
+- `scripts/device_acceptance.sh` di HP yang sama: `OK (39 tests)` (termasuk migrasi 4→5, panduan, label baru, ketuk-untuk-lewati di animasi surat). Catatan: di Git Bash, langkah `adb pull /sdcard/...` perlu `MSYS_NO_PATHCONV=1`.
+- Belum diuji di HP: berjalan keluar/masuk radius untuk gerbang bukti, toggle Getaran saat kocok, Reset progres.

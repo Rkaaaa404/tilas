@@ -45,6 +45,28 @@ class ArrivalGate(private val target: GeoPoint, private val radiusM: Double = 50
     }
 }
 
+data class EvidenceStatus(val allowed: Boolean, val message: String, val distanceM: Double? = null)
+
+/**
+ * The photo or sketch is taken at the place (ADR-0006): arrival stays latched, but evidence needs a fresh, accurate fix
+ * within the radius plus the fix's own accuracy as drift allowance.
+ */
+object EvidenceGate {
+    const val MAX_AGE_MS = 30_000L
+    const val MAX_ACCURACY_M = 25.0
+    fun check(fix: PositionFix?, target: GeoPoint, radiusM: Double, nowMs: Long, allowMock: Boolean = false): EvidenceStatus {
+        if (fix == null) return EvidenceStatus(false, "Menunggu lokasi untuk memastikan kamu di sini")
+        val distance = target.distanceTo(fix.point)
+        if (fix.mock && !allowMock) return EvidenceStatus(false, "Lokasi simulasi tidak bisa dipakai untuk foto", distance)
+        if (fix.elapsedMs > nowMs || nowMs - fix.elapsedMs > MAX_AGE_MS) return EvidenceStatus(false, "Menunggu lokasi terbaru…", distance)
+        if (!fix.accuracyM.isFinite() || fix.accuracyM <= 0 || fix.accuracyM > MAX_ACCURACY_M)
+            return EvidenceStatus(false, "Menunggu lokasi lebih akurat…", distance)
+        if (distance > radiusM + fix.accuracyM)
+            return EvidenceStatus(false, "Kembali ke dekat lokasi untuk memotret · ${(distance - radiusM).roundToInt()} m lagi", distance)
+        return EvidenceStatus(true, "Kamu di lokasi", distance)
+    }
+}
+
 object AliasMatcher {
     fun normalize(name: String): String = Normalizer.normalize(name, Normalizer.Form.NFKD)
         .replace(Regex("\\p{M}+"), "").lowercase(Locale.ROOT)

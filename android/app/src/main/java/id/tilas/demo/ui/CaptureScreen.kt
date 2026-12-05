@@ -1,6 +1,5 @@
 package id.tilas.demo.ui
 
-import android.animation.ValueAnimator
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -46,7 +45,7 @@ import kotlin.random.Random
 fun CaptureScreen(content: DemoContent, captured: CapturedCard, capturedIds: Set<String>, onNote: (String) -> Unit, onAlbum: () -> Unit, onExplore: () -> Unit) {
     val l = content.landmark(captured.placeId)
     val region = content.regions[l.kecamatanId]!!
-    val animate = remember { ValueAnimator.areAnimatorsEnabled() }
+    val animate = remember { motionOn() }
     var stage by remember { mutableIntStateOf(if (animate) 0 else 3) }
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(stage) {
@@ -108,8 +107,8 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, capturedIds: Set
     Box(Modifier.fillMaxSize().background(Cream)) {
         Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             PixelStandee(l, true, Modifier.size(110.dp, 136.dp).graphicsLayer { scaleX = .8f + .2f * t.value; scaleY = .8f + .2f * t.value })
-            Text("Halimun tersibak!", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Ink, textAlign = TextAlign.Center)
-            Text("Kec. $kecamatan mulai pulih", fontSize = 15.sp, color = Green)
+            Text("Kabut terangkat!", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Ink, textAlign = TextAlign.Center)
+            Text("Kec. $kecamatan terbuka di peta", fontSize = 15.sp, color = Green)
         }
         // Two vellum halves with a torn edge slide apart.
         Canvas(Modifier.fillMaxSize()) {
@@ -213,7 +212,7 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
     }
     val idle = rememberInfiniteTransition(label = "idle").animateFloat(-4f, 4f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "w")
     val resting = !rx.isRunning && !ry.isRunning && rx.value % 180f == 0f && ry.value % 180f == 0f
-    val wobble = if (ValueAnimator.areAnimatorsEnabled() && resting) idle.value else 0f
+    val wobble = if (motionOn() && resting) idle.value else 0f
     Box(modifier.fillMaxWidth().pointerInput(Unit) {
         detectDragGestures(onDragEnd = { settle() }, onDragCancel = { settle() }) { change, d ->
             change.consume()
@@ -284,7 +283,7 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
             Row(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1.35f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(chapter.title, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Red, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(captured.card.observation, fontSize = 9.sp, lineHeight = 12.sp, color = Ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(l.blurb, fontSize = 9.sp, lineHeight = 12.sp, color = Ink, maxLines = 4, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.weight(1f))
                     NoteLines(captured.card.note)
                 }
@@ -296,7 +295,10 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
                     AddressLine(cardDate(captured.card.createdAt))
                 }
             }
-            Text("Sumber titik: OpenStreetMap · ${chapter.sources.size} rujukan cerita", Modifier.padding(start = 12.dp, bottom = 5.dp), fontSize = 7.sp, color = Ink.copy(alpha = .55f))
+            // ADR-0006: where the evidence was taken, when it was recorded (older cards and debug runs may have none).
+            val taken = captured.evidenceLat?.let { lat -> captured.evidenceLon?.let { lon -> GeoPoint(lat, lon).distanceTo(l.point).toInt() } }
+            Text((taken?.let { "Dipotret ±$it m dari titik · " } ?: "") + "Sumber titik: OpenStreetMap · ${chapter.sources.size} rujukan cerita",
+                Modifier.padding(start = 12.dp, bottom = 5.dp), fontSize = 7.sp, color = Ink.copy(alpha = .55f))
         }
     }
 }

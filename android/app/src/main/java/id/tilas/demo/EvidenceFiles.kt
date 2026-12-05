@@ -40,6 +40,9 @@ object EvidenceFiles {
         return file
     }
 
+    /** Reset progres: removes every saved photo and rendered card. */
+    fun clearAll(context: Context) { listOf("photos", "cards").forEach { File(context.filesDir, it).deleteRecursively() } }
+
     /** Renders the final card (≤50 KB JPEG) and deletes the observation photo it was made from. */
     fun renderCardImage(context: Context, e: Encounter, card: Postcard, placeName: String): String {
         val photo = e.photoPath?.let(::File)?.takeIf { card.evidenceKind == "photo" && it.exists() }

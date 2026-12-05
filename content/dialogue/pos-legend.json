@@ -12,7 +12,7 @@
   "b": {
    "speaker": "burung-pos",
    "portrait": "worried",
-   "text": "Surat ini membawa cerita dua bayang yang belajar berbagi ruang. Garisnya hampir hilang dimakan Halimun.",
+   "text": "Surat ini membawa cerita dua bayang yang belajar berbagi ruang. Garisnya hampir hilang dimakan Halimun, kabut lupa yang menutupi kota.",
    "next": "c"
   },
   "c": {
@@ -21,11 +21,11 @@
    "text": "Bantu aku menggambarnya lagi. Ikuti arus, atau jaga tepian?",
    "choices": [
     {
-     "label": "Simpan arus · jalur Arus",
+     "label": "Foto pola lengkung",
      "next": "arus"
     },
     {
-     "label": "Simpan tepian · jalur Tepian",
+     "label": "Foto garis pertemuan",
      "next": "tepian"
     }
    ]

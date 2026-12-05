@@ -27,11 +27,11 @@
    "text": "Bawalah satu jejak untukku.",
    "choices": [
     {
-     "label": "Simpan arus · jalur Arus",
+     "label": "Foto pola lengkung",
      "next": "p1"
     },
     {
-     "label": "Simpan tepian · jalur Tepian",
+     "label": "Foto garis pertemuan",
      "next": "p2"
     }
    ]

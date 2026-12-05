@@ -18,6 +18,23 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // ADR-0005: the Demo (local outcomes, Teleport) runs in `debug` and the optimized `demo`; `release` (live) never does.
+    buildTypes {
+        debug { buildConfigField("boolean", "DEMO", "true"); buildConfigField("boolean", "DEBUG_TOOLS_DEFAULT", "true") }
+        release { buildConfigField("boolean", "DEMO", "false"); buildConfigField("boolean", "DEBUG_TOOLS_DEFAULT", "false") }
+        create("demo") {
+            initWith(getByName("release"))
+            buildConfigField("boolean", "DEMO", "true")
+            buildConfigField("boolean", "DEBUG_TOOLS_DEFAULT", "false")
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Sideloaded for the course demo: the debug key is enough, no store upload.
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
+    }
     buildFeatures { compose = true; buildConfig = true }
     sourceSets["main"].assets.srcDir("../../content")
     // content/ also holds docs; keep them out of the APK (defaults plus *.md).
@@ -38,6 +55,8 @@ dependencies {
     implementation("io.github.sceneview:arsceneview:2.3.3")
     implementation(platform("androidx.compose:compose-bom:2025.05.01"))
     implementation("androidx.activity:activity-compose:1.10.1")
+    // Installs the baseline profiles that Compose, Room and Lifecycle ship, so the demo APK starts AOT-compiled.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("androidx.compose.material3:material3")
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.1")
