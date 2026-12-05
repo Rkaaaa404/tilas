@@ -81,10 +81,14 @@ private val NONE = Expression.literal(false)
 
 private class MapPrep(val styleJson: String, val maskJson: String, val icons: HashMap<String, Bitmap>)
 
-/** Pin size by zoom; the selected pin is drawn [selectedScale] times larger. */
+/** Per-landmark pin scale for sprites that read too large on the map (the Album keeps the full sprite). */
+private val PIN_SCALE = mapOf("taman-pelangi" to 0.9, "infinits-park" to 0.85)
+
+/** Pin size by zoom, times the landmark's [PIN_SCALE]; the selected pin is drawn [selectedScale] times larger. */
 private fun pinSize(selectedScale: Float) = Expression.product(
     Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.5f), Expression.stop(15, 0.9f), Expression.stop(17, 1.55f)),
-    Expression.switchCase(Expression.get("sel"), Expression.literal(selectedScale), Expression.literal(1f)))
+    Expression.switchCase(Expression.get("sel"), Expression.literal(selectedScale), Expression.literal(1f)),
+    Expression.get("s"))
 const val HOME_ZOOM = 14.4
 const val FOCUS_ZOOM = 16.4
 /** The Pusatkan button: close in on the player. */
@@ -246,7 +250,7 @@ fun DioramaMap(
         val s = style ?: return@LaunchedEffect
         val features = content.catalog.landmarks.joinToString(",") { l ->
             val sel = l.id == selected
-            """{"type":"Feature","properties":{"id":"${l.id}","icon":"${iconId(l, l.id in captured, sel, l.kecamatanId in fogged)}","sel":$sel,"z":${if (sel) 2 else if (l.id in captured) 1 else 0}},""" +
+            """{"type":"Feature","properties":{"id":"${l.id}","icon":"${iconId(l, l.id in captured, sel, l.kecamatanId in fogged)}","sel":$sel,"s":${PIN_SCALE[l.id] ?: 1.0},"z":${if (sel) 2 else if (l.id in captured) 1 else 0}},""" +
                 """"geometry":{"type":"Point","coordinates":[${l.point.lon},${l.point.lat}]}}"""
         }
         s.getSourceAs<GeoJsonSource>("landmark-points")?.setGeoJson("""{"type":"FeatureCollection","features":[$features]}""")

@@ -317,7 +317,7 @@
    ],
    "lat": -7.286739,
    "lon": 112.796041,
-   "radiusM": 50,
+   "radiusM": 57.5,
    "kecamatanId": "sukolilo",
    "category": "air",
    "spriteId": "air",
@@ -930,7 +930,7 @@
    "keeperId": null,
    "dialogueId": "pos-landmark",
    "chapterId": "sudut-kota",
-   "blurb": "Taman lingkungan di Jambangan dengan ornamen jangkar.",
+   "blurb": "Taman lingkungan di Jambangan dengan huruf warna-warni dan lapangan futsal.",
    "accessNote": "Belum disurvei. Koordinat dari OpenStreetMap, bukan petunjuk navigasi. Tetap di area publik yang aman.",
    "surveyed": false,
    "sources": [
