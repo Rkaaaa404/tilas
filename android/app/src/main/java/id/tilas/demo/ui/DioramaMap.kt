@@ -84,7 +84,7 @@ private class MapPrep(val styleJson: String, val maskJson: String, val icons: Ha
 
 /** Pin size by zoom; the selected pin is drawn [selectedScale] times larger. */
 private fun pinSize(selectedScale: Float) = Expression.product(
-    Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.5f), Expression.stop(15, 0.9f), Expression.stop(17, 1.35f)),
+    Expression.interpolate(Expression.linear(), Expression.zoom(), Expression.stop(12, 0.5f), Expression.stop(15, 0.9f), Expression.stop(17, 1.55f)),
     Expression.switchCase(Expression.get("sel"), Expression.literal(selectedScale), Expression.literal(1f)))
 const val HOME_ZOOM = 14.4
 const val FOCUS_ZOOM = 16.4
