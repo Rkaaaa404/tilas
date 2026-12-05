@@ -11,19 +11,15 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.interaction.InteractionSource
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -60,14 +56,6 @@ val FogInk = Color(0xFF3A4B55)
 val Track = Color(0xFFE6DCC6)
 val Fraunces = FontFamily(Font(R.font.fraunces))
 
-/** Paper pressed into the desk: shrinks a little while held and springs back. Reduce-motion leaves it still. */
-@Composable fun Modifier.paperPress(source: InteractionSource): Modifier {
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed && motionOn()) .94f else 1f,
-        spring(dampingRatio = .5f, stiffness = 700f), label = "press")
-    return graphicsLayer { scaleX = scale; scaleY = scale }
-}
-
 /** Hard pixel shadow, the "cut paper" offset used across the frames. */
 fun Modifier.paperShadow(shape: Shape, elevation: Dp = 3.dp) = this.shadow(elevation, shape, ambientColor = Ink, spotColor = Ink)
 
@@ -82,9 +70,10 @@ fun Modifier.paperShadow(shape: Shape, elevation: Dp = 3.dp) = this.shadow(eleva
 }
 
 @Composable fun RoundPaperButton(label: String, modifier: Modifier = Modifier, size: Dp = 52.dp, color: Color = PaperWhite, onClick: () -> Unit, icon: @Composable () -> Unit) {
-    val press = remember { MutableInteractionSource() }
-    Box(modifier.size(size).paperPress(press).paperShadow(CircleShape, 3.dp).background(color, CircleShape).border(1.5.dp, Ink, CircleShape)
-        .clickable(press, LocalIndication.current, role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { icon() }
+    val interaction = remember { MutableInteractionSource() }
+    Box(modifier.size(size).paperPress(interaction).paperShadow(CircleShape, 3.dp).background(color, CircleShape).border(1.5.dp, Ink, CircleShape)
+        .clip(CircleShape).clickable(interactionSource = interaction, indication = LocalIndication.current,
+            role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { icon() }
 }
 
 /** Red/blue airmail stripes along an edge. */

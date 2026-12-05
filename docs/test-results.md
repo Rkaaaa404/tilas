@@ -156,9 +156,32 @@ Catatan:
 - API 35 device run `47057777834`: passed, including pixel comparison proving active movement, exact return to rest and disabled-motion stability, plus existing postcard journey/recreation tests (37 total).
 - Physical phone feel/performance has not been checked; no phone attached.
 
+## 2026-12-04 — Paper interaction polish
+
+- Based on main `1b33202`; implementation `1ba9d78`, PR #8. Original palette, pixel assets, typography and layout retained.
+- Shared primary/round buttons receive restrained press feedback; round touch indication is clipped to its circle. Existing landmark hops use easing instead of linear segments. Android animator-disable preference is respected.
+- Android CI `47262087185`: build, unit tests, lint and instrumentation compilation passed. Backend `47262087242`: passed.
+- API 35 emulator `47262088126`: OK (38 tests), including cancelled touch versus actual click, disabled button, icon return-to-rest/reduced-motion, and postcard persistence.
+- No physical phone attached. Subjective animation feel and performance on the target phone remain unverified. Builds stayed in GitHub Actions; no APK downloaded locally.
+
+## 2026-12-04 — Postal scene motion
+
+- Commit `6583d27`, PR #8: four finite gold/green pixel flecks on selected landmark greetings, eased paper arrivals for dialogue choices and letter stage content, greeting icon in stage header, animated journey track colours, press feedback on dialogue choices. Original assets and layouts retained; no new dependencies.
+- Android CI `47268187251` passed build, unit tests, lint and instrumentation compilation. Backend `47268186941` passed.
+- API 35 emulator `47268183224`: OK (40 tests). New checks cover paper arrival remaining clickable, settling to rest, and disabled-motion stability; existing greeting/persistence tests also passed.
+- Motion remains presentation-only. Physical phone performance and subjective visual acceptance are still pending; no video or physical-device validation is claimed.
+
 ## 2026-12-05 — Pusatkan, ukuran pin, tanpa teks Demo, Pengaturan, gerbang bukti (ADR-0006)
 
 - `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest`: lulus (termasuk `EvidenceGateTest` baru).
 - HP fisik (model 25069PTEBG, `goya`): APK debug dipasang di atas data lama. Migrasi Room v4→v5 berjalan; progres 1/44 tetap ada. Panduan 3 langkah muncul, tombol Pusatkan menganimasikan kamera sampai zoom 18 dengan Burung Pos di tengah (GPS ±5 m), layar Pengaturan terbuka dari tombol roda gigi.
 - `scripts/device_acceptance.sh` di HP yang sama: `OK (39 tests)` (termasuk migrasi 4→5, panduan, label baru, ketuk-untuk-lewati di animasi surat). Catatan: di Git Bash, langkah `adb pull /sdcard/...` perlu `MSYS_NO_PATHCONV=1`.
 - Belum diuji di HP: berjalan keluar/masuk radius untuk gerbang bukti, toggle Getaran saat kocok, Reset progres.
+
+## 2026-12-05 — PR #8 digabung dengan main (setelah PR #9)
+
+- Konflik `Paper.kt`, `PostalUi.kt`, `test-results.md` diselesaikan: efek tekan versi PR #8 dipakai, label langkah baru dari PR #9 tetap dengan animasi warna dari PR #8.
+- Dua `paperPress` (di `Paper.kt` dan `PaperPress.kt`) disatukan ke versi PR #8; `paperEntrance` dan `paperPress` kini memakai `motionOn()` agar toggle Animasi di Pengaturan juga mematikannya.
+- `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest`: lulus. Backend: 41 passed.
+- HP fisik (model 25069PTEBG, `goya`), `scripts/device_acceptance.sh`: `OK (42 tests)`, termasuk tes gerak kertas dan tombol dari PR #8.
+- Belum dinilai di HP: rasa animasi secara subjektif.

@@ -1,7 +1,10 @@
 package id.tilas.demo.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -39,8 +42,9 @@ import id.tilas.demo.*
 /** The primary paper button: cut-paper shadow, ink edge. */
 @Composable fun PostalAction(text: String, modifier: Modifier = Modifier.fillMaxWidth(), enabled: Boolean = true, color: Color = Red, action: () -> Unit) {
     val shape = RoundedCornerShape(10.dp)
-    val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    Button(onClick = action, enabled = enabled, modifier = modifier.heightIn(min = 54.dp).paperPress(press).paperShadow(shape, 2.dp), shape = shape, interactionSource = press,
+    val interaction = remember { MutableInteractionSource() }
+    Button(onClick = action, enabled = enabled, interactionSource = interaction,
+        modifier = modifier.heightIn(min = 54.dp).paperPress(interaction, enabled).paperShadow(shape, 2.dp), shape = shape,
         colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = if (color == Gold) Ink else Color.White),
         border = androidx.compose.foundation.BorderStroke(1.5.dp, Ink), contentPadding = PaddingValues(14.dp)) {
         Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -58,8 +62,11 @@ import id.tilas.demo.*
     val current = when (phase) { "MAP", "ARRIVED", "ENVELOPE" -> 0; "OBSERVE" -> 1; "STAMP" -> 2; else -> 3 }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("Ngobrol", "Foto", "Kocok cap", "Kartu").forEachIndexed { i, label ->
+            val trackColor by animateColorAsState(
+                if (i <= current) Red else Track, tween(300), label = "journey $label",
+            )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.fillMaxWidth().height(4.dp).background(if (i <= current) Red else Color(0xFFD5C9B0), RoundedCornerShape(50)))
+                Box(Modifier.fillMaxWidth().height(4.dp).background(trackColor, RoundedCornerShape(50)))
                 Text(label, style = MaterialTheme.typography.labelSmall, color = if (i == current) Red else Ink)
             }
         }
@@ -77,11 +84,11 @@ import id.tilas.demo.*
                     Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Ink)
                     Text("Kec. $kecamatan", fontSize = 12.sp, color = Green)
                 }
-                PixelStandee(l, false, Modifier.size(40.dp, 48.dp), tilt = 4f)
+                LandmarkGreeting(l, false, Modifier.size(40.dp, 48.dp), tilt = 4f)
             }
             Box(Modifier.padding(horizontal = 20.dp)) { JourneyProgress(phase) }
             key(phase) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
+                Column(Modifier.fillMaxSize().paperEntrance(phase).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
             }
         }
