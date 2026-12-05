@@ -1,6 +1,6 @@
 package id.tilas.demo.ui
 
-import android.animation.ValueAnimator
+import id.tilas.demo.motionOn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.clickable
@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 @Composable fun LandmarkGreeting(
     landmark: Landmark, captured: Boolean, modifier: Modifier = Modifier,
     replayable: Boolean = false, tilt: Float = 0f,
-    animate: Boolean = ValueAnimator.areAnimatorsEnabled(),
+    animate: Boolean = motionOn(),
 ) {
     var replay by remember(landmark.id) { mutableIntStateOf(0) }
     val hop = remember(landmark.id) { Animatable(0f) }

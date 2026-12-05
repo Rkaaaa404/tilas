@@ -132,6 +132,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w("TilasCard", "card image not rendered", e) }
     }
     fun saveNote(cardId: String, raw: String) { viewModelScope.launch { repo().saveNote(cardId, raw) } }
+    /** Reset progres (Pengaturan): every card and letter is removed, the fog returns, and the guide shows again. */
+    fun resetProgress() = action {
+        repo().reset()
+        withContext(Dispatchers.IO) { EvidenceFiles.clearAll(getApplication()) }
+        _selected.value = null
+        AppSettings.setGuideSeen(false)
+    }
     fun clearError() { _error.value = null }
     override fun onCleared() { db.close() }
     private companion object { const val DEBUG_TOOLS_KEY = "debugTools" }

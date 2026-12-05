@@ -1,6 +1,6 @@
 package id.tilas.demo.ui
 
-import android.animation.ValueAnimator
+import id.tilas.demo.motionOn
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -54,7 +54,7 @@ fun observationResource(kind: String): Int = when(kind) {
     val frames=animation.getJSONArray("frames")
     var frame by remember(asset, animationName) { mutableIntStateOf(stillFrame) }
     LaunchedEffect(asset, animationName, lifecycle) {
-        if (ValueAnimator.areAnimatorsEnabled()) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+        if (motionOn()) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             do {
                 for(i in 0 until frames.length()) { frame=frames.getInt(i); delay(1000L / animation.getInt("fps")) }
             } while(animation.getBoolean("loop"))

@@ -79,6 +79,9 @@ class GameRepository(private val db: TilasDatabase, val content: DemoContent, pr
     /** The card image is rendered after resolve and attached; the card itself never depends on it. */
     suspend fun attachImage(cardId: String, imagePath: String) = dao.setImage(cardId, imagePath)
 
+    /** Reset progres: every Demo card and encounter is removed; the caller deletes the files. */
+    suspend fun reset() = db.withTransaction { dao.clearCards(); dao.clearEncounters() }
+
     /** Stores the cleaned note ([CardNote.clean]); a blank note removes it. */
     suspend fun saveNote(cardId: String, raw: String) = dao.setNote(cardId, CardNote.clean(raw))
 }

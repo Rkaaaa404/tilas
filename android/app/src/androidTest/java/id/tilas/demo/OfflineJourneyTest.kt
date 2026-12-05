@@ -20,6 +20,8 @@ class OfflineJourneyTest {
             context.deleteDatabase(TilasDatabase.DEMO_NAME)
             // Debug tools back to the build default (on in the debug build).
             context.getSharedPreferences("tilas-demo", Context.MODE_PRIVATE).edit().clear().commit()
+            // The how-to-play guide shows again, as on a first launch.
+            AppSettings.init(context); AppSettings.setGuideSeen(false)
         }
     }
     @get:Rule val rules: RuleChain = RuleChain.outerRule(GrantPermissionRule.grant(android.Manifest.permission.CAMERA)).around(cleanDatabase).around(ui)

@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,6 +29,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        AppSettings.init(this)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
         setContent { PostalTheme {
             if (BuildConfig.DEMO) TilasApp()
@@ -44,6 +46,8 @@ class MainActivity : ComponentActivity() {
     val arrival by vm.arrival.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
     val debugTools by vm.debugTools.collectAsStateWithLifecycle()
+    val haptics by AppSettings.haptics.collectAsStateWithLifecycle()
+    var guide by remember { mutableStateOf(false) }
     var route by rememberSaveable { mutableStateOf("map") }
     var albumOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var camera by remember { mutableStateOf<CameraRequest?>(null) }
@@ -82,6 +86,8 @@ class MainActivity : ComponentActivity() {
         return
     }
     val c = vm.content
+    // Getaran off: every Compose haptic call becomes a no-op (shake buzz and map ticks check the setting themselves).
+    CompositionLocalProvider(LocalHapticFeedback provides if (haptics) LocalHapticFeedback.current else NoHaptics) {
     Box(Modifier.fillMaxSize()) {
         // Position is collected inside HomeScreen so a GPS fix does not recompose the overlay screens.
         HomeScreen(c, state, selected, vm.position, arrival, busy, camera, { camera = it }, vm::select, vm::onFix, vm::teleport,
@@ -91,7 +97,7 @@ class MainActivity : ComponentActivity() {
             },
             onOpenCard = { id -> albumOpen = id; route = "album" },
             onAlbum = { albumOpen = null; route = "album" }, showSuggestions = route == "map",
-            debugTools = debugTools, onToggleDebugTools = vm::toggleDebugTools)
+            debugTools = debugTools, onToggleDebugTools = vm::toggleDebugTools, onSettings = { route = "settings" })
         AnimatedContent(route, transitionSpec = { routeTransition(initialState, targetState) }, label = "route") { r ->
             val id = selected
             when {
@@ -117,6 +123,8 @@ class MainActivity : ComponentActivity() {
                     onExplore = { route = "map"; vm.select(null); camera = CameraRequest(c.regions[c.landmark(id).kecamatanId]!!.center, 14.2) })
                 r == "album" -> AlbumScreen(c, state, albumOpen, { albumOpen = it },
                     onLandmark = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS_ZOOM); route = "map" }, onNote = vm::saveNote) { route = "map" }
+                r == "settings" -> SettingsScreen(c, busy, onGuide = { guide = true },
+                    onReset = { vm.resetProgress(); albumOpen = null; route = "map"; camera = CameraRequest(c.catalog.center, HOME_ZOOM) }) { route = "map" }
                 else -> Spacer(Modifier)
             }
         }
@@ -124,10 +132,16 @@ class MainActivity : ComponentActivity() {
             Text(msg, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp, start = 16.dp, end = 16.dp)
                 .background(Red, MaterialTheme.shapes.small).clickable { vm.clearError() }.padding(12.dp), color = PaperWhite)
         }
+        if (guide) HowToPlay(c.catalog.landmarks.size) { guide = false }
+    }
     }
 }
 
-private val PAPER_ROUTES = setOf("envelope", "dialogue", "letter", "capture")
+private val PAPER_ROUTES = setOf("envelope", "dialogue", "letter", "capture", "settings")
+
+private object NoHaptics : androidx.compose.ui.hapticfeedback.HapticFeedback {
+    override fun performHapticFeedback(hapticFeedbackType: androidx.compose.ui.hapticfeedback.HapticFeedbackType) = Unit
+}
 
 /** Paper screens slide up onto the desk, the Album slides in from the side, the camera only fades. Short, one-shot. */
 private fun routeTransition(from: String, to: String): ContentTransform {

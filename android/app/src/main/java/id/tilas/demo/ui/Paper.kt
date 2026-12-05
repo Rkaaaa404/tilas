@@ -1,5 +1,6 @@
 package id.tilas.demo.ui
 
+import id.tilas.demo.motionOn
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import android.animation.ValueAnimator
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.LocalIndication
@@ -63,7 +63,7 @@ val Fraunces = FontFamily(Font(R.font.fraunces))
 /** Paper pressed into the desk: shrinks a little while held and springs back. Reduce-motion leaves it still. */
 @Composable fun Modifier.paperPress(source: InteractionSource): Modifier {
     val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed && ValueAnimator.areAnimatorsEnabled()) .94f else 1f,
+    val scale by animateFloatAsState(if (pressed && motionOn()) .94f else 1f,
         spring(dampingRatio = .5f, stiffness = 700f), label = "press")
     return graphicsLayer { scaleX = scale; scaleY = scale }
 }

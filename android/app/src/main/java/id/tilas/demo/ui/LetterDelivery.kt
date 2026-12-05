@@ -1,6 +1,10 @@
 package id.tilas.demo.ui
 
-import android.animation.ValueAnimator
+import id.tilas.demo.AppSettings
+import id.tilas.demo.motionOn
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -10,7 +14,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,13 +34,14 @@ import id.tilas.demo.R
 
 /** Presentation only: the existing letter callback still owns progression. */
 @Composable fun LetterDelivery(keeperId: String?, placeName: String, onFinished: () -> Unit,
-    animate: Boolean = ValueAnimator.areAnimatorsEnabled()) {
+    animate: Boolean = motionOn()) {
     val progress = remember { Animatable(0f) }
     val latestFinished by rememberUpdatedState(onFinished)
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val preferences = remember(context) { context.getSharedPreferences("tilas-presentation", 0) }
-    var sound by remember { mutableStateOf(preferences.getBoolean("delivery-sound", true)) }
+    val settings = remember(context) { AppSettings.apply { init(context) } }
+    // Sound is chosen in Pengaturan; the scene itself carries no buttons, a tap anywhere skips it.
+    val sound by settings.sound.collectAsState()
     var finished by remember { mutableStateOf(false) }
     fun finish() { if (!finished) { finished = true; latestFinished() } }
     LaunchedEffect(animate, lifecycle) {
@@ -59,6 +63,7 @@ import id.tilas.demo.R
         onDispose { lifecycle.removeObserver(observer); audio?.release() }
     }
     Box(Modifier.fillMaxSize().testTag("letter-delivery")
+        .clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Lewati", role = Role.Button) { finish() }
         .background(Brush.verticalGradient(listOf(Cream, Vellum)))) {
         Image(painterResource(R.drawable.postal_courtyard), null, contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().graphicsLayer {
@@ -94,19 +99,8 @@ import id.tilas.demo.R
                     drawCircle(Red, size.height * .13f, Offset(size.width / 2, size.height * .55f))
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick = {
-                    sound = !sound
-                    preferences.edit().putBoolean("delivery-sound", sound).apply()
-                }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(if (sound) "Suara: aktif" else "Suara: mati", color = Ink)
-                }
-                TextButton(onClick = { finish() }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Lewati animasi", color = Ink)
-                }
-            }
         }
-        // The wipe stays below the controls semantically and never intercepts input.
+        // The closing wipe is drawn on top but never intercepts input.
         Canvas(Modifier.fillMaxSize()) {
             drawRect(Cream.copy(alpha = ((progress.value - .88f) / .12f).coerceIn(0f, 1f)))
         }

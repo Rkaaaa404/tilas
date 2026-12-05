@@ -51,7 +51,7 @@ fun HomeScreen(
     content: DemoContent, state: GameState, selected: String?, positionFlow: StateFlow<PositionFix?>, arrival: ArrivalStatus, busy: Boolean,
     camera: CameraRequest?, onCamera: (CameraRequest) -> Unit, onSelect: (String?) -> Unit, onFix: (PositionFix) -> Unit,
     onTeleport: () -> Unit, onContinue: (String) -> Unit, onOpenCard: (String) -> Unit, onAlbum: () -> Unit,
-    showSuggestions: Boolean = true, debugTools: Boolean = false, onToggleDebugTools: () -> Unit = {},
+    showSuggestions: Boolean = true, debugTools: Boolean = false, onToggleDebugTools: () -> Unit = {}, onSettings: () -> Unit = {},
 ) {
     val position by positionFlow.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -100,6 +100,7 @@ fun HomeScreen(
                 }
                 DebugToggleTarget(debugTools, onToggleDebugTools, Modifier.weight(1f))
                 PaperChip(position?.let { "±${it.accuracyM.toInt()} m" + if (it.mock) " · simulasi" else "" } ?: if (granted) "Mencari GPS…" else "Lokasi mati", color = PaperWhite)
+                RoundPaperButton("Pengaturan", size = 44.dp, onClick = onSettings) { Glyph("gear") }
             }
             // Fog-lift payoff: a short pop, then it settles back into the normal region chip.
             AnimatedVisibility(opened != null, enter = scaleIn(spring(dampingRatio = .45f, stiffness = 400f), initialScale = .6f) + fadeIn(),
@@ -133,8 +134,8 @@ fun HomeScreen(
                 { onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM)) }, onTeleport, { onContinue(id) }, { onOpenCard(id) }, { onSelect(null) })
         }
     }
-    var welcomed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    if (!welcomed && state.encounters.isEmpty()) HowToPlay(total) { welcomed = true }
+    val guideSeen by AppSettings.guideSeen.collectAsStateWithLifecycle()
+    if (!guideSeen && showSuggestions) HowToPlay(total) { AppSettings.setGuideSeen(true) }
     if (rationale) AlertDialog(onDismissRequest = { rationale = false }, title = { Text("Lokasi untuk kedatangan") },
         text = { Text("Lokasi presisi mengukur jarakmu ke landmark. Pembacaan berhenti saat app ditinggalkan dan tidak dikirim ke server. Tanpa lokasi, kamu tetap bisa melihat peta dan Album.") },
         confirmButton = { TextButton(onClick = { rationale = false; launcher.launch(request) }) { Text("Lanjutkan") } },
@@ -248,6 +249,21 @@ private fun LandmarkSheet(
                 drawLine(color, Offset(w * .4f, h * .42f), Offset(w * .4f, h * .78f), s); drawLine(color, Offset(w * .6f, h * .42f), Offset(w * .6f, h * .78f), s) }
             "check" -> { drawLine(color, Offset(w * .18f, h * .52f), Offset(w * .42f, h * .76f), s * 1.4f); drawLine(color, Offset(w * .42f, h * .76f), Offset(w * .84f, h * .26f), s * 1.4f) }
             "close" -> { drawLine(color, Offset(w * .2f, h * .2f), Offset(w * .8f, h * .8f), s * 1.2f); drawLine(color, Offset(w * .8f, h * .2f), Offset(w * .2f, h * .8f), s * 1.2f) }
+            // A cog: eight square teeth on a ring with a hole, so it never reads as a sun.
+            "gear" -> {
+                val cx = w / 2; val cy = h / 2; val outer = w * .47f; val inner = w * .34f
+                fun pt(r: Float, deg: Double) = Offset(cx + r * kotlin.math.cos(Math.toRadians(deg)).toFloat(), cy + r * kotlin.math.sin(Math.toRadians(deg)).toFloat())
+                val cog = androidx.compose.ui.graphics.Path()
+                for (k in 0 until 8) {
+                    val a = k * 45.0
+                    listOf(pt(inner, a - 15), pt(outer, a - 10), pt(outer, a + 10), pt(inner, a + 15)).forEachIndexed { n, o ->
+                        if (k == 0 && n == 0) cog.moveTo(o.x, o.y) else cog.lineTo(o.x, o.y)
+                    }
+                }
+                cog.close()
+                drawPath(cog, color, style = Stroke(s, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                drawCircle(color, w * .13f, style = Stroke(s))
+            }
             "search" -> { drawCircle(color, w * .26f, Offset(w * .42f, h * .42f), style = Stroke(s)); drawLine(color, Offset(w * .62f, h * .62f), Offset(w * .88f, h * .88f), s * 1.3f) }
         }
     }

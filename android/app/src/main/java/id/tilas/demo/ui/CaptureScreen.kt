@@ -1,6 +1,5 @@
 package id.tilas.demo.ui
 
-import android.animation.ValueAnimator
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -46,7 +45,7 @@ import kotlin.random.Random
 fun CaptureScreen(content: DemoContent, captured: CapturedCard, capturedIds: Set<String>, onNote: (String) -> Unit, onAlbum: () -> Unit, onExplore: () -> Unit) {
     val l = content.landmark(captured.placeId)
     val region = content.regions[l.kecamatanId]!!
-    val animate = remember { ValueAnimator.areAnimatorsEnabled() }
+    val animate = remember { motionOn() }
     var stage by remember { mutableIntStateOf(if (animate) 0 else 3) }
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(stage) {
@@ -213,7 +212,7 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
     }
     val idle = rememberInfiniteTransition(label = "idle").animateFloat(-4f, 4f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "w")
     val resting = !rx.isRunning && !ry.isRunning && rx.value % 180f == 0f && ry.value % 180f == 0f
-    val wobble = if (ValueAnimator.areAnimatorsEnabled() && resting) idle.value else 0f
+    val wobble = if (motionOn() && resting) idle.value else 0f
     Box(modifier.fillMaxWidth().pointerInput(Unit) {
         detectDragGestures(onDragEnd = { settle() }, onDragCancel = { settle() }) { change, d ->
             change.consume()

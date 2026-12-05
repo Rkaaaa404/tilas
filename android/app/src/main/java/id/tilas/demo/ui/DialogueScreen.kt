@@ -1,6 +1,5 @@
 package id.tilas.demo.ui
 
-import android.animation.ValueAnimator
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -38,7 +37,7 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, onPath:
     var auto by remember { mutableStateOf(false) }
     var showLog by remember { mutableStateOf(false) }
     val node = runner.node
-    val animate = remember { ValueAnimator.areAnimatorsEnabled() }
+    val animate = remember { motionOn() }
     var shown by remember(runner.current) { mutableIntStateOf(if (animate) 0 else node.text.length) }
     LaunchedEffect(runner.current) { while (shown < node.text.length) { delay(18); shown++ } }
     val complete = shown >= node.text.length

@@ -1,6 +1,7 @@
 package id.tilas.demo.ui
 
-import android.animation.ValueAnimator
+import id.tilas.demo.motionOn
+import id.tilas.demo.AppSettings
 import android.content.Context
 import android.media.AudioAttributes
 import android.os.Build
@@ -55,6 +56,7 @@ val SPARKLE = listOf("...y...", "...y...", "..yWy..", "yyWWWyy", "..yWy..", "...
  * (and silent mode) mute, so the shakes were not felt on the Xiaomi test phone.
  */
 fun shakeBuzz(context: Context, n: Int) {
+    if (!AppSettings.haptics.value) return // Getaran is off in Pengaturan
     val vibrator = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(VibratorManager::class.java)?.defaultVibrator
         else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)
     if (vibrator == null || !vibrator.hasVibrator()) return
@@ -74,7 +76,7 @@ fun shakeBuzz(context: Context, n: Int) {
 @Composable
 fun DiceStage(shakes: Int, roll: Int?, onLanded: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val animate = ValueAnimator.areAnimatorsEnabled()
+    val animate = motionOn()
     val tilt = remember { Animatable(0f) }
     var face by remember { mutableIntStateOf(roll ?: 5) }
     var landed by remember { mutableStateOf(roll != null) }

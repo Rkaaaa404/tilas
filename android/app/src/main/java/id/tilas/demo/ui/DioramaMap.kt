@@ -1,6 +1,5 @@
 package id.tilas.demo.ui
 
-import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Context
 import android.view.HapticFeedbackConstants
@@ -189,7 +188,7 @@ fun DioramaMap(
             m.uiSettings.isCompassEnabled = false
             m.addOnMapClickListener { ll ->
                 val id = m.queryRenderedFeatures(m.projection.toScreenLocation(ll), "landmarks").firstOrNull()?.getStringProperty("id")
-                if (id != null) mapView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                if (id != null && AppSettings.haptics.value) mapView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 select(id)
                 true
             }
@@ -260,7 +259,7 @@ fun DioramaMap(
         s.getSourceAs<GeoJsonSource>("selected-pulse")?.setGeoJson(l?.let { """{"type":"Point","coordinates":[${it.point.lon},${it.point.lat}]}""" } ?: EMPTY)
         val pin = s.getLayerAs<SymbolLayer>("landmarks"); val ringFill = s.getLayerAs<FillLayer>("ring-fill")
         val ringLine = s.getLayerAs<LineLayer>("ring-line"); val pulse = s.getLayerAs<CircleLayer>("selected-pulse")
-        if (l == null || !ValueAnimator.areAnimatorsEnabled()) {
+        if (l == null || !motionOn()) {
             pin?.setProperties(iconSize(pinSize(1.3f))); ringFill?.setProperties(fillOpacity(0.12f)); ringLine?.setProperties(lineOpacity(1f))
             pulse?.setProperties(circleOpacity(0f)); return@LaunchedEffect
         }
@@ -286,7 +285,7 @@ fun DioramaMap(
         lift?.setFilter(only); edge?.setFilter(only)
         lift?.setProperties(fillOpacity(fog.fillOpacity)); edge?.setProperties(lineOpacity(0.6f))
         if (!playReveal) return@LaunchedEffect
-        if (ValueAnimator.areAnimatorsEnabled()) {
+        if (motionOn()) {
             delay(950) // let the camera arrive over the kecamatan first
             Animatable(1f).animateTo(0f, tween(1300, easing = FastOutSlowInEasing)) {
                 lift?.setProperties(fillOpacity(fog.fillOpacity * value)); edge?.setProperties(lineOpacity(0.6f * value))

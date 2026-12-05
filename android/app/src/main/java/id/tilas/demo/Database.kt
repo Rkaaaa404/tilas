@@ -64,6 +64,9 @@ interface GameDao {
     @Insert suspend fun insert(card: Postcard)
     @Query("UPDATE cards SET imagePath = :path WHERE id = :id") suspend fun setImage(id: String, path: String)
     @Query("UPDATE cards SET note = :note WHERE id = :id") suspend fun setNote(id: String, note: String?)
+    /** Reset progres: cards first (they reference encounters). */
+    @Query("DELETE FROM cards WHERE mode = 'demo'") suspend fun clearCards()
+    @Query("DELETE FROM encounters WHERE mode = 'demo'") suspend fun clearEncounters()
 }
 
 @Database(entities = [Encounter::class, Postcard::class], version = 4, exportSchema = true)
