@@ -9,11 +9,16 @@ import org.junit.Test
 
 class LandmarkSpritesTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
+    /** The InfinITS letter sign is the one sprite drawn wider than 40 px. */
+    private val WIDE = mapOf("infinits-park" to 64)
 
     @Test fun everyLandmarkHasItsOwnSprite() {
         val catalog = DemoContent.load(context).catalog.landmarks
         val sprites = catalog.map { LandmarkSprites.of(context, it) }
-        sprites.forEach { assertTrue(it.width in 8..42 && it.height in 8..38); assertEquals(0, it.getPixel(0, 0)) }
+        catalog.zip(sprites).forEach { (l, s) ->
+            val maxWidth = WIDE[l.id] ?: 42  // canvas plus outline; WIDE mirrors scripts/draw_landmark_sprites.py
+            assertTrue(l.id, s.width in 8..maxWidth && s.height in 8..38); assertEquals(0, s.getPixel(0, 0))
+        }
         sprites.forEachIndexed { i, a -> sprites.drop(i + 1).forEach { b -> assertFalse(a.sameAs(b)) } }
     }
 

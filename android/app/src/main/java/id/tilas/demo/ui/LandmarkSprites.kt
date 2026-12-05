@@ -27,7 +27,7 @@ import id.tilas.demo.Landmark
 
 /**
  * Per-landmark pixel sprites from content/sprites/landmarks/<id>.png (drawn by scripts/draw_landmark_sprites.py),
- * falling back to the category grid. Decoded once per process; the bitmaps are small (≤ 42×38) and never recycled.
+ * falling back to the category grid. Decoded once per process; the bitmaps are small (≤ 42×38; the InfinITS sign is 64 wide) and never recycled.
  */
 object LandmarkSprites {
     private val cache = HashMap<String, Bitmap>()
