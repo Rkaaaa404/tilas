@@ -134,7 +134,7 @@ fun HomeScreen(
         }
     }
     var welcomed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    if (!welcomed && state.encounters.isEmpty()) Welcome(total) { welcomed = true }
+    if (!welcomed && state.encounters.isEmpty()) HowToPlay(total) { welcomed = true }
     if (rationale) AlertDialog(onDismissRequest = { rationale = false }, title = { Text("Lokasi untuk kedatangan") },
         text = { Text("Lokasi presisi mengukur jarakmu ke landmark. Pembacaan berhenti saat app ditinggalkan dan tidak dikirim ke server. Tanpa lokasi, kamu tetap bisa melihat peta dan Album.") },
         confirmButton = { TextButton(onClick = { rationale = false; launcher.launch(request) }) { Text("Lanjutkan") } },
@@ -202,7 +202,7 @@ private fun LandmarkSheet(
             Text("Titik perkiraan dari OpenStreetMap · cek kondisi sekitar", fontSize = 11.sp, color = Ink.copy(alpha = .75f))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!granted) PostalAction("Aktifkan lokasi", Modifier.weight(1f), action = askLocation)
-                else OutlinedButton(onClick = onFocus, Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp)) { Text("Pusatkan peta") }
+                else OutlinedButton(onClick = onFocus, Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp)) { Text("Lihat di peta") }
                 if (debugTools) Button(onClick = onTeleport, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Ink)) { Text("Teleport · debug") }
             }
@@ -249,24 +249,6 @@ private fun LandmarkSheet(
             "check" -> { drawLine(color, Offset(w * .18f, h * .52f), Offset(w * .42f, h * .76f), s * 1.4f); drawLine(color, Offset(w * .42f, h * .76f), Offset(w * .84f, h * .26f), s * 1.4f) }
             "close" -> { drawLine(color, Offset(w * .2f, h * .2f), Offset(w * .8f, h * .8f), s * 1.2f); drawLine(color, Offset(w * .8f, h * .2f), Offset(w * .2f, h * .8f), s * 1.2f) }
             "search" -> { drawCircle(color, w * .26f, Offset(w * .42f, h * .42f), style = Stroke(s)); drawLine(color, Offset(w * .62f, h * .62f), Offset(w * .88f, h * .88f), s * 1.3f) }
-        }
-    }
-}
-
-/** First launch: the courtyard, the premise, one button. */
-@Composable private fun Welcome(total: Int, onStart: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Ink.copy(alpha = .55f)).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { }, contentAlignment = Alignment.Center) {
-        PaperCard(Modifier.padding(24.dp)) {
-            AirmailStripe(Modifier.fillMaxWidth().height(7.dp))
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                androidx.compose.foundation.Image(androidx.compose.ui.graphics.ImageBitmap.imageResource(id.tilas.demo.R.drawable.postal_courtyard), "Ilustrasi pixel art kantor pos dan Burung Pos",
-                    Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(8.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                    filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
-                Text("Halimun menelan kota.", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Ink)
-                Text("Jadilah Lelana. Datangi landmark Surabaya, dengarkan ceritanya, lalu tangkap dalam kartu pos untuk menyibak kabut kecamatannya.", color = Ink, fontSize = 15.sp)
-                PostalAction("Mulai menjelajah", action = onStart)
-                Text("$total landmark · titik dari OpenStreetMap, belum disurvei", fontSize = 11.sp, color = Green)
-            }
         }
     }
 }

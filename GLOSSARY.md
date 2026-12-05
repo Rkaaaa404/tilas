@@ -79,7 +79,20 @@ Lihat [docs/design/exploration-and-capture.md](docs/design/exploration-and-captu
 
 ---
 
-## 6. Istilah Lama yang Sudah Ditinggalkan (Jangan Dipakai Lagi)
+## 6. Label UI untuk Pemain Baru
+
+Istilah dunia tetap dipakai di cerita dan dialog (selalu disertai penjelasan, mis. "Halimun, kabut lupa yang menutupi kota"). Tombol dan label memakai kata sehari-hari:
+
+| Istilah dunia / kode | Label UI |
+| :--- | :--- |
+| Halimun tersibak | **Kabut terangkat!** · Kec. X terbuka di peta |
+| Jalur `aksara` / `pilar` / `arus` / `tepian` | **Foto tulisan / papan nama**, **Foto tiang atau pilar**, **Foto pola lengkung**, **Foto garis pertemuan** |
+| Fase Dialog · Amati · Tera Cap · Tangkap | **Ngobrol · Foto · Kocok cap · Kartu** |
+| Potret jejak / gunakan sketsa | **Ambil foto** / **Pakai sketsa saja** |
+| Tera cap & tangkap | **Cap & simpan kartu** |
+| Pengaturan (`AppSettings`) | Suara, Animasi (`motionOn()`), Getaran, Cara bermain (`HowToPlay`), Kredit & sumber, Reset progres |
+
+## 7. Istilah Lama yang Sudah Ditinggalkan (Jangan Dipakai Lagi)
 
 | Istilah Lama (Usang) | Digantikan Oleh | Alasan Perubahan |
 |---|---|---|

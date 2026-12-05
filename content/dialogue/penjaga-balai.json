@@ -24,14 +24,14 @@
   "d": {
    "speaker": "penjaga",
    "portrait": "hopeful",
-   "text": "Mau menyimpan apa dari sini?",
+   "text": "Mau memotret apa dari sini?",
    "choices": [
     {
-     "label": "Simpan kata · jalur Aksara",
+     "label": "Foto tulisan",
      "next": "p1"
     },
     {
-     "label": "Simpan bentuk · jalur Pilar",
+     "label": "Foto tiang atau pilar",
      "next": "p2"
     }
    ]

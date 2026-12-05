@@ -16,7 +16,7 @@
       "prompts": [
         {
           "id": "aksara",
-          "label": "Simpan kata",
+          "label": "Foto tulisan",
           "stamp": "Aksara",
           "instruction": "Potret tulisan publik pada penanda, cukup dekat agar hurufnya terbaca.",
           "observation": "Pada sketsa, saya menemukan kata SURABAYA pada sebuah papan.",
@@ -24,7 +24,7 @@
         },
         {
           "id": "pilar",
-          "label": "Simpan bentuk",
+          "label": "Foto tiang atau pilar",
           "stamp": "Pilar",
           "instruction": "Potret garis tegak: tiang, pilar, atau siluet monumen, dengan kamera lurus.",
           "observation": "Pada sketsa, saya menemukan garis tegak pada siluet monumen.",
@@ -45,7 +45,7 @@
       "prompts": [
         {
           "id": "arus",
-          "label": "Simpan arus",
+          "label": "Foto pola lengkung",
           "stamp": "Arus",
           "instruction": "Potret pola lengkung: riak, ukiran, atau taman melingkar. Jangan mendekati air untuk mengambil foto.",
           "observation": "Pada sketsa, saya menemukan garis lengkung yang mengikuti arus.",
@@ -53,7 +53,7 @@
         },
         {
           "id": "tepian",
-          "label": "Simpan tepian",
+          "label": "Foto garis pertemuan",
           "stamp": "Tepian",
           "instruction": "Potret garis batas dua permukaan, misalnya batu dan rumput.",
           "observation": "Pada sketsa, saya menemukan batas antara dua permukaan.",
@@ -75,7 +75,7 @@
       "prompts": [
         {
           "id": "aksara",
-          "label": "Simpan nama",
+          "label": "Foto papan nama",
           "stamp": "Aksara",
           "instruction": "Cari tulisan publik: papan nama, penanda, atau petunjuk arah. Potret cukup dekat agar hurufnya terbaca.",
           "observation": "Pada sketsa, saya menemukan nama tempat pada sebuah papan.",
@@ -83,7 +83,7 @@
         },
         {
           "id": "tepian",
-          "label": "Simpan batas",
+          "label": "Foto garis pertemuan",
           "stamp": "Tepian",
           "instruction": "Cari garis pertemuan dua permukaan: rumput dan jalan setapak, air dan tanggul, lantai dan dinding. Potret satu garis batas yang panjang.",
           "observation": "Pada sketsa, saya menemukan batas tempat dua permukaan bertemu.",

@@ -108,8 +108,8 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, capturedIds: Set
     Box(Modifier.fillMaxSize().background(Cream)) {
         Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             PixelStandee(l, true, Modifier.size(110.dp, 136.dp).graphicsLayer { scaleX = .8f + .2f * t.value; scaleY = .8f + .2f * t.value })
-            Text("Halimun tersibak!", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Ink, textAlign = TextAlign.Center)
-            Text("Kec. $kecamatan mulai pulih", fontSize = 15.sp, color = Green)
+            Text("Kabut terangkat!", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Ink, textAlign = TextAlign.Center)
+            Text("Kec. $kecamatan terbuka di peta", fontSize = 15.sp, color = Green)
         }
         // Two vellum halves with a torn edge slide apart.
         Canvas(Modifier.fillMaxSize()) {

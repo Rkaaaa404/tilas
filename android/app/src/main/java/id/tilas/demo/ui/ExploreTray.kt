@@ -45,7 +45,7 @@ val TRAY_CARD_HEIGHT = 76.dp
                         Column(Modifier.weight(1f)) {
                             Text(landmark.name, maxLines=2, minLines=2, overflow=TextOverflow.Ellipsis,
                                 fontSize=12.sp, fontWeight=FontWeight.Bold, color=Ink)
-                            Text(if(landmark.id in captured) "Tersimpan" else "Temukan jejak",
+                            Text(if(landmark.id in captured) "Tersimpan" else "Belum dikunjungi",
                                 fontSize=10.sp, color=Green)
                         }
                     }
