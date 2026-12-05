@@ -1,6 +1,6 @@
 package id.tilas.demo.ui
 
-import android.animation.ValueAnimator
+import id.tilas.demo.motionOn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -13,7 +13,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 
 /** Short paper arrival; content remains readable and interactive throughout. */
-@Composable fun Modifier.paperEntrance(key: Any, animate: Boolean = ValueAnimator.areAnimatorsEnabled()): Modifier {
+@Composable fun Modifier.paperEntrance(key: Any, animate: Boolean = motionOn()): Modifier {
     val progress = remember(key, animate) { Animatable(if (animate) 0f else 1f) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(key, animate, lifecycle) {

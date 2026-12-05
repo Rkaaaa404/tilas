@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlinx.coroutines.flow.*
@@ -18,19 +20,41 @@ data class GameState(
     val captured: List<CapturedCard> = emptyList(),
     val progress: List<RegionProgress> = emptyList()
 ) {
-    val capturedIds get() = captured.map { it.placeId }.toSet()
-    fun cardFor(placeId: String) = captured.firstOrNull { it.placeId == placeId }
+    // Stored once per state: these are read many times per frame.
+    val capturedIds: Set<String> = captured.mapTo(HashSet()) { it.placeId }
+    private val byPlace = captured.associateBy { it.placeId }
+    fun cardFor(placeId: String) = byPlace[placeId]
 }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val db = TilasDatabase.open(application)
-    val content = DemoContent.load(application)
-    private val repo = GameRepository(db, content)
+    /** Content parsing and validation run off the main thread; the UI shows the loading desk until [GameState.loaded]. */
+    private val setup = viewModelScope.async(Dispatchers.Default) {
+        DemoContent.load(application).let { it to GameRepository(db, it) }
+    }
+    @Volatile private var loadedContent: DemoContent? = null
+    /** Safe to read once [state] reports loaded. */
+    val content: DemoContent get() = checkNotNull(loadedContent) { "Konten belum dimuat" }
+    private suspend fun repo() = setup.await().second
 
-    val state = combine(repo.encounters, repo.captured) { e, c ->
-        GameState(true, e.associateBy { it.placeId }, c,
-            Progress.of(content.regions, content.catalog, c.associate { it.placeId to it.card.stampVariant }))
+    val state = flow {
+        val (content, repo) = setup.await()
+        loadedContent = content
+        emitAll(combine(repo.encounters, repo.captured) { e, c ->
+            GameState(true, e.associateBy { it.placeId }, c,
+                Progress.of(content.regions, content.catalog, c.associate { it.placeId to it.card.stampVariant }))
+        })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GameState())
+
+    /** Secret debug tools (Teleport, shake readout), toggled by a triple tap on the map. Demo builds only (ADR-0005). */
+    private val prefs = application.getSharedPreferences("tilas-demo", android.content.Context.MODE_PRIVATE)
+    private val _debugTools = MutableStateFlow(prefs.getBoolean(DEBUG_TOOLS_KEY, BuildConfig.DEBUG_TOOLS_DEFAULT))
+    val debugTools = _debugTools.asStateFlow()
+    fun toggleDebugTools() {
+        val on = !_debugTools.value
+        _debugTools.value = on
+        prefs.edit().putBoolean(DEBUG_TOOLS_KEY, on).apply()
+    }
 
     private val _selected = MutableStateFlow<String?>(null)
     val selected = _selected.asStateFlow()
@@ -75,7 +99,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val g = gate ?: return
         val result = g.update(fix, SystemClock.elapsedRealtime())
         _arrival.value = result
-        if (result.unlocked && state.value.encounters[id]?.phase.let { it == null || it == Phase.MAP.name }) action { repo.arrive(id, result) }
+        if (result.unlocked && state.value.encounters[id]?.phase.let { it == null || it == Phase.MAP.name }) action { repo().arrive(id, result) }
     }
 
     /** Debug Demo only: two fresh mock readings at the landmark centre. Not a live arrival. */
@@ -88,17 +112,39 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             demoClock += 1000
             result = g.update(PositionFix(l.point, 5.0, demoClock, mock = true), demoClock)
         }
-        _arrival.value = result.copy(message = "Teleport Demo · kedatangan disimulasikan")
-        repo.arrive(id, result)
+        _arrival.value = result.copy(message = "Teleport · kedatangan disimulasikan")
+        repo().arrive(id, result)
     }
 
-    fun openLetter() = action { repo.openLetter(requireNotNull(_selected.value)) }
-    fun choose(path: String) = action { repo.choose(requireNotNull(_selected.value), path) }
-    fun sketch() = action { repo.useSketch(requireNotNull(_selected.value)) }
-    fun roll() = action { repo.roll(requireNotNull(_selected.value)) }
-    fun usePhoto(verdict: PhotoVerdict, file: File) = action { repo.usePhoto(requireNotNull(_selected.value), verdict, file.path) }
+    /**
+     * Evidence gate (ADR-0006): the photo or sketch needs a fresh fix at the landmark. Re-checked every few seconds so a
+     * fix that goes stale locks the buttons again. The secret debug mode skips it, like Teleport skips the walk.
+     */
+    private val clock = flow { while (true) { emit(Unit); delay(5000) } }
+    val evidence = combine(_position, _selected, _debugTools, clock) { fix, id, debug, _ -> evidenceFor(id, fix, debug) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EvidenceStatus(false, "Menunggu lokasi…"))
+    private fun evidenceFor(id: String?, fix: PositionFix?, debug: Boolean): EvidenceStatus {
+        if (id == null) return EvidenceStatus(false, "Belum ada landmark terpilih")
+        if (debug) return EvidenceStatus(true, "Mode debug · lokasi foto tidak diperiksa")
+        val l = content.landmark(id)
+        return EvidenceGate.check(fix, l.point, l.radiusM, SystemClock.elapsedRealtime())
+    }
+    /** Runs [block] with the current fix only when the gate allows it; otherwise shows why. */
+    private fun atPlace(block: suspend (PositionFix?) -> Unit) {
+        val fix = _position.value
+        val gate = evidenceFor(_selected.value, fix, _debugTools.value)
+        if (!gate.allowed) { _error.value = gate.message; return }
+        action { block(fix) }
+    }
+
+    fun openLetter() = action { repo().openLetter(requireNotNull(_selected.value)) }
+    fun choose(path: String) = action { repo().choose(requireNotNull(_selected.value), path) }
+    fun sketch() = atPlace { fix -> repo().useSketch(requireNotNull(_selected.value), fix) }
+    fun roll() = action { repo().roll(requireNotNull(_selected.value)) }
+    fun usePhoto(verdict: PhotoVerdict, file: File) = atPlace { fix -> repo().usePhoto(requireNotNull(_selected.value), verdict, file.path, fix) }
     fun resolve() = action {
         val id = requireNotNull(_selected.value)
+        val repo = repo()
         val card = repo.resolve(id)
         if (card.imagePath != null) return@action
         // The card is already saved; a failed render only falls back to the on-screen sketch art.
@@ -107,7 +153,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             repo.attachImage(card.id, path)
         } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w("TilasCard", "card image not rendered", e) }
     }
-    fun saveNote(cardId: String, raw: String) { viewModelScope.launch { repo.saveNote(cardId, raw) } }
+    fun saveNote(cardId: String, raw: String) { viewModelScope.launch { repo().saveNote(cardId, raw) } }
+    /** Reset progres (Pengaturan): every card and letter is removed, the fog returns, and the guide shows again. */
+    fun resetProgress() = action {
+        repo().reset()
+        withContext(Dispatchers.IO) { EvidenceFiles.clearAll(getApplication()) }
+        _selected.value = null
+        AppSettings.setGuideSeen(false)
+    }
     fun clearError() { _error.value = null }
     override fun onCleared() { db.close() }
+    private companion object { const val DEBUG_TOOLS_KEY = "debugTools" }
 }

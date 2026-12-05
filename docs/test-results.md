@@ -170,3 +170,18 @@ Catatan:
 - Android CI `47268187251` passed build, unit tests, lint and instrumentation compilation. Backend `47268186941` passed.
 - API 35 emulator `47268183224`: OK (40 tests). New checks cover paper arrival remaining clickable, settling to rest, and disabled-motion stability; existing greeting/persistence tests also passed.
 - Motion remains presentation-only. Physical phone performance and subjective visual acceptance are still pending; no video or physical-device validation is claimed.
+
+## 2026-12-05 — Pusatkan, ukuran pin, tanpa teks Demo, Pengaturan, gerbang bukti (ADR-0006)
+
+- `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest`: lulus (termasuk `EvidenceGateTest` baru).
+- HP fisik (model 25069PTEBG, `goya`): APK debug dipasang di atas data lama. Migrasi Room v4→v5 berjalan; progres 1/44 tetap ada. Panduan 3 langkah muncul, tombol Pusatkan menganimasikan kamera sampai zoom 18 dengan Burung Pos di tengah (GPS ±5 m), layar Pengaturan terbuka dari tombol roda gigi.
+- `scripts/device_acceptance.sh` di HP yang sama: `OK (39 tests)` (termasuk migrasi 4→5, panduan, label baru, ketuk-untuk-lewati di animasi surat). Catatan: di Git Bash, langkah `adb pull /sdcard/...` perlu `MSYS_NO_PATHCONV=1`.
+- Belum diuji di HP: berjalan keluar/masuk radius untuk gerbang bukti, toggle Getaran saat kocok, Reset progres.
+
+## 2026-12-05 — PR #8 digabung dengan main (setelah PR #9)
+
+- Konflik `Paper.kt`, `PostalUi.kt`, `test-results.md` diselesaikan: efek tekan versi PR #8 dipakai, label langkah baru dari PR #9 tetap dengan animasi warna dari PR #8.
+- Dua `paperPress` (di `Paper.kt` dan `PaperPress.kt`) disatukan ke versi PR #8; `paperEntrance` dan `paperPress` kini memakai `motionOn()` agar toggle Animasi di Pengaturan juga mematikannya.
+- `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest`: lulus. Backend: 41 passed.
+- HP fisik (model 25069PTEBG, `goya`), `scripts/device_acceptance.sh`: `OK (42 tests)`, termasuk tes gerak kertas dan tombol dari PR #8.
+- Belum dinilai di HP: rasa animasi secara subjektif.

@@ -80,7 +80,7 @@ Sheet 96×32 (tiga frame 32×32), alpha cutout, baseline 30, filter nearest. Man
 
 Kosong sampai survei. Divalidasi oleh `SurveyCatalog` (batas kota, metadata survei, alias tidak ambigu) sebelum titik boleh terbit.
 
-## Progres lokal (Room v4, sudah berjalan)
+## Progres lokal (Room v5, sudah berjalan)
 
 Skema diekspor di `android/app/schemas`. Database Demo: `tilas-demo.db`, hanya untuk build debug.
 
@@ -94,6 +94,7 @@ Skema diekspor di `android/app/schemas`. Database Demo: `tilas-demo.db`, hanya u
 - `stampVariant`, `evidenceKind`, `observation`, `createdAt` (epoch ms)
 - v3: `imagePath` (kartu JPEG ≤50 KB di `filesDir/cards`), `archiveState` (`NONE` \| `PENDING` \| `SHARED` \| `DECLINED`, default `NONE`), `archiveId`
 - v4: `note` (TEXT, null = tanpa catatan): catatan pemain di sisi belakang kartu, dirapikan `CardNote.clean` (satu baris, ≤140 karakter, kosong menghapus)
+- v5: `encounters.evidenceLat`, `evidenceLon`, `evidenceAccuracyM` (REAL, null untuk data lama atau mode debug tanpa lokasi): titik GPS saat foto/sketsa diambil, diizinkan oleh `EvidenceGate` ([ADR-0006](adr/0006-evidence-at-location.md))
 
 "Tertangkap" berarti ada kartu untuk `placeId` (`GameDao.observeCaptured`). Progres kecamatan dan kabut dihitung oleh `Progress.of`, tanpa kolom status.
 

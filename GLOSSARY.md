@@ -23,8 +23,10 @@ Dokumen ini adalah **Single Source of Truth (SSOT)** untuk kosakata domain perma
 |---|---|---|
 | **Titik / Pos Tujuan** | `Landmark` (Demo), `SurveyPlace` (live), `GeoPoint` | Lokasi fisik di dunia nyata (dari OpenStreetMap & survei lapangan) tempat sebuah surat dapat dibuka. |
 | **Katalog Live** | `SurveyCatalog` (`content/places/surabaya-live.json`) | Daftar titik lokasi nyata di dalam batas administratif Kota Surabaya (termasuk area kampus ITS Sukolilo) yang telah lulus validasi survei lapangan (`publishedLive = true`). |
-| **Mode Demo** | `mode = "demo"` (`content/fixtures/surabaya-demo-v2.json`, `content/places/surabaya-landmarks.json`), Teleport debug | Mode berlabel *Demo* dengan hasil lokal (khusus build debug di `tilas-demo.db`, sesuai [ADR-0001](docs/adr/0001-debug-demo-and-live-boundary.md)) untuk pengujian dan presentasi di dalam ruangan. |
+| **Mode Demo** | `mode = "demo"` (`content/fixtures/surabaya-demo-v2.json`, `content/places/surabaya-landmarks.json`), Teleport debug | Mode berlabel *Demo* dengan hasil lokal (khusus build `debug` dan `demo` (`BuildConfig.DEMO`) di `tilas-demo.db`, sesuai [ADR-0001](docs/adr/0001-debug-demo-and-live-boundary.md) dan [ADR-0005](docs/adr/0005-optimized-demo-build.md)) untuk pengujian dan presentasi di dalam ruangan. |
+| **Mode debug** | `GameViewModel.debugTools`, `DebugToggleTarget`, `BuildConfig.DEBUG_TOOLS_DEFAULT` | Alat debug Demo yang tersembunyi (Teleport, pembacaan sensor goyang). Ketuk tiga kali area kosong di tengah atas peta untuk menyalakan/mematikan; aktif bawaan di build `debug`, tersembunyi di build `demo`. Tidak ada di build live. |
 | **Pencocokan Nama / Alias** | `AliasMatcher.normalize()`, `AliasMatcher.match()` | Fungsi murni yang menormalisasi nama jalan/monumen OSM (menghapus tanda baca, awalan *Jalan/Jl./Monumen*, gelar) dan mencocokkannya dengan daftar alias titik tanpa ambiguitas. |
+| **Gerbang Bukti** | `EvidenceGate`, `EvidenceStatus` | Foto atau sketsa hanya bisa diambil dengan bacaan GPS segar (≤30 detik, akurasi ≤25 m) dalam radius + akurasi. Lokasinya disimpan di kartu ([ADR-0006](docs/adr/0006-evidence-at-location.md)). UI: "Kembali ke dekat lokasi untuk memotret". |
 | **Gerbang Kedatangan (Geofence)** | `ArrivalGate`, `PositionFix`, `ArrivalStatus` | Aturan pembuka surat di foreground: membutuhkan **2 pembacaan GPS segar berurutan** di dalam radius titik (`radiusM`, default `50 m`) dengan akurasi `≤ 25 m`. |
 
 ---
@@ -78,7 +80,20 @@ Lihat [docs/design/exploration-and-capture.md](docs/design/exploration-and-captu
 
 ---
 
-## 6. Istilah Lama yang Sudah Ditinggalkan (Jangan Dipakai Lagi)
+## 6. Label UI untuk Pemain Baru
+
+Istilah dunia tetap dipakai di cerita dan dialog (selalu disertai penjelasan, mis. "Halimun, kabut lupa yang menutupi kota"). Tombol dan label memakai kata sehari-hari:
+
+| Istilah dunia / kode | Label UI |
+| :--- | :--- |
+| Halimun tersibak | **Kabut terangkat!** · Kec. X terbuka di peta |
+| Jalur `aksara` / `pilar` / `arus` / `tepian` | **Foto tulisan / papan nama**, **Foto tiang atau pilar**, **Foto pola lengkung**, **Foto garis pertemuan** |
+| Fase Dialog · Amati · Tera Cap · Tangkap | **Ngobrol · Foto · Kocok cap · Kartu** |
+| Potret jejak / gunakan sketsa | **Ambil foto** / **Pakai sketsa saja** |
+| Tera cap & tangkap | **Cap & simpan kartu** |
+| Pengaturan (`AppSettings`) | Suara, Animasi (`motionOn()`), Getaran, Cara bermain (`HowToPlay`), Kredit & sumber, Reset progres |
+
+## 7. Istilah Lama yang Sudah Ditinggalkan (Jangan Dipakai Lagi)
 
 | Istilah Lama (Usang) | Digantikan Oleh | Alasan Perubahan |
 |---|---|---|

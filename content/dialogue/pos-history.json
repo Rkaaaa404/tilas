@@ -6,7 +6,7 @@
   "a": {
    "speaker": "burung-pos",
    "portrait": "idle",
-   "text": "Kita sampai di {place}! Tapi lihat… Halimun menutupi sudut ini sampai abu-abu.",
+   "text": "Kita sampai di {place}! Tapi lihat… Halimun, kabut lupa yang menutupi kota, membuat sudut ini abu-abu.",
    "next": "b"
   },
   "b": {
@@ -18,14 +18,14 @@
   "c": {
    "speaker": "burung-pos",
    "portrait": "happy",
-   "text": "Ayo isi lagi dengan satu jejak yang benar-benar ada di sini. Mau simpan kata, atau bentuk?",
+   "text": "Ayo isi lagi dengan satu jejak yang benar-benar ada di sini. Mau foto tulisan, atau tiang dan pilarnya?",
    "choices": [
     {
-     "label": "Simpan kata · jalur Aksara",
+     "label": "Foto tulisan",
      "next": "aksara"
     },
     {
-     "label": "Simpan bentuk · jalur Pilar",
+     "label": "Foto tiang atau pilar",
      "next": "pilar"
     }
    ]

@@ -15,7 +15,14 @@ import androidx.test.rule.GrantPermissionRule
 class OfflineJourneyTest {
     private val ui = createAndroidComposeRule<MainActivity>()
     private val cleanDatabase = object : ExternalResource() {
-        override fun before() { ApplicationProvider.getApplicationContext<Context>().deleteDatabase(TilasDatabase.DEMO_NAME) }
+        override fun before() {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            context.deleteDatabase(TilasDatabase.DEMO_NAME)
+            // Debug tools back to the build default (on in the debug build).
+            context.getSharedPreferences("tilas-demo", Context.MODE_PRIVATE).edit().clear().commit()
+            // The how-to-play guide shows again, as on a first launch.
+            AppSettings.init(context); AppSettings.setGuideSeen(false)
+        }
     }
     @get:Rule val rules: RuleChain = RuleChain.outerRule(GrantPermissionRule.grant(android.Manifest.permission.CAMERA)).around(cleanDatabase).around(ui)
 
@@ -70,16 +77,16 @@ class OfflineJourneyTest {
         click("Teleport · debug")
         openEnvelope()
         click("Lewati")
-        click("Simpan kata · jalur Aksara")
+        click("Foto tulisan")
         click("Mulai mengamati · Cap Aksara")
-        click("Gunakan sketsa ini")
+        click("Pakai sketsa saja")
         repeat(3) { click("Lempar dadu") }
-        click("Tera cap & tangkap")
+        click("Cap & simpan kartu")
     }
 
     @Test fun captureLandmarkLiftsFogAndSurvivesRecreation() {
         snapshot("01-welcome")
-        click("Mulai menjelajah")
+        click("Lewati panduan")
         snapshot("02-map")
         clickDesc("Album")
         snapshot("05-album-empty")
@@ -93,12 +100,12 @@ class OfflineJourneyTest {
         waitText("Lewati")
         snapshot("04-dialogue")
         click("Lewati")
-        click("Simpan kata · jalur Aksara")
+        click("Foto tulisan")
         click("Mulai mengamati · Cap Aksara")
-        click("Ganti: Simpan bentuk")
-        click("Gunakan sketsa ini")
+        click("Ganti ke: Foto tiang atau pilar")
+        click("Pakai sketsa saja")
         repeat(3) { click("Lempar dadu") }
-        click("Tera cap & tangkap")
+        click("Cap & simpan kartu")
         // Reduced motion skips the transient tear/reveal stages; verify the durable reward in both modes.
         waitText("Putar kartu")
         snapshot("08-capture-inspect")
@@ -117,11 +124,11 @@ class OfflineJourneyTest {
     }
 
     @Test fun sheetOffersLocationAndTeleportWithoutPermission() {
-        click("Mulai menjelajah")
+        click("Lewati panduan")
         openTuguSheet()
         // Either state is valid: the permission may already be granted on the test device.
-        ui.onNode(hasText("Aktifkan lokasi") or hasText("Pusatkan peta")).assertExists()
-        ui.onNodeWithText("Titik Demo · belum disurvei · bukan petunjuk navigasi").assertExists()
+        ui.onNode(hasText("Aktifkan lokasi") or hasText("Lihat di peta")).assertExists()
+        ui.onNodeWithText("Titik perkiraan dari OpenStreetMap · cek kondisi sekitar").assertExists()
         ui.onNodeWithText("Teleport · debug").assertIsEnabled()
         // The sheet no longer tags landmarks with a "Penjaga" chip.
         ui.onNodeWithText("Penjaga").assertDoesNotExist()
@@ -129,8 +136,20 @@ class OfflineJourneyTest {
         ui.onNodeWithText("Teleport · debug").assertDoesNotExist()
     }
 
+    @Test fun tripleTapAtTheTopHidesAndRestoresTheDebugTools() {
+        click("Lewati panduan")
+        openTuguSheet()
+        ui.onNodeWithText("Teleport · debug").assertIsEnabled()
+        ui.onNodeWithTag("debug-toggle").performTouchInput { click(); click(); click() }
+        waitText("Mode debug nonaktif")
+        ui.onNodeWithText("Teleport · debug").assertDoesNotExist()
+        ui.onNodeWithTag("debug-toggle").performTouchInput { click(); click(); click() }
+        waitText("Mode debug aktif")
+        ui.onNodeWithText("Teleport · debug").assertIsEnabled()
+    }
+
     @Test fun envelopeShotIsReviewedBeforeAnythingIsSaved() {
-        click("Mulai menjelajah")
+        click("Lewati panduan")
         openTuguSheet()
         click("Teleport · debug")
         waitText("Terima surat")
@@ -147,21 +166,21 @@ class OfflineJourneyTest {
     }
 
     @Test fun pathChoiceSurvivesRecreation() {
-        click("Mulai menjelajah")
+        click("Lewati panduan")
         openTuguSheet()
         click("Teleport · debug")
         openEnvelope()
         click("Lewati")
-        click("Simpan kata · jalur Aksara")
+        click("Foto tulisan")
         click("Mulai mengamati · Cap Aksara")
         ui.activityRule.scenario.recreate()
         // The open letter survives recreation (saved route + persisted OBSERVE phase and path).
-        click("Gunakan sketsa ini")
+        click("Pakai sketsa saja")
         repeat(3) { click("Lempar dadu") }
         // Back returns to the map with Tugu's sheet still open; it resumes the same letter.
         ui.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         click("Lanjutkan surat")
-        click("Tera cap & tangkap")
+        click("Cap & simpan kartu")
         waitText("Putar kartu")
     }
 }

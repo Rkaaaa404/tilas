@@ -1,6 +1,6 @@
 package id.tilas.demo.ui
 
-import android.animation.ValueAnimator
+import id.tilas.demo.motionOn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.InteractionSource
@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 fun Modifier.paperPress(source: InteractionSource, enabled: Boolean = true): Modifier {
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        if (enabled && pressed && ValueAnimator.areAnimatorsEnabled()) .97f else 1f,
+        if (enabled && pressed && motionOn()) .97f else 1f,
         animationSpec = spring(dampingRatio = 1f, stiffness = 700f), label = "paper press",
     )
     return graphicsLayer { scaleX = scale; scaleY = scale }

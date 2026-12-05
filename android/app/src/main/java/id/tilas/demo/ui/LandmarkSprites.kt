@@ -54,6 +54,20 @@ object LandmarkSprites {
     }
 }
 
+/**
+ * Finished map/standee icons ([landmarkIcon] at scale 3), built once per look and shared by the map pins and every
+ * [PixelStandee]. Never recycled: MapLibre copies the pixels and Compose may still be drawing them.
+ */
+object LandmarkIcons {
+    private val cache = HashMap<String, Bitmap>()
+    fun of(context: Context, l: Landmark, captured: Boolean, fogged: Boolean): Bitmap {
+        val dark = fogged && !captured
+        return synchronized(cache) {
+            cache.getOrPut("${l.id}-$captured-$dark") { landmarkIcon(LandmarkSprites.of(context, l), captured, dark, scale = 3) }
+        }
+    }
+}
+
 /** Silhouette fill for landmarks not yet captured. */
 val Stone = Color(0xFF8E8676)
 
@@ -105,6 +119,6 @@ fun landmarkIcon(sprite: Bitmap, captured: Boolean, fogged: Boolean, scale: Int 
 /** Card and list standee: the same icon as the map pin. [dark] = the kecamatan is still fogged. */
 @Composable fun PixelStandee(l: Landmark, captured: Boolean, modifier: Modifier = Modifier, tilt: Float = 0f, dark: Boolean = false) {
     val context = LocalContext.current
-    val image = remember(l.id, captured, dark) { landmarkIcon(LandmarkSprites.of(context, l), captured, dark, scale = 3).asImageBitmap() }
+    val image = remember(l.id, captured, dark) { LandmarkIcons.of(context, l, captured, dark).asImageBitmap() }
     Image(image, contentDescription = null, modifier = modifier.rotate(tilt), filterQuality = FilterQuality.None)
 }

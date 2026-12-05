@@ -44,7 +44,7 @@ def test_invalid_generation_falls_back_without_changing_outcome(tmp_path,respons
         start=c.post('/encounter/start',json={'encounterId':eid,'placeId':'tugu-pahlawan'},headers=h)
         assert start.status_code==200 and 'Burung pos mematuk' in start.json()['narration']
         observed=c.post('/encounter/observe',json={'encounterId':eid,'path':'pilar','qualityTier':'sketch','detectedSignal':'none'},headers=h)
-        assert observed.json()['comment']=='Pada sketsa Demo, saya menemukan garis tegak pada siluet monumen.'
+        assert observed.json()['comment']=='Pada sketsa, saya menemukan garis tegak pada siluet monumen.'
         assert c.post('/encounter/roll',json={'encounterId':eid},headers=h).json()['roll']==1
         assert c.post('/encounter/resolve',data={'encounterId':eid,'shareToArchive':'false'},headers=h).status_code==200
 

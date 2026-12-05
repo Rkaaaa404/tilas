@@ -6,7 +6,7 @@ import kotlin.random.Random
 
 /** Demo-only local outcomes (ADR-0001). Every action names the landmark it belongs to. */
 class GameRepository(private val db: TilasDatabase, val content: DemoContent, private val rollDice: () -> Int = { Random.nextInt(1, 7) }) {
-    init { check(BuildConfig.DEBUG) { "Local outcomes are only allowed in the debug Demo" } }
+    init { check(BuildConfig.DEMO) { "Local outcomes are only allowed in the Demo build" } }
     private val dao = db.game()
     val encounters = dao.observeEncounters()
     val captured = dao.observeCaptured()
@@ -34,23 +34,23 @@ class GameRepository(private val db: TilasDatabase, val content: DemoContent, pr
         dao.update(e.copy(path = path, phase = Phase.OBSERVE.name))
     }
 
-    suspend fun useSketch(placeId: String) = db.withTransaction {
+    suspend fun useSketch(placeId: String, at: PositionFix? = null) = db.withTransaction {
         val e = encounter(placeId)
         if (e.phase == Phase.STAMP.name) return@withTransaction
         GameRules.requirePhase(e.phase, Phase.OBSERVE)
         content.chapter(e.chapterId).prompt(requireNotNull(e.path))
-        dao.update(e.copy(evidenceKind = "sketch", qualityTier = "sketch", diceBonus = 0, phase = Phase.STAMP.name))
+        dao.update(e.copy(evidenceKind = "sketch", qualityTier = "sketch", diceBonus = 0, phase = Phase.STAMP.name).at(at))
     }
 
     /** Camera evidence. The +1 bonus is a heuristic reward (PhotoVerdict), not proof; the roll stays capped at 6. */
-    suspend fun usePhoto(placeId: String, verdict: PhotoVerdict, photoPath: String) = db.withTransaction {
+    suspend fun usePhoto(placeId: String, verdict: PhotoVerdict, photoPath: String, at: PositionFix? = null) = db.withTransaction {
         val e = encounter(placeId)
         if (e.phase == Phase.STAMP.name) return@withTransaction
         GameRules.requirePhase(e.phase, Phase.OBSERVE)
         require(verdict.tier != PhotoTier.REJECT) { "Foto ditolak tidak bisa dipakai" }
         content.chapter(e.chapterId).prompt(requireNotNull(e.path))
         dao.update(e.copy(evidenceKind = "photo", qualityTier = verdict.tier.name.lowercase(), diceBonus = verdict.diceBonus,
-            photoPath = photoPath, phase = Phase.STAMP.name))
+            photoPath = photoPath, phase = Phase.STAMP.name).at(at))
     }
 
     suspend fun roll(placeId: String): Int = db.withTransaction {
@@ -78,6 +78,12 @@ class GameRepository(private val db: TilasDatabase, val content: DemoContent, pr
 
     /** The card image is rendered after resolve and attached; the card itself never depends on it. */
     suspend fun attachImage(cardId: String, imagePath: String) = dao.setImage(cardId, imagePath)
+
+    /** Reset progres: every Demo card and encounter is removed; the caller deletes the files. */
+    suspend fun reset() = db.withTransaction { dao.clearCards(); dao.clearEncounters() }
+
+    private fun Encounter.at(fix: PositionFix?) = if (fix == null) this
+        else copy(evidenceLat = fix.point.lat, evidenceLon = fix.point.lon, evidenceAccuracyM = fix.accuracyM)
 
     /** Stores the cleaned note ([CardNote.clean]); a blank note removes it. */
     suspend fun saveNote(cardId: String, raw: String) = dao.setNote(cardId, CardNote.clean(raw))

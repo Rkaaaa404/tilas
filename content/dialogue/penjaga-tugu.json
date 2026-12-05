@@ -27,11 +27,11 @@
    "text": "Jejak apa yang mau kau titipkan?",
    "choices": [
     {
-     "label": "Simpan kata · jalur Aksara",
+     "label": "Foto tulisan",
      "next": "p1"
     },
     {
-     "label": "Simpan bentuk · jalur Pilar",
+     "label": "Foto tiang atau pilar",
      "next": "p2"
     }
    ]

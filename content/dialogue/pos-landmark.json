@@ -12,20 +12,20 @@
   "b": {
    "speaker": "burung-pos",
    "portrait": "worried",
-   "text": "Tapi Halimun mulai memudarkan kenangan kecilnya. Suratku untuk tempat ini nyaris kosong.",
+   "text": "Tapi Halimun, kabut lupa yang menutupi kota, mulai memudarkan kenangan kecilnya. Suratku untuk tempat ini nyaris kosong.",
    "next": "c"
   },
   "c": {
    "speaker": "burung-pos",
    "portrait": "happy",
-   "text": "Bantu aku mengisinya. Simpan nama tempat ini, atau garis batas yang membentuknya?",
+   "text": "Bantu aku mengisinya. Foto papan namanya, atau garis tempat dua permukaan bertemu?",
    "choices": [
     {
-     "label": "Simpan nama · jalur Aksara",
+     "label": "Foto papan nama",
      "next": "aksara"
     },
     {
-     "label": "Simpan batas · jalur Tepian",
+     "label": "Foto garis pertemuan",
      "next": "tepian"
     }
    ]

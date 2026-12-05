@@ -31,19 +31,21 @@ val TRAY_CARD_HEIGHT = 76.dp
     Column(modifier.testTag("explore-tray"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         PaperChip(when {
             position == null -> "Pilihan jelajah · lokasi belum tersedia"
-            position.mock -> "Dekat posisi simulasi · Demo"
-            else -> "Dekat posisi terakhir · Demo"
+            position.mock -> "Dekat posisi simulasi"
+            else -> "Terdekat dari posisimu"
         })
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end=4.dp)) {
             items(choices, key = { it.id }) { landmark ->
                 // Fixed size: one- and two-line names give identical cards.
-                PaperCard(Modifier.size(TRAY_CARD_WIDTH, TRAY_CARD_HEIGHT).testTag("tray-card").clickable(role=Role.Button) { onSelect(landmark.id) }) {
+                val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                PaperCard(Modifier.size(TRAY_CARD_WIDTH, TRAY_CARD_HEIGHT).paperPress(press).testTag("tray-card")
+                    .clickable(press, androidx.compose.foundation.LocalIndication.current, role=Role.Button) { onSelect(landmark.id) }) {
                     Row(Modifier.fillMaxSize().padding(10.dp), horizontalArrangement=Arrangement.spacedBy(8.dp), verticalAlignment=Alignment.CenterVertically) {
                         LandmarkGreeting(landmark, landmark.id in captured, Modifier.size(36.dp,48.dp))
                         Column(Modifier.weight(1f)) {
                             Text(landmark.name, maxLines=2, minLines=2, overflow=TextOverflow.Ellipsis,
                                 fontSize=12.sp, fontWeight=FontWeight.Bold, color=Ink)
-                            Text(if(landmark.id in captured) "Tersimpan" else "Temukan jejak",
+                            Text(if(landmark.id in captured) "Tersimpan" else "Belum dikunjungi",
                                 fontSize=10.sp, color=Green)
                         }
                     }
