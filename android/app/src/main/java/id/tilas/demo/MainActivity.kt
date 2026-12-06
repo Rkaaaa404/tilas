@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
@@ -101,6 +102,9 @@ class MainActivity : ComponentActivity() {
             debugTools = debugTools, onToggleDebugTools = vm::toggleDebugTools, onSettings = { route = "settings" })
         AnimatedContent(route, transitionSpec = { routeTransition(initialState, targetState) }, label = "route") { r ->
             val id = selected
+            // Overlay screens are drawn over the map in this Box, and a background alone lets taps through:
+            // without this, tapping the envelope's "AR" label hit the map's settings gear underneath.
+            Box(if (r == "map") Modifier else Modifier.fillMaxSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }) {
             when {
                 r == "envelope" && id != null -> {
                     LaunchedEffect(id) { if (e?.phase == Phase.ARRIVED.name) vm.openLetter() }
@@ -112,7 +116,7 @@ class MainActivity : ComponentActivity() {
                     LetterStage(l, c.regions[l.kecamatanId]!!.name, e.phase, { route = "map" }) {
                         when (e.phase) {
                             Phase.OBSERVE.name -> Observation(c.chapter(e.chapterId), requireNotNull(e.path), busy, evidence, vm::choose, { route = "camera" }, vm::sketch)
-                            Phase.STAMP.name -> StampDesk(e, busy, shakeDebug.takeIf { debugTools }, shakes, addShake, vm::resolve)
+                            Phase.STAMP.name -> StampDesk(e, l, albumNumber(c, l), busy, shakeDebug.takeIf { debugTools }, shakes, addShake, vm::resolve)
                             else -> {}
                         }
                     }
@@ -127,6 +131,7 @@ class MainActivity : ComponentActivity() {
                 r == "settings" -> SettingsScreen(c, busy, onGuide = { guide = true },
                     onReset = { vm.resetProgress(); albumOpen = null; route = "map"; camera = CameraRequest(c.catalog.center, HOME_ZOOM) }) { route = "map" }
                 else -> Spacer(Modifier)
+            }
             }
         }
         error?.let { msg ->

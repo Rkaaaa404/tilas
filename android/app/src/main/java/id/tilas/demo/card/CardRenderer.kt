@@ -17,7 +17,7 @@ sealed interface CardEvidence {
 }
 
 /** B-owned S3. Call after a successful roll. Returns a new opaque JPEG, never source EXIF. */
-fun renderCard(evidence: CardEvidence, placeName: String, path: String, stampVariant: String): ByteArray {
+fun renderCard(evidence: CardEvidence, placeName: String, path: String, stampVariant: String, stamp: StampFace = StampFace(null, "", "")): ByteArray {
     require(path in GameRules.PATHS)
     require(stampVariant in GameRules.VARIANTS)
     require(placeName.isNotBlank())
@@ -86,10 +86,10 @@ fun renderCard(evidence: CardEvidence, placeName: String, path: String, stampVar
         canvas.drawText(placeName.take(count), 12f, 158f, paint)
         paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         paint.textSize = 9f
-        canvas.drawText("${path.uppercase()} / $stampVariant", 12f, 174f, paint)
+        canvas.drawText("${path.uppercase()} / ${GameRules.tier(stampVariant)}", 12f, 174f, paint)
         paint.textSize = 8f
         canvas.drawText("TILAS · KANTOR POS HALIMUN", 12f, 190f, paint)
-        drawPostalStamp(canvas,android.graphics.RectF(252f,142f,300f,190f),path,stampVariant)
+        drawPostalStamp(canvas, android.graphics.RectF(254f, 141f, 302f, 196f), stampVariant, stamp)
         for (quality in listOf(90, 75, 60, 40)) {
             val bytes = ByteArrayOutputStream().use { stream ->
                 check(bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream))

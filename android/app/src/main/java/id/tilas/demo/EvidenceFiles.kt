@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Matrix
 import id.tilas.demo.card.CardEvidence
+import id.tilas.demo.card.StampFace
 import id.tilas.demo.card.renderCard
 import id.tilas.demo.ui.observationResource
 import java.io.File
@@ -43,16 +44,22 @@ object EvidenceFiles {
     /** Reset progres: removes every saved photo and rendered card. */
     fun clearAll(context: Context) { listOf("photos", "cards").forEach { File(context.filesDir, it).deleteRecursively() } }
 
-    /** Renders the final card (≤50 KB JPEG) and deletes the observation photo it was made from. */
-    fun renderCardImage(context: Context, e: Encounter, card: Postcard, placeName: String): String {
+    /** The clean photo shown on the card in the app (EXIF-free, kept on the phone only); the archive JPEG is separate. */
+    fun cardPhoto(context: Context, cardId: String) = File(context.filesDir, "cards/$cardId-photo.jpg")
+
+    /**
+     * Renders the watermarked archive card (≤50 KB JPEG, the only image ever uploaded) and keeps the observation
+     * photo it was made from as the card's clean photo ([cardPhoto]).
+     */
+    fun renderCardImage(context: Context, e: Encounter, card: Postcard, placeName: String, stamp: StampFace): String {
         val photo = e.photoPath?.let(::File)?.takeIf { card.evidenceKind == "photo" && it.exists() }
         val source = if (photo != null) BitmapFactory.decodeFile(photo.path) else BitmapFactory.decodeResource(context.resources, observationResource(card.path))
         val bytes = try {
-            renderCard(if (photo != null) CardEvidence.Photo(source) else CardEvidence.IllustratedSketch(source), placeName, card.path, card.stampVariant)
+            renderCard(if (photo != null) CardEvidence.Photo(source) else CardEvidence.IllustratedSketch(source), placeName, card.path, card.stampVariant, stamp)
         } finally { source.recycle() }
         val out = File(context.filesDir, "cards/${card.id}.jpg").apply { parentFile?.mkdirs() }
         out.writeBytes(bytes)
-        photo?.delete()
+        photo?.let { kept -> cardPhoto(context, card.id).let { if (!kept.renameTo(it)) { kept.copyTo(it, overwrite = true); kept.delete() } } }
         return out.path
     }
 }

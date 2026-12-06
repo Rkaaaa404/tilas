@@ -116,7 +116,7 @@ fun landmarkIcon(sprite: Bitmap, captured: Boolean, fogged: Boolean, scale: Int 
     }
 }
 
-/** Card and list standee: the same icon as the map pin. [dark] = the kecamatan is still fogged. */
+/** Card and list standee: the same icon as the map pin. [dark] = draw it as a silhouette unless [captured]. */
 @Composable fun PixelStandee(l: Landmark, captured: Boolean, modifier: Modifier = Modifier, tilt: Float = 0f, dark: Boolean = false) {
     val context = LocalContext.current
     val image = remember(l.id, captured, dark) { LandmarkIcons.of(context, l, captured, dark).asImageBitmap() }

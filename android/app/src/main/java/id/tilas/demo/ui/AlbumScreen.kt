@@ -28,6 +28,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.floor
+import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -177,21 +185,53 @@ fun albumNumber(content: DemoContent, l: Landmark) = "#%02d".format(content.cata
         .padding(horizontal = 7.dp, vertical = 2.dp), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ink)
 }
 
+/** One motif repeat as paths in whole device pixels: full-ink cells and half-ink ('o') cells. */
+private class MotifTile(val ink: Path, val half: Path, val size: Size)
+
+private fun motifTile(tile: List<String>, px: Float): MotifTile {
+    val ink = Path(); val half = Path()
+    tile.forEachIndexed { y, row ->
+        row.forEachIndexed { x, c ->
+            val cell = Rect(x * px, y * px, (x + 1) * px, (y + 1) * px)
+            if (c == '#') ink.addRect(cell) else if (c == 'o') half.addRect(cell)
+        }
+    }
+    return MotifTile(ink, half, Size(tile[0].length * px, tile.size * px))
+}
+
+/** Repeats [t] from [fromX] rightwards in staggered rows, snapped to whole pixels so the pixel art stays crisp. */
+private fun DrawScope.drawMotif(t: MotifTile, color: Color, fromX: Float, gap: Float) {
+    var row = 0
+    var y = -t.size.height
+    while (y < size.height) {
+        var x = fromX - t.size.width + (row % 2) * (t.size.width + gap) / 2
+        while (x < size.width) {
+            translate(floor(x), floor(y)) { drawPath(t.ink, color); drawPath(t.half, color, alpha = .5f) }
+            x += t.size.width + gap
+        }
+        y += t.size.height + gap; row++
+    }
+}
+
 @Composable private fun RegionCard(p: RegionProgress, capturedIds: Set<String>, onClick: () -> Unit) {
     val fog = p.fogged
     val shape = RoundedCornerShape(14.dp)
     val bg = if (fog) FogInk else Color.White
-    val panel = if (fog) Color(0xFF2C3B44) else Color(0xFFF2E6CB)
+    val motif = RegionMotif.of(p.region.id)
+    val accent = Color(motif.accent)
+    val panel = if (fog) Color(0xFF2C3B44) else lerp(Color(0xFFF2E6CB), accent, .10f)
+    val ink = if (fog) Color(0xFF4A5D68) else lerp(Color(0xFFF2E6CB), accent, .32f)
+    val density = LocalDensity.current
+    val tile = remember(motif, density) { motifTile(motif.tile, with(density) { 1.5.dp.toPx() }.roundToInt().coerceAtLeast(1).toFloat()) }
     val text = if (fog) Color(0xFF8FA0A8) else Ink
     Box(Modifier.fillMaxWidth().heightIn(min = 116.dp).paperShadow(shape, if (fog) 4.dp else 3.dp).clip(shape).background(bg)
         .border(1.2.dp, Ink.copy(alpha = if (fog) .6f else .35f), shape).clickable(role = Role.Button, onClick = onClick)) {
-        // Diagonal panel with halftone and the airmail edge.
+        // Diagonal panel with the kecamatan's pixel motif and the airmail edge.
         Canvas(Modifier.matchParentSize()) {
             val x0 = size.width * .46f
             val panelPath = Path().apply { moveTo(x0 + 40.dp.toPx(), 0f); lineTo(size.width, 0f); lineTo(size.width, size.height); lineTo(x0, size.height); close() }
             drawPath(panelPath, panel)
-            var y = 8.dp.toPx()
-            while (y < size.height) { var x = x0 + 60.dp.toPx(); while (x < size.width) { drawCircle(if (fog) Color(0xFF4A5D68) else Color(0xFFE3D3AE), 1.3.dp.toPx(), Offset(x, y)); x += 12.dp.toPx() }; y += 10.dp.toPx() }
+            clipPath(panelPath) { drawMotif(tile, ink, x0, 5.dp.toPx()) }
             if (!fog) {
                 val band = 10.dp.toPx(); val n = (size.height / band).toInt() + 1
                 for (i in 0 until n) {
@@ -202,7 +242,7 @@ fun albumNumber(content: DemoContent, l: Landmark) = "#%02d".format(content.cata
         }
         Row(Modifier.align(Alignment.CenterEnd).padding(end = 10.dp), horizontalArrangement = Arrangement.spacedBy((-14).dp)) {
             p.landmarks.take(3).forEachIndexed { i, l ->
-                PixelStandee(l, l.id in capturedIds, Modifier.padding(top = if (i % 2 == 1) 22.dp else 0.dp).size(56.dp, 68.dp), tilt = if (i % 2 == 1) 5f else -4f, dark = fog)
+                PixelStandee(l, l.id in capturedIds, Modifier.padding(top = if (i % 2 == 1) 22.dp else 0.dp).size(56.dp, 68.dp), tilt = if (i % 2 == 1) 5f else -4f, dark = true)
             }
         }
         Column(Modifier.padding(16.dp).fillMaxWidth(.52f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
