@@ -135,7 +135,7 @@ fun HomeScreen(
         }
     }
     val guideSeen by AppSettings.guideSeen.collectAsStateWithLifecycle()
-    if (!guideSeen && showSuggestions) HowToPlay(total) { AppSettings.setGuideSeen(true) }
+    if (!guideSeen && showSuggestions) HowToPlay(content) { AppSettings.setGuideSeen(true) }
     if (rationale) AlertDialog(onDismissRequest = { rationale = false }, title = { Text("Lokasi untuk kedatangan") },
         text = { Text("Lokasi presisi mengukur jarakmu ke landmark. Pembacaan berhenti saat app ditinggalkan dan tidak dikirim ke server. Tanpa lokasi, kamu tetap bisa melihat peta dan Album.") },
         confirmButton = { TextButton(onClick = { rationale = false; launcher.launch(request) }) { Text("Lanjutkan") } },

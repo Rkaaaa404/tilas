@@ -24,6 +24,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -184,15 +189,41 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, capturedIds: Set
 }
 
 @Composable private fun Inspect(content: DemoContent, captured: CapturedCard, l: Landmark, onNote: (String) -> Unit, onAlbum: () -> Unit, onExplore: () -> Unit) {
+    var sending by remember(l.id) { mutableStateOf(false) }
+    var delivered by remember(l.id) { mutableStateOf(false) }
+    val flight = remember { Animatable(0f) }
+    var cardCenter by remember { mutableStateOf<Offset?>(null) }
+    var albumCenter by remember { mutableStateOf<Offset?>(null) }
+    val openAlbum by rememberUpdatedState(onAlbum)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(sending, lifecycle) {
+        if (sending) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            flight.animateTo(1f, tween(500, easing = FastOutSlowInEasing))
+            if (!delivered) { delivered = true; openAlbum() }
+        }
+    }
     Column(Modifier.fillMaxSize().background(Ink).statusBarsPadding().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Putar kartu", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = Cream)
         Text("Seret ke mana saja · lepas = menetap di sisi terdekat", color = Cream.copy(alpha = .7f), fontSize = 13.sp)
-        CardInspector(content, captured, l, Modifier.weight(1f))
-        NoteButton(captured.card, onNote)
+        Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { cardCenter = it.boundsInRoot().center }) {
+            CardInspector(content, captured, l, Modifier.fillMaxSize().graphicsLayer {
+                val p = flight.value
+                val delta = (albumCenter ?: Offset.Zero) - (cardCenter ?: Offset.Zero)
+                translationX = delta.x * p
+                translationY = delta.y * p
+                scaleX = 1f - .92f * p; scaleY = scaleX
+                alpha = 1f - p * p
+                rotationZ = -8f * sin(p * Math.PI.toFloat())
+            })
+        }
+        NoteButton(captured.card, onNote, enabled = !sending)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PostalAction("Lihat di Album", Modifier.weight(1f), action = onAlbum)
-            PostalAction("Lanjut jelajah", Modifier.weight(1f), color = Gold, action = onExplore)
+            PostalAction("Lihat di Album", Modifier.weight(1f)
+                .onGloballyPositioned { albumCenter = it.boundsInRoot().center }, enabled = !sending, action = {
+                    if (motionOn() && cardCenter != null && albumCenter != null) sending = true else onAlbum()
+                })
+            PostalAction("Lanjut jelajah", Modifier.weight(1f), enabled = !sending, color = Gold, action = onExplore)
         }
     }
 }
@@ -318,9 +349,9 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
 private fun cardDate(ms: Long): String = java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale("id", "ID")).format(java.util.Date(ms))
 
 /** "Tulis catatan" opens a small dialog; saving writes the cleaned note to the card (blank clears it). */
-@Composable fun NoteButton(card: Postcard, onSave: (String) -> Unit, modifier: Modifier = Modifier) {
+@Composable fun NoteButton(card: Postcard, onSave: (String) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     var open by remember { mutableStateOf(false) }
-    androidx.compose.material3.OutlinedButton({ open = true }, modifier.heightIn(min = 48.dp)) {
+    androidx.compose.material3.OutlinedButton({ open = true }, modifier.heightIn(min = 48.dp), enabled = enabled) {
         Text(if (card.note == null) "✎ Tulis catatan" else "✎ Ubah catatan", color = Cream)
     }
     if (open) {

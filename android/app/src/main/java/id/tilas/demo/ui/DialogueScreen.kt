@@ -69,7 +69,7 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, onPath:
                 "surprised" -> { scaleX = 1.06f; scaleY = 1.1f; translationY = -14.dp.toPx() }
                 "worried" -> { rotationZ = -7f; translationX = -6.dp.toPx() }
             }
-        }, celebrate = node.portrait == "happy")
+        }, celebrate = node.portrait == "happy", reaction = runner.current)
         Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PaperCard(Modifier.fillMaxWidth()) {
                 AirmailStripe(Modifier.fillMaxWidth().height(6.dp))

@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
     var albumOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var camera by remember { mutableStateOf<CameraRequest?>(null) }
     var shakeDebug by remember { mutableStateOf("Sensor belum aktif") }
+    ThemeMusic(allowed = route != "camera" && route != "envelope")
     val e = selected?.let { state.encounters[it] }
 
     // Phase changes drive the route: arriving opens the envelope scene, choosing a path opens the letter, resolving opens the capture.
@@ -138,7 +139,7 @@ class MainActivity : ComponentActivity() {
             Text(msg, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp, start = 16.dp, end = 16.dp)
                 .background(Red, MaterialTheme.shapes.small).clickable { vm.clearError() }.padding(12.dp), color = PaperWhite)
         }
-        if (guide) HowToPlay(c.catalog.landmarks.size) { guide = false }
+        if (guide) HowToPlay(c) { guide = false }
     }
     }
 }

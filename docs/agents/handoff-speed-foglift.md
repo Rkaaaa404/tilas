@@ -52,3 +52,37 @@ Branch: `feat/speed-foglift-motion` (from `main` at `1b33202`). **Not committed 
 ## Approved plan (copy)
 
 Source: `C:\Users\Rayka\.claude\plans\sparkling-bouncing-swan-of-56dcddde-8e38-4214-b294-d6fde2bd82e0.md`. Read it for the reasoning behind each item; the checklist above is the current state.
+
+
+## 2026-12-05 · B: local soundtrack and intro (validated debug slice)
+
+- [x] Fetch + fast-forward pull `origin/main`: already at `91dc155`; local animation edits preserved.
+- [x] Keep the existing pixel postal art; extend HowToPlay with a Burung Pos letter intro, observation illustration, optional three-tap cap practice, back/skip, scroll and saved page.
+- [x] One lifecycle-owned ThemeMusic player, sound setting, audio focus, pause outside RESUMED and during envelope/camera. Two shapes considered: screen-owned players versus app-owned player; app-owned avoids overlapping copies across guide/map/settings.
+- [x] User-supplied MP3 copied to ignored `android/app/src/debug/assets/local-audio/theme.mp3`. Optional local debug asset only; absent asset is silent. Not included in Git, demo or release builds. No redistribution permission is recorded for this recording.
+- [x] Backend: 41 passed.
+- [x] Android assembleDebug + assembleDebugAndroidTest + lintDebug successful; 66 unit tests passed (0 failures/errors), lint 0 errors / 45 warnings.
+- [x] Physical M2101K6G / Android 13: full suite OK (44 tests), including intro practice + recreation and card-flight. Runtime screenshots inspected. Audio dumps show started foreground, paused on Home, no player when Suara off, new started player after Suara on. APK installed without manual data clearing; suite resets Demo fixtures as authorized. Evidence: docs/evidence-playability/theme-intro-phone/. Subjective listening/mix, interruption by phone calls, and outdoor sensors remain unverified.
+- [ ] Commit/push only on explicit request.
+
+
+## 2026-12-05 - B: cinematic tutorial follow-up (pre-sync evidence)
+
+- [x] Fetch/pull origin/main again: already up to date; prior local work preserved.
+- [x] Chosen shape: evolve HowToPlay into a full-screen staged rehearsal. Alternative: a separate cutscene route before the old modal (rejected because skip/back/seen state would have two owners).
+- [x] Postal courtyard backdrop, Burung Pos arrival, fog reveal, landmark selection, observation target, three animated practice stamps, dialogue panel. Practice stays outside Room, GPS and camera. Back/skip, scroll, saved stage and reduced motion retained.
+- [x] Per user's follow-up, supplied track moved to shared content/audio/theme.mp3 with source/hash README. Supersedes the prior local-only choice. Playback tests do not establish license clearance.
+- [x] Pre-sync build/unit/lint passed. Tutorial regression passed on M2101K6G; full suite 42/44, two ExploreTray tests reported no Compose hierarchy after the ADB/screen wake issue. Isolated ExploreTray rerun OK (2 tests); full clean rerun not yet established. Evidence: cinematic-instrumentation.txt and tray-recheck.txt. Do not label that full run passed.
+- [ ] Commit/push only when explicitly requested (root AGENTS.md).
+
+
+## 2026-12-06 - B: sync main 829e8c8 and integrate music/tutorial
+
+- [x] Saved local changes in named stash before fast-forward pull (91dc155 -> 829e8c8). Applied stash; one docs/test-results.md conflict resolved by retaining both chronological logs. Stash retained as backup; no unresolved index entries.
+- [x] Reviewed PRs #10/#11: reference sprites, map pin sizing/radius, postcard clean photo and foil, new stamp renderer, Album motifs/silhouettes, AR toggle and overlay hit handling.
+- [x] Preserved teammate implementations. Tutorial now receives DemoContent and uses the same Tugu Pahlawan sprite and PostalStamp renderer as the game, replacing the old generic practice icon.
+- [x] Shared soundtrack remains content/audio/theme.mp3 with provenance; no ignored local file dependency.
+- [x] Backend regression: 41 passed, 2 deprecation warnings.
+- [x] Combined assembleDebug/assembleDebugAndroidTest/testDebugUnitTest/lintDebug passed: 76 unit tests, lint 0 errors / 47 warnings.
+- [x] User reconnected M2101K6G / Android 13. Combined APK installed; full suite OK (44 tests), 147.034s, screen verified awake/unlocked. New sprite and stamp practice screenshots inspected. Theme playback started foreground / paused background. Evidence: docs/evidence-playability/main-829e8c8/. Outdoor sensors and optimized demo remain unchecked.
+- [ ] No commit/push without explicit request.

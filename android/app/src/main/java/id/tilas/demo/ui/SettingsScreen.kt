@@ -37,7 +37,7 @@ import id.tilas.demo.DemoContent
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 LetterPaper {
-                    Toggle("Suara", "Musik saat surat diantar", sound, AppSettings::setSound)
+                    Toggle("Suara", "Musik latar dan musik pengantar surat", sound, AppSettings::setSound)
                     Toggle("Animasi", "Mati: surat langsung terbuka, peta dan kartu tidak bergerak", animations, AppSettings::setAnimations)
                     Toggle("Getaran", "Getar saat kocok cap, memilih landmark, dan kabut terangkat", haptics, AppSettings::setHaptics)
                 }
@@ -45,7 +45,7 @@ import id.tilas.demo.DemoContent
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onGuide), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Cara bermain", fontWeight = FontWeight.Bold, color = Ink)
-                            Text("Lihat lagi panduan 3 langkah", fontSize = 12.sp, color = Ink.copy(alpha = .7f))
+                            Text("Putar kembali intro dan panduan bermain", fontSize = 12.sp, color = Ink.copy(alpha = .7f))
                         }
                         Text("›", fontSize = 22.sp, color = Ink)
                     }

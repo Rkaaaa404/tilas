@@ -4,6 +4,17 @@ Hanya hasil yang benar-benar dijalankan. Entri terbaru di atas. Klaim GPS lapang
 
 Cara menjalankan pemeriksaan ada di [README](../README.md#build-dan-pengujian).
 
+## 6 Desember 2026 - B: integrasi main 829e8c8, musik dan tutorial
+
+- Fast-forward pull dari 91dc155 ke 829e8c8 (PR #10 dan #11). Perubahan lokal diamankan dalam stash; konflik tunggal pada log tes digabung tanpa menghapus hasil rekan.
+- Tutorial memakai sprite Tugu Pahlawan baru dan renderer PostalStamp yang sama dengan permainan. Musik bersama tersedia di content/audio/theme.mp3; ini menggantikan keputusan file lokal-only pada entri sebelumnya.
+- Backend setelah pull: 41 passed, 2 deprecation warnings.
+- APK gabungan: `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` BUILD SUCCESSFUL (13m49s), 76 unit tests / 0 failures / 0 errors, lint 0 errors / 47 warnings.
+- Xiaomi M2101K6G (serial 4cc64c83), Android 13: **OK (44 tests)**, 147.034 detik. Layar dipastikan aktif/tidak terkunci sebelum suite. Termasuk intro interaktif, card flight ke Album, persistensi dan renderer/sprite baru. APK utama dipasang dengan install -r; suite mereset fixture Demo sesuai izin pengguna.
+- Screenshot intro-destination.png dan intro-practice.png diperiksa di ukuran HP: sprite baru dan cap A tampil, teks/tombol utuh. Audio player aplikasi started saat foreground, paused setelah Home. Hash aset musik dan Tugu Pahlawan di APK cocok dengan working tree.
+- Bukti: docs/evidence-playability/main-829e8c8/ (build.txt, instrumentation.txt, screenshot, audio logs). Tidak mengklaim validasi AR tracking, foto lapangan, GPS/radius atau rasa kocokan dari suite ini. Optimized demo/release belum dibangun ulang pada putaran ini.
+- Catatan versi sebelum pull: suite cinematic 42/44 (dua ExploreTray gagal menemukan hierarki Compose setelah gangguan ADB/layar); ulang kelas ExploreTray OK (2 tests), tutorial cinematic sendiri lulus. Belum ada full-run bersih untuk versi itu.
+
 ## 6 Desember 2026 · Motif latar album per kecamatan (Xiaomi 25069PTEBG)
 
 - 7 keluarga motif pixel (`RegionMotif`: Pelabuhan, Kota lama, Pesisir & mangrove, Kampus/toga, Barat, Hijau, Sungai & kampung) mengisi panel miring kartu kecamatan di Album, menggantikan pola titik; versi berkabut memakai tinta gelap. Desain: FigCraft halaman 06.
@@ -43,6 +54,20 @@ Sprite digambar ulang dari foto referensi pengguna (dikomposisi dari bentuk, buk
 - `py scripts/draw_landmark_sprites.py`: 44 sprite, semua ≤42×38, asersi 7 gerigi lulus. Dicek mata di `art/qa/landmarks-sheet.png` dan pratinjau 8× beserta siluet kabutnya.
 - `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` hijau.
 - Belum dijalankan: `device_acceptance.sh` (`LandmarkSpritesTest`) dan cek visual pin peta/Album. HP tidak terhubung.
+
+## 5 Desember 2026 - B: intro, tutorial dan musik lokal (M2101K6G)
+
+Basis `91dc155` + perubahan lokal di `codex/paper-interaction-polish`; fetch/pull main up to date, tidak commit/push.
+
+- `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest`: BUILD SUCCESSFUL; 66 unit tests, 0 failures/errors; lint 0 errors, 45 warnings.
+- Backend: 41 passed, 2 deprecation warnings.
+- HP Xiaomi M2101K6G (4cc64c83), Android 13: **OK (44 tests)** dalam 142.045 detik. Instalasi APK dan APK tes berhasil setelah izin USB diperbaiki. Suite mereset fixture Demo sesuai persetujuan pengguna.
+- Tes baru: intro, tiga langkah, latihan cap, tutup dan recreation; animasi kartu menuju detail Album. Suite persistensi dan perjalanan sebelumnya ikut lulus.
+- Screenshot intro-letter.png dan intro-practice.png diperiksa: teks/tombol utuh, tema postal pixel tetap sama. Screenshot tidak membuktikan kualitas gerak.
+- Audio runtime: player aplikasi started di foreground, paused setelah Home, dilepas ketika Suara mati, started kembali setelah Suara hidup. Pendengaran/mix dan interupsi panggilan belum diuji.
+- MP3 pengguna hanya di ignored src/debug/assets/local-audio/theme.mp3; tidak masuk Git atau demo/release. Mesin tanpa file tetap berjalan tanpa theme song. Musik pengantar surat bawaan tetap tersedia.
+- Bukti lokal: docs/evidence-playability/theme-intro-phone/ (build.txt, instrumentation.txt, screenshot dan audio logs). APK debug terbaru sudah dipasang di HP.
+- Belum diuji ulang: GPS/radius luar ruangan, evidence di lokasi, AR tracking, kualitas foto dan rasa kocokan. Tidak mengubah mode live/survei.
 
 ## 3 Desember 2026 · Putaran umpan balik kedua (Xiaomi 25069PTEBG)
 
