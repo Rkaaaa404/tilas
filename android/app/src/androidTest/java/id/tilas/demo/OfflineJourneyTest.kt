@@ -84,6 +84,32 @@ class OfflineJourneyTest {
         click("Cap & simpan kartu")
     }
 
+    @Test fun introLeadsThroughGuideAndStaysDismissedAfterRecreation() {
+        waitText("Sepucuk surat untukmu.")
+        snapshot("intro-letter")
+        click("Buka surat")
+        waitText("Kota tertutup kabut.")
+        ui.onNodeWithText("Lanjut").assertIsNotEnabled()
+        clickDesc("Pilih landmark latihan")
+        waitText("Tujuan ditemukan!")
+        snapshot("intro-destination")
+        click("Lanjut")
+        waitText("Sampai? Ngobrol & foto.")
+        ui.onNodeWithText("Lanjut").assertIsNotEnabled()
+        clickDesc("Amati tulisan latihan")
+        waitText("Detail ditemukan!")
+        click("Lanjut")
+        waitText("Kocok untuk cap.")
+        repeat(3) { click("Ketuk untuk latihan") }
+        waitText("Cap siap! Cerita masuk Album.")
+        snapshot("intro-practice")
+        click("Mulai menjelajah")
+        ui.activityRule.scenario.recreate()
+        ui.waitForIdle()
+        ui.onNodeWithText("Sepucuk surat untukmu.").assertDoesNotExist()
+        ui.onNodeWithContentDescription("Album").assertExists()
+    }
+
     @Test fun captureLandmarkLiftsFogAndSurvivesRecreation() {
         snapshot("01-welcome")
         click("Lewati panduan")
@@ -121,6 +147,15 @@ class OfflineJourneyTest {
         clickDesc("#01 Tugu Pahlawan")
         waitText("Seret untuk memutar", substring = true)
         snapshot("10-album-inspect")
+    }
+
+    @Test fun capturedCardCanTravelToItsAlbumEntry() {
+        click("Lewati panduan")
+        captureTugu()
+        waitText("Putar kartu")
+        click("Lihat di Album")
+        waitText("Seret untuk memutar", substring = true)
+        ui.onNodeWithText("Lihat di Album").assertDoesNotExist()
     }
 
     @Test fun sheetOffersLocationAndTeleportWithoutPermission() {

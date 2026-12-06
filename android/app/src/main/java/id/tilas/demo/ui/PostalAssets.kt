@@ -24,6 +24,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -54,8 +58,23 @@ fun observationResource(kind: String): Int = when(kind) {
     else -> error("Unknown observation artwork: $kind")
 }
 
-@Composable fun Postbird(modifier: Modifier = Modifier, celebrate: Boolean = false) {
-    PostalSprite("postbird", if(celebrate) "celebrate" else "idle", "Burung Pos, pendamping surat", modifier, if(celebrate) 2 else 0)
+@Composable fun Postbird(modifier: Modifier = Modifier, celebrate: Boolean = false, reaction: String? = null) {
+    val nod = remember { Animatable(0f) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(reaction, lifecycle) {
+        nod.snapTo(0f)
+        if (reaction != null && motionOn()) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            nod.animateTo(0f, keyframes {
+                durationMillis = 700
+                0f at 0 using FastOutSlowInEasing
+                -5f at 220 using FastOutSlowInEasing
+                3f at 450 using FastOutSlowInEasing
+                0f at 700
+            })
+        }
+    }
+    PostalSprite("postbird", if(celebrate) "celebrate" else "idle", "Burung Pos, pendamping surat",
+        modifier.graphicsLayer { rotationZ = nod.value }, if(celebrate) 2 else 0)
 }
 
 @Composable private fun PostalSprite(asset: String, animationName: String, description: String, modifier: Modifier, stillFrame: Int) {
