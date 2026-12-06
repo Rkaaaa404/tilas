@@ -167,7 +167,7 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, capturedIds: Set
             Box(Modifier.fillMaxWidth().graphicsLayer { scaleX = card.value; scaleY = card.value; rotationZ = (1 - card.value) * -14f }) {
                 CardFace(content, captured, l, back = false)
                 Box(Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-18).dp).graphicsLayer { scaleX = stamp.value; scaleY = stamp.value; alpha = if (stamp.value > 3f) 0f else 1f }) {
-                    PostalStampBadge(captured.card)
+                    PostalStampBadge(content, captured.card, l)
                 }
             }
             Spacer(Modifier.height(22.dp))
@@ -179,10 +179,8 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, capturedIds: Set
     }
 }
 
-@Composable private fun PostalStampBadge(card: Postcard) {
-    Box(Modifier.rotate(12f).size(84.dp).background(PaperWhite, RoundedCornerShape(4.dp)).border(2.dp, Red, RoundedCornerShape(4.dp)).padding(6.dp), contentAlignment = Alignment.Center) {
-        PostalStamp(card.path, card.stampVariant, compact = true)
-    }
+@Composable private fun PostalStampBadge(content: DemoContent, card: Postcard, l: Landmark) {
+    PostalStamp(l, albumNumber(content, l), card.stampVariant, card.createdAt, Modifier.rotate(12f).width(78.dp))
 }
 
 @Composable private fun Inspect(content: DemoContent, captured: CapturedCard, l: Landmark, onNote: (String) -> Unit, onAlbum: () -> Unit, onExplore: () -> Unit) {
@@ -228,12 +226,6 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
         Box(Modifier.graphicsLayer { rotationX = x; rotationY = y; cameraDistance = 14f * density }) {
             Box(Modifier.graphicsLayer { rotationX = fx; rotationY = fy }) {
                 CardFace(content, captured, l, back = CardPose.showsBack(x, y), tilt = x to y)
-                // A diagonal gloss band that slides with both tilts sells the paper surface.
-                Canvas(Modifier.matchParentSize().alpha(.18f)) {
-                    val t = sin(Math.toRadians(y.toDouble())).toFloat() - .6f * sin(Math.toRadians(x.toDouble())).toFloat()
-                    val top = size.width * (.5f + .55f * t); val band = 60f; val lean = size.height * .35f
-                    drawPath(Path().apply { moveTo(top - band / 2, 0f); lineTo(top + band / 2, 0f); lineTo(top + band / 2 - lean, size.height); lineTo(top - band / 2 - lean, size.height); close() }, Color.White)
-                }
             }
         }
     }
@@ -258,12 +250,13 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
     val tier = cardTier(captured.card.stampVariant)
     val kecamatan = content.regions[l.kecamatanId]!!.name
     val name = l.name.substringBefore(" (")
-    Column(Modifier.fillMaxWidth().aspectRatio(1.42f).clip(shape).cardFoil(if (back) 0 else tier, tilt.first, tilt.second)
-        .background(PaperWhite, shape).border(2.dp, tierFrame(tier), shape)) {
+    // The foil is printed on the paper under the content; the photo sits in a solid window on top and keeps its colours.
+    Column(Modifier.fillMaxWidth().aspectRatio(1.42f).clip(shape).background(PaperWhite, shape)
+        .cardFoil(if (back) 0 else tier, tilt.first, tilt.second).border(2.dp, tierFrame(tier), shape)) {
         AirmailStripe(Modifier.fillMaxWidth().height(if (compact) 5.dp else 7.dp))
         if (!back) {
             Box(Modifier.weight(1f).padding(horizontal = if (compact) 6.dp else 10.dp, vertical = if (compact) 5.dp else 8.dp)) {
-                PostcardArtwork(captured.card.path, captured.card.stampVariant, name, Modifier.fillMaxSize(), captured.card.imagePath)
+                CardPicture(captured.card, name, Modifier.fillMaxSize().background(PaperWhite).border(1.dp, Ink.copy(alpha = .6f)).padding(1.dp))
             }
             if (!compact) Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
@@ -272,7 +265,8 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text("Kec. $kecamatan", fontSize = 10.sp, color = Green, maxLines = 1)
-                    Text("Kartu ${GameRules.tier(captured.card.stampVariant)} · dadu ${captured.roll ?: "–"}", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    Text("${GameRules.tier(captured.card.stampVariant)} · dadu ${captured.roll ?: "–"}", Modifier.padding(top = 3.dp).background(Ink, RoundedCornerShape(50))
+                        .padding(horizontal = 9.dp, vertical = 2.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = PaperWhite)
                 }
             }
         } else {
@@ -289,15 +283,15 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
                 }
                 Box(Modifier.width(1.dp).fillMaxHeight().background(Ink.copy(alpha = .2f)))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) { PostalStamp(captured.card.path, captured.card.stampVariant, compact = true) }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) { PostalStamp(l, albumNumber(content, l), captured.card.stampVariant, captured.card.createdAt) }
                     AddressLine("Kepada: Arsip Kota")
                     AddressLine("Surabaya · Kec. $kecamatan")
                     AddressLine(cardDate(captured.card.createdAt))
                 }
             }
             // ADR-0006: where the evidence was taken, when it was recorded (older cards and debug runs may have none).
-            val taken = captured.evidenceLat?.let { lat -> captured.evidenceLon?.let { lon -> GeoPoint(lat, lon).distanceTo(l.point).toInt() } }
-            Text((taken?.let { "Dipotret ±$it m dari titik · " } ?: "") + "Sumber titik: OpenStreetMap · ${chapter.sources.size} rujukan cerita",
+            val taken = captured.evidenceLat?.let { lat -> captured.evidenceLon?.let { lon -> GeoPoint(lat, lon).latLonText() } }
+            Text(taken?.let { "Dipotret di $it" } ?: "Titik foto tidak tercatat",
                 Modifier.padding(start = 12.dp, bottom = 5.dp), fontSize = 7.sp, color = Ink.copy(alpha = .55f))
         }
     }

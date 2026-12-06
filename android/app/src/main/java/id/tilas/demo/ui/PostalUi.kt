@@ -111,7 +111,7 @@ import id.tilas.demo.*
     Text("Foto diperiksa di HP ini saja. Foto tajam yang cocok dengan jalur memberi +1 dadu (maksimal 6).", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .7f))
 }
 
-@Composable fun StampDesk(e: Encounter, busy: Boolean, debug: String?, shakes: Int, tap: () -> Unit, resolve: () -> Unit) {
+@Composable fun StampDesk(e: Encounter, l: Landmark, number: String, busy: Boolean, debug: String?, shakes: Int, tap: () -> Unit, resolve: () -> Unit) {
     var landed by remember(e.id) { mutableStateOf(e.roll != null) }
     PostalHeading(if (!landed) "Beri cerita ini\nsebuah cap." else "Tercap!")
     Text(if (e.roll == null) "Kocok HP tiga kali, satu per satu, atau ketuk tombol tiga kali." else if (!landed) "Dadu berputar…" else "Tinggal beri cap untuk menyimpan kartu pos ini.", color = Ink)
@@ -125,7 +125,7 @@ import id.tilas.demo.*
                 val variant = GameRules.variant(e.roll)
                 Text("Dadu ${e.roll} · Kartu ${Progress.stampTier(variant)}" + listOf("", " · kilau", " · holo")[cardTier(variant)], style = MaterialTheme.typography.titleMedium, color = Ink)
                 if (e.diceBonus > 0) Text("Dadu ${e.baseRoll} + 1 jejak jelas", style = MaterialTheme.typography.bodySmall, color = Green)
-                PostalStamp(requireNotNull(e.path), variant)
+                PostalStamp(l, number, variant, remember(e.id) { System.currentTimeMillis() }, Modifier.width(96.dp))
             }
         }
     }

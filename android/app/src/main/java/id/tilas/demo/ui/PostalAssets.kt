@@ -2,6 +2,19 @@ package id.tilas.demo.ui
 
 import id.tilas.demo.motionOn
 import android.graphics.BitmapFactory
+import android.graphics.Bitmap
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import id.tilas.demo.EvidenceFiles
+import id.tilas.demo.GameRules
+import id.tilas.demo.Landmark
+import id.tilas.demo.Postcard
+import id.tilas.demo.card.STAMP_H
+import id.tilas.demo.card.STAMP_W
+import id.tilas.demo.card.StampFace
+import id.tilas.demo.card.stampDate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -69,20 +82,42 @@ fun observationResource(kind: String): Int = when(kind) {
     }
 }
 
-@Composable fun PostalStamp(path: String, variant: String, compact: Boolean = false) {
-    if (compact) {
-        Canvas(Modifier.size(56.dp)) {
-            drawIntoCanvas { drawPostalStamp(it.nativeCanvas,android.graphics.RectF(0f,0f,size.width,size.height),path,variant) }
-        }
-        return
+/** The Tera Cap of [l]; the width sets the size and the height follows the stamp's ratio. */
+@Composable fun PostalStamp(l: Landmark, number: String, variant: String, createdAt: Long, modifier: Modifier = Modifier.width(56.dp)) {
+    val context = LocalContext.current
+    val face = remember(l.id, number, createdAt) { StampFace(LandmarkSprites.of(context, l), number, stampDate(createdAt)) }
+    Canvas(modifier.aspectRatio(STAMP_W / STAMP_H).semantics { contentDescription = "Cap pos ${GameRules.tier(variant)}" }) {
+        drawIntoCanvas { drawPostalStamp(it.nativeCanvas, android.graphics.RectF(0f, 0f, size.width, size.height), variant, face) }
     }
-    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-        Canvas(Modifier.size(64.dp)) {
-            drawIntoCanvas { drawPostalStamp(it.nativeCanvas,android.graphics.RectF(0f,0f,size.width,size.height),path,variant) }
+}
+
+/**
+ * The picture on the card's face, never the archive card itself: the kept clean photo, the sketch art for sketch
+ * cards, or for older photo cards (whose photo was deleted) the photo area cut out of their archive JPEG.
+ */
+@Composable fun CardPicture(card: Postcard, placeName: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    key(card.id, card.imagePath) {
+        val picture by produceState<Pair<ImageBitmap, Boolean>?>(null) {
+            value = withContext(Dispatchers.IO) {
+                val clean = EvidenceFiles.cardPhoto(context, card.id)
+                val photo = when {
+                    clean.exists() -> BitmapFactory.decodeFile(clean.path)
+                    card.evidenceKind != "photo" -> null
+                    // CardRenderer puts the photo at (10, 10)–(310, 139) of its 320×200 card.
+                    else -> card.imagePath?.let { BitmapFactory.decodeFile(it) }?.takeIf { it.width == 320 && it.height == 200 }
+                        ?.let { archive -> Bitmap.createBitmap(archive, 10, 10, 300, 129).also { if (it !== archive) archive.recycle() } }
+                }
+                photo?.let { it.asImageBitmap() to false } ?: (BitmapFactory.decodeResource(context.resources, observationResource(card.path)).asImageBitmap() to true)
+            }
         }
-        Column {
-            Text(path.replaceFirstChar { it.uppercase() },style=MaterialTheme.typography.titleMedium)
-            Text(variant,style=MaterialTheme.typography.bodySmall,color=Green)
+        Box(modifier, contentAlignment = Alignment.Center) {
+            picture?.let { (image, pixelArt) ->
+                Image(image, "Foto kartu $placeName", Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                    filterQuality = if (pixelArt) FilterQuality.None else FilterQuality.Medium)
+                // The sign sketch is blank; the archive renderer letters it the same way.
+                if (pixelArt && card.path == "aksara") Text("SURABAYA", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Ink)
+            }
         }
     }
 }

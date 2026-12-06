@@ -1,5 +1,9 @@
 package id.tilas.demo
 
+import id.tilas.demo.card.StampFace
+import id.tilas.demo.card.stampDate
+import id.tilas.demo.ui.LandmarkSprites
+import id.tilas.demo.ui.albumNumber
 import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
@@ -149,7 +153,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (card.imagePath != null) return@action
         // The card is already saved; a failed render only falls back to the on-screen sketch art.
         try {
-            val path = withContext(Dispatchers.IO) { EvidenceFiles.renderCardImage(getApplication(), repo.encounter(id), card, content.landmark(id).name.substringBefore(" (")) }
+            val l = content.landmark(id)
+            val stamp = StampFace(LandmarkSprites.of(getApplication(), l), albumNumber(content, l), stampDate(card.createdAt))
+            val path = withContext(Dispatchers.IO) { EvidenceFiles.renderCardImage(getApplication(), repo.encounter(id), card, l.name.substringBefore(" ("), stamp) }
             repo.attachImage(card.id, path)
         } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w("TilasCard", "card image not rendered", e) }
     }

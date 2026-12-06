@@ -4,6 +4,22 @@ Hanya hasil yang benar-benar dijalankan. Entri terbaru di atas. Klaim GPS lapang
 
 Cara menjalankan pemeriksaan ada di [README](../README.md#build-dan-pengujian).
 
+## 6 Desember 2026 · Motif latar album per kecamatan (Xiaomi 25069PTEBG)
+
+- 7 keluarga motif pixel (`RegionMotif`: Pelabuhan, Kota lama, Pesisir & mangrove, Kampus/toga, Barat, Hijau, Sungai & kampung) mengisi panel miring kartu kecamatan di Album, menggantikan pola titik; versi berkabut memakai tinta gelap. Desain: FigCraft halaman 06.
+- `assembleDebug testDebugUnitTest lintDebug` hijau; `RegionMotifTest` **OK (3 tests)**: ke-31 kecamatan dari `surabaya-kecamatan.geojson` punya tepat satu motif, tile berbentuk grid, id asing tidak crash.
+- Di Xiaomi 25069PTEBG (screenshot Album): motif tampil di kartu terbuka (Sukolilo toga, Tegalsari tegel) dan berkabut (Genteng, Tambaksari, Bubutan, Gubeng, Krembangan, Mulyorejo); nama, progres, dan sprite tetap terbaca.
+- Jalur foto bersih di HP yang sama: kartu baru #13 Grha ITS (foto kamera, Perak) menyimpan `cards/{id}-photo.jpg` (121 KB) di samping JPEG arsip (16 KB), `files/photos/` kosong; sisi depan menampilkan foto tajam satu lapis dengan foil perak di bingkai.
+
+## 6 Desember 2026 · Kartu pos satu lapis, cap A, holo di bawah foto, album abu-abu, tombol AR (Xiaomi 25069PTEBG, Android 16)
+
+- Kartu di aplikasi menampilkan gambar bersih (`CardPicture`), bukan JPEG arsip: foto baru disimpan sebagai `cards/{id}-photo.jpg`, kartu sketsa memakai sketsa penuh, kartu foto lama memakai area foto JPEG arsip. Foil tier digambar di bawah isi kartu (`cardFoil` = `drawBehind`). Cap A (`drawPostalStamp`: perangko sprite landmark, bingkai foil, ★ 1–3, cap tanggal) dipakai di badge, belakang kartu, meja cap, dan JPEG arsip. Desain: FigCraft `design/tilas-wireframe.figcraft`, halaman 04 dan 05.
+- Belakang kartu: "Dipotret di …° LS · …° BT" (`GeoPoint.latLonText`). Album: landmark yang belum ditangkap selalu siluet. Layar overlay menahan sentuhan agar tidak tembus ke peta; saklar AR jadi pil 48dp.
+- `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` hijau (73 unit test, termasuk `GeoFormatTest` dan `StampSpriteTest` yang memuat 44 sprite asli).
+- Di Xiaomi 25069PTEBG: `CardRendererTest` + `LandmarkSpritesTest` **OK (5 tests)** (per kelas agar data demo tidak terhapus). Dicek mata lewat screenshot: Album Sukolilo 1/3 dengan dua siluet abu-abu; kartu #15 (Perunggu) dan #23 (Perak) depan satu lapis dengan warna sketsa utuh dan foil perak di bingkai; belakang dengan cap A dan koordinat.
+- Belum dicek di HP: kartu foto lama (potongan arsip; tidak ada di HP) dan pil AR di layar amplop. Kartu foto baru dicek di entri motif di atas. `device_acceptance.sh` penuh belum dijalankan: `OfflineJourneyTest` menghapus database demo.
+- Temuan: dengan alat debug aktif, gerbang bukti dilewati tetapi posisi GPS asli tetap disimpan, jadi kartu #23 (Tegalsari) menulis koordinat di ITS.
+
 ## 5 Desember 2026 · Sprite InfinITS Park dilebarkan (Xiaomi 25069PTEBG)
 
 - Pin InfinITS di peta kemudian dikecilkan ke 0,85× (`PIN_SCALE`), sprite Album tetap.

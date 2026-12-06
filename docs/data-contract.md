@@ -87,7 +87,7 @@ Skema diekspor di `android/app/schemas`. Database Demo: `tilas-demo.db`, hanya u
 **Encounter (satu per `(mode, placeId)`):**
 - `id` (UUID), `mode`, `placeId`, `chapterId`, `phase`
 - `path`, `evidenceKind` (`sketch` \| `photo`), `roll`, `rollOrigin`, `resolvedAt` (semua nullable)
-- v3: `qualityTier` (`sketch` \| `standard` \| `sharp`), `diceBonus` (0..1, default 0), `baseRoll`, `photoPath` (foto JPEG ulang tanpa EXIF, dihapus setelah kartu dirender)
+- v3: `qualityTier` (`sketch` \| `standard` \| `sharp`), `diceBonus` (0..1, default 0), `baseRoll`, `photoPath` (foto JPEG ulang tanpa EXIF; setelah kartu dirender dipindah ke `filesDir/cards/{cardId}-photo.jpg` sebagai foto bersih yang tampil di kartu, hanya di HP dan tidak pernah diunggah. Kartu lama tanpa file ini memakai area foto dari JPEG kartu)
 
 **Postcard (unik per `encounterId`, foreign key ke encounter):**
 - `id`, `encounterId`, `mode`, `chapterId`, `path`

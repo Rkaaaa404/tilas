@@ -12,6 +12,10 @@ data class GeoPoint(val lat: Double, val lon: Double) {
         val a = sin(dLat / 2).pow(2) + cos(Math.toRadians(lat)) * cos(Math.toRadians(other.lat)) * sin(dLon / 2).pow(2)
         return 6371000.0 * 2 * asin(sqrt(a.coerceIn(0.0, 1.0)))
     }
+
+    /** "7.24580° LS · 112.73780° BT": five decimals is about a metre; Locale.ROOT keeps the dot in Indonesian locales. */
+    fun latLonText(): String =
+        String.format(Locale.ROOT, "%.5f° %s · %.5f° %s", abs(lat), if (lat < 0) "LS" else "LU", abs(lon), if (lon < 0) "BB" else "BT")
 }
 
 data class PositionFix(val point: GeoPoint, val accuracyM: Double, val elapsedMs: Long, val mock: Boolean = false)

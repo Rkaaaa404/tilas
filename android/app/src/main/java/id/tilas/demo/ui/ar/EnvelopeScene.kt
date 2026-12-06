@@ -65,6 +65,10 @@ import android.view.PixelCopy
 import android.view.SurfaceView
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
@@ -156,18 +160,30 @@ import kotlin.coroutines.resume
     }
 }
 
-/** Pokémon GO style chrome: close (left), shutter (centre), AR switch (right), one round action. No place label over the scene. */
+/** A paper pill as tall as the round HUD buttons; the whole pill (label included) toggles AR. */
+@Composable private fun ArToggle(ar: Boolean, checking: Boolean, setAr: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val interaction = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(50)
+    Row(modifier.height(48.dp).paperPress(interaction, enabled = !checking).paperShadow(shape).background(if (ar) Gold else PaperWhite, shape)
+        .border(1.5.dp, Ink, shape).clip(shape)
+        .toggleable(ar, interaction, LocalIndication.current, enabled = !checking, role = Role.Switch, onValueChange = setAr)
+        .semantics { contentDescription = "Mode AR" }.padding(start = 16.dp, end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("AR", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Ink, letterSpacing = 1.sp)
+        if (checking) CircularProgressIndicator(Modifier.size(18.dp), color = Ink, strokeWidth = 2.dp)
+        else Box(Modifier.size(18.dp).background(if (ar) Ink else Color.Transparent, CircleShape).border(2.dp, Ink, CircleShape), contentAlignment = Alignment.Center) {
+            if (ar) Box(Modifier.size(6.dp).background(Gold, CircleShape))
+        }
+    }
+}
+
+/** Pokémon GO style chrome: close (left), shutter (centre), AR toggle (right), one round action. No place label over the scene. */
 @Composable private fun EnvelopeHud(ar: Boolean, checking: Boolean, canOpen: Boolean, note: String?, toast: String?,
                                     setAr: (Boolean) -> Unit, shoot: () -> Unit, onClose: () -> Unit, onOpen: () -> Unit) {
     Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(16.dp)) {
         RoundPaperButton("Tutup", Modifier.align(Alignment.TopStart), size = 48.dp, onClick = onClose) { Glyph("close") }
         RoundPaperButton("Ambil screenshot", Modifier.align(Alignment.TopCenter), size = 48.dp, onClick = shoot) { Glyph("camera") }
-        Column(Modifier.align(Alignment.TopEnd), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("AR", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = if (ar) PaperWhite else Ink)
-            if (checking) CircularProgressIndicator(Modifier.size(28.dp), color = Gold, strokeWidth = 3.dp)
-            else Switch(ar, setAr, Modifier.semantics { contentDescription = "Mode AR" },
-                colors = SwitchDefaults.colors(checkedTrackColor = Gold, checkedThumbColor = PaperWhite, uncheckedTrackColor = PaperWhite, uncheckedThumbColor = Ink, uncheckedBorderColor = Ink))
-        }
+        ArToggle(ar, checking, setAr, Modifier.align(Alignment.TopEnd))
         Column(Modifier.align(Alignment.TopCenter).padding(top = 64.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             toast?.let { PaperChip(it) }
             note?.let { Text(it, Modifier.background(PaperWhite.copy(alpha = .92f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp), color = Ink, fontSize = 12.sp) }
