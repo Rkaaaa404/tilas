@@ -11,3 +11,4 @@ kecamatan-boundaries,OpenStreetMap contributors via Nominatim,content/maps/surab
 landmark-catalog,OpenStreetMap contributors via Nominatim and Overpass,content/places/surabaya-landmarks.json,ODbL,Demo snapshot 2026-12-01; not surveyed
 Fraunces,Undercase Type,https://github.com/google/fonts/tree/main/ofl/fraunces,SIL Open Font License 1.1,License in art/Fraunces-OFL.txt
 letter-delivery-audio,Project procedural composition,scripts/make_delivery_audio.py,Project-owned original,2026-12-03; 4.2s chime and pad; no third-party samples
+theme.mp3,External recording supplied by project owner,content/audio/README.md (source filename and SHA-256),No separate redistribution license supplied,Shared development soundtrack; replacement awaits team choice; not original Tilas music

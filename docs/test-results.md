@@ -250,3 +250,20 @@ Catatan:
 - `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest`: lulus. Backend: 41 passed.
 - HP fisik (model 25069PTEBG, `goya`), `scripts/device_acceptance.sh`: `OK (42 tests)`, termasuk tes gerak kertas dan tombol dari PR #8.
 - Belum dinilai di HP: rasa animasi secara subjektif.
+
+
+## 2026-12-07 - B: Album feedback, dice race and tutorial shake rehearsal
+
+Base: main `bd2b79c` (music/tutorial PR #12 merged after Android and backend GitHub checks passed). Subsequent local changes retain the same postal assets and add Album press/arrival feedback, explicit UI-thread map setup, and a shake/roll animation ownership fix.
+
+Physical pre-tutorial-revision evidence (M2101K6G, Android 13, serial 4cc64c83):
+- First Album run: 44 tests, 2 failures: MapLibre cancelTransitions called on a worker after asset preparation, and capture waiting for the cap button. After fixes, both targeted tests passed (37.421 s).
+- New roll-during-shake regression passed on the phone. The subsequent full 45-test attempts were **not green**: one had 4 missing-Compose-root failures; another had 7. The latter ended with PowerManager reporting Dozing and keyguard showing, with a 60000 ms screen timeout. Timeout extended temporarily to 600000 ms. Another attempt still had two early missing-root failures and its log ended during test 31 after the connection was lost; it is incomplete, not a pass. Initial launch-related failures remain for Rayka to investigate if reproduced with an awake, unlocked phone.
+- Album screenshot `10-album-inspect.png` inspected: current Tugu postcard art, title and controls visible without clipping. A still does not validate all motion or sensor feel.
+- The pre-tutorial-revision build passed: 76 JVM tests (0 failures/errors), lint 0 errors / 47 warnings, debug APK and test APK assembled.
+
+Latest tutorial revision: sensor/tap inputs share a capped three-count practice; haptics reuse shakeBuzz; DiceStage shows a labelled fixed example roll, then permits replay. No Room or gameplay outcomes are written. Instructions point to the visible Tugu miniature and SURABAYA board. Existing tutorial device test updated for tap/replay; real shake and vibration are **not yet verified** on this revision. User explicitly requested build/PR first and delegated physical validation to Rayka.
+
+Backend: 41 passed (2 deprecation warnings). Device script syntax checked with `bash -n`; its timeout restoration trap has not been exercised end-to-end on a phone. USB disconnected before the manual timeout restoration could succeed; restore M2101K6G with `adb shell settings put system screen_off_timeout 60000` when available. Optimized Demo and outdoor sensors remain unchecked.
+
+Final tutorial revision host validation: `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` **BUILD SUCCESSFUL** (11m 15s); 76 JVM tests, 0 failures/errors; lint 0 errors / 47 warnings. Both APKs assembled. Final device suite and real shake/haptic acceptance remain delegated to Rayka, not passed.

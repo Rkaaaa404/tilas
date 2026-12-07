@@ -172,67 +172,70 @@ fun DioramaMap(
             icons["player"] = playerBitmap(context)
             MapPrep(read("maps/tilas-postal.json"), read("maps/surabaya-mask.geojson"), icons)
         }
-        mapView.getMapAsync { m ->
-            val home = content.catalog.center.let { LatLng(it.lat, it.lon) }
-            m.cameraPosition = CameraPosition.Builder().target(home).zoom(HOME_ZOOM).tilt(MapTilt.forZoom(HOME_ZOOM)).bearing(-12.0).build()
-            m.setMinZoomPreference(11.5); m.setMaxZoomPreference(18.5)
-            m.setLatLngBoundsForCameraTarget(content.regions.bounds.let { (sw, ne) -> LatLngBounds.from(ne.lat, ne.lon, sw.lat, sw.lon) })
-            m.uiSettings.isTiltGesturesEnabled = false
-            // Follow the zoom with the pitch during finger gestures only. A moveCamera() during animateCamera() cancels the
-            // animation (the Pusatkan button stopped partway); programmatic moves already carry their final tilt.
-            var gesture = false
-            m.addOnCameraMoveStartedListener { reason -> gesture = reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE }
-            m.addOnCameraMoveListener {
-                if (!gesture) return@addOnCameraMoveListener
-                val want = MapTilt.forZoom(m.cameraPosition.zoom)
-                if (kotlin.math.abs(m.cameraPosition.tilt - want) > 0.5) m.moveCamera(CameraUpdateFactory.tiltTo(want))
-            }
-            m.uiSettings.isAttributionEnabled = false
-            m.uiSettings.isLogoEnabled = false
-            m.uiSettings.isCompassEnabled = false
-            m.addOnMapClickListener { ll ->
-                val id = m.queryRenderedFeatures(m.projection.toScreenLocation(ll), "landmarks").firstOrNull()?.getStringProperty("id")
-                if (id != null && AppSettings.haptics.value) mapView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                select(id)
-                true
-            }
-            m.addOnCameraIdleListener {
-                val t = m.cameraPosition.target ?: return@addOnCameraIdleListener
-                centerRegion(content.regions.at(GeoPoint(t.latitude, t.longitude)))
-            }
-            m.setStyle(Style.Builder().fromJson(prep.styleJson)) { ready ->
-                ready.addImages(prep.icons)
-                ready.addSource(GeoJsonSource("kecamatan", content.regions.geoJson))
-                ready.addSource(GeoJsonSource("outside", prep.maskJson))
-                ready.addLayer(FillLayer("outside-paper", "outside").withProperties(fillColor("#EFE6D2"), fillOpacity(0.97f)))
-                ready.addLayer(LineLayer("outside-edge", "outside").withProperties(lineColor("#20333D"), lineOpacity(0.45f), lineWidth(2f)))
-                val fog = RegionLook.FOGGED; val open = RegionLook.UNLOCKED
-                ready.addLayer(FillLayer("clear-fill", "kecamatan").withProperties(fillColor(open.fill), fillOpacity(open.fillOpacity)))
-                ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor(fog.fill), fillOpacity(fog.fillOpacity)))
-                ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor(fog.line), lineOpacity(0.6f), lineWidth(fog.lineWidth), lineDasharray(arrayOf(3f, 2f))))
-                ready.addLayer(LineLayer("clear-halo", "kecamatan").withProperties(lineColor("#FFFAEE"), lineOpacity(0.85f), lineWidth(RegionLook.HALO_WIDTH)))
-                ready.addLayer(LineLayer("clear-edge", "kecamatan").withProperties(lineColor(open.line), lineWidth(open.lineWidth)))
-                // Fog-lift: the newly unlocked kecamatan keeps its fog here, above the clear look, until it fades on the map.
-                ready.addLayer(FillLayer("fog-lift", "kecamatan").withProperties(fillColor(fog.fill), fillOpacity(fog.fillOpacity)).withFilter(NONE))
-                ready.addLayer(LineLayer("fog-lift-edge", "kecamatan").withProperties(lineColor(fog.line), lineOpacity(0.6f), lineWidth(fog.lineWidth),
-                    lineDasharray(arrayOf(3f, 2f))).withFilter(NONE))
-                ready.addSource(GeoJsonSource("unlock-ring", EMPTY))
-                ready.addLayer(FillLayer("ring-fill", "unlock-ring").withProperties(fillColor("#A23A35"), fillOpacity(0.12f)))
-                ready.addLayer(LineLayer("ring-line", "unlock-ring").withProperties(lineColor("#A23A35"), lineWidth(2.5f), lineDasharray(arrayOf(2f, 1.5f))))
-                ready.addSource(GeoJsonSource("device", EMPTY))
-                ready.addLayer(CircleLayer("device-halo", "device").withProperties(circleRadius(24f), circleColor("#49766B"), circleOpacity(0.22f),
-                    circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP)))
-                ready.addLayer(SymbolLayer("player", "device").withProperties(iconImage("player"), iconAnchor("bottom"), iconAllowOverlap(true), iconIgnorePlacement(true)))
-                ready.addSource(GeoJsonSource("selected-pulse", EMPTY))
-                ready.addLayer(CircleLayer("selected-pulse", "selected-pulse").withProperties(circleRadius(0f), circleColor("#A23A35"), circleOpacity(0f),
-                    circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP)))
-                ready.addSource(GeoJsonSource("landmark-points", EMPTY))
-                ready.addLayer(SymbolLayer("landmarks", "landmark-points").withProperties(
-                    iconImage(Expression.get("icon")), iconAnchor("bottom"), iconAllowOverlap(true), iconIgnorePlacement(true),
-                    iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT), symbolSortKey(Expression.get("z")),
-                    iconSize(pinSize(1.3f))))
-                style = ready; map = m
-                (context as? Activity)?.reportFullyDrawn()
+        // getMapAsync may invoke its callback immediately; explicitly return to Android's UI thread after preparation.
+        withContext(Dispatchers.Main.immediate) {
+            mapView.getMapAsync { m ->
+                val home = content.catalog.center.let { LatLng(it.lat, it.lon) }
+                m.cameraPosition = CameraPosition.Builder().target(home).zoom(HOME_ZOOM).tilt(MapTilt.forZoom(HOME_ZOOM)).bearing(-12.0).build()
+                m.setMinZoomPreference(11.5); m.setMaxZoomPreference(18.5)
+                m.setLatLngBoundsForCameraTarget(content.regions.bounds.let { (sw, ne) -> LatLngBounds.from(ne.lat, ne.lon, sw.lat, sw.lon) })
+                m.uiSettings.isTiltGesturesEnabled = false
+                // Follow the zoom with the pitch during finger gestures only. A moveCamera() during animateCamera() cancels the
+                // animation (the Pusatkan button stopped partway); programmatic moves already carry their final tilt.
+                var gesture = false
+                m.addOnCameraMoveStartedListener { reason -> gesture = reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE }
+                m.addOnCameraMoveListener {
+                    if (!gesture) return@addOnCameraMoveListener
+                    val want = MapTilt.forZoom(m.cameraPosition.zoom)
+                    if (kotlin.math.abs(m.cameraPosition.tilt - want) > 0.5) m.moveCamera(CameraUpdateFactory.tiltTo(want))
+                }
+                m.uiSettings.isAttributionEnabled = false
+                m.uiSettings.isLogoEnabled = false
+                m.uiSettings.isCompassEnabled = false
+                m.addOnMapClickListener { ll ->
+                    val id = m.queryRenderedFeatures(m.projection.toScreenLocation(ll), "landmarks").firstOrNull()?.getStringProperty("id")
+                    if (id != null && AppSettings.haptics.value) mapView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    select(id)
+                    true
+                }
+                m.addOnCameraIdleListener {
+                    val t = m.cameraPosition.target ?: return@addOnCameraIdleListener
+                    centerRegion(content.regions.at(GeoPoint(t.latitude, t.longitude)))
+                }
+                m.setStyle(Style.Builder().fromJson(prep.styleJson)) { ready ->
+                    ready.addImages(prep.icons)
+                    ready.addSource(GeoJsonSource("kecamatan", content.regions.geoJson))
+                    ready.addSource(GeoJsonSource("outside", prep.maskJson))
+                    ready.addLayer(FillLayer("outside-paper", "outside").withProperties(fillColor("#EFE6D2"), fillOpacity(0.97f)))
+                    ready.addLayer(LineLayer("outside-edge", "outside").withProperties(lineColor("#20333D"), lineOpacity(0.45f), lineWidth(2f)))
+                    val fog = RegionLook.FOGGED; val open = RegionLook.UNLOCKED
+                    ready.addLayer(FillLayer("clear-fill", "kecamatan").withProperties(fillColor(open.fill), fillOpacity(open.fillOpacity)))
+                    ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor(fog.fill), fillOpacity(fog.fillOpacity)))
+                    ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor(fog.line), lineOpacity(0.6f), lineWidth(fog.lineWidth), lineDasharray(arrayOf(3f, 2f))))
+                    ready.addLayer(LineLayer("clear-halo", "kecamatan").withProperties(lineColor("#FFFAEE"), lineOpacity(0.85f), lineWidth(RegionLook.HALO_WIDTH)))
+                    ready.addLayer(LineLayer("clear-edge", "kecamatan").withProperties(lineColor(open.line), lineWidth(open.lineWidth)))
+                    // Fog-lift: the newly unlocked kecamatan keeps its fog here, above the clear look, until it fades on the map.
+                    ready.addLayer(FillLayer("fog-lift", "kecamatan").withProperties(fillColor(fog.fill), fillOpacity(fog.fillOpacity)).withFilter(NONE))
+                    ready.addLayer(LineLayer("fog-lift-edge", "kecamatan").withProperties(lineColor(fog.line), lineOpacity(0.6f), lineWidth(fog.lineWidth),
+                        lineDasharray(arrayOf(3f, 2f))).withFilter(NONE))
+                    ready.addSource(GeoJsonSource("unlock-ring", EMPTY))
+                    ready.addLayer(FillLayer("ring-fill", "unlock-ring").withProperties(fillColor("#A23A35"), fillOpacity(0.12f)))
+                    ready.addLayer(LineLayer("ring-line", "unlock-ring").withProperties(lineColor("#A23A35"), lineWidth(2.5f), lineDasharray(arrayOf(2f, 1.5f))))
+                    ready.addSource(GeoJsonSource("device", EMPTY))
+                    ready.addLayer(CircleLayer("device-halo", "device").withProperties(circleRadius(24f), circleColor("#49766B"), circleOpacity(0.22f),
+                        circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP)))
+                    ready.addLayer(SymbolLayer("player", "device").withProperties(iconImage("player"), iconAnchor("bottom"), iconAllowOverlap(true), iconIgnorePlacement(true)))
+                    ready.addSource(GeoJsonSource("selected-pulse", EMPTY))
+                    ready.addLayer(CircleLayer("selected-pulse", "selected-pulse").withProperties(circleRadius(0f), circleColor("#A23A35"), circleOpacity(0f),
+                        circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP)))
+                    ready.addSource(GeoJsonSource("landmark-points", EMPTY))
+                    ready.addLayer(SymbolLayer("landmarks", "landmark-points").withProperties(
+                        iconImage(Expression.get("icon")), iconAnchor("bottom"), iconAllowOverlap(true), iconIgnorePlacement(true),
+                        iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT), symbolSortKey(Expression.get("z")),
+                        iconSize(pinSize(1.3f))))
+                    style = ready; map = m
+                    (context as? Activity)?.reportFullyDrawn()
+                }
             }
         }
     }
