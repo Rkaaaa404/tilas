@@ -128,24 +128,22 @@ class PersistenceTest {
         assertEquals(Phase.ENVELOPE.name, db.game().encounter(tugu)!!.phase)
     }
 
-    @Test fun sharpMatchedPhotoAddsOneCappedAtSix() = runBlocking {
+    @Test fun clearPhotoIsKeptAndLeavesTheRollAlone() = runBlocking {
         arriveAndOpen(); repo.choose(tugu, "pilar")
-        repo.usePhoto(tugu, PhotoVerdict(PhotoTier.SHARP, emptyList(), signalMatched = true), "/dev/null")
+        repo.usePhoto(tugu, PhotoVerdict(emptyList()), "/dev/null")
         val e = db.game().encounter(tugu)!!
-        assertEquals("photo", e.evidenceKind); assertEquals("sharp", e.qualityTier); assertEquals(1, e.diceBonus)
+        assertEquals("photo", e.evidenceKind)
         assertEquals(6, repo.roll(tugu))
-        assertEquals(6, db.game().encounter(tugu)!!.baseRoll)
         assertEquals("photo", repo.resolve(tugu).evidenceKind)
     }
 
-    @Test fun standardPhotoGivesNoBonusAndRejectedPhotoIsRefused() = runBlocking {
+    @Test fun unclearPhotoIsRefusedUntilRetaken() = runBlocking {
         db.close(); context.deleteDatabase(name)
         db = TilasDatabase.open(context, name); repo = GameRepository(db, content) { 3 }
         arriveAndOpen(); repo.choose(tugu, "pilar")
-        try { repo.usePhoto(tugu, PhotoVerdict(PhotoTier.REJECT, listOf(PhotoCheck.BLURRY), true), "/dev/null"); fail() } catch (_: IllegalArgumentException) {}
+        try { repo.usePhoto(tugu, PhotoVerdict(listOf(PhotoCheck.BLURRY)), "/dev/null"); fail() } catch (_: IllegalArgumentException) {}
         assertEquals(Phase.OBSERVE.name, db.game().encounter(tugu)!!.phase)
-        repo.usePhoto(tugu, PhotoVerdict(PhotoTier.STANDARD, emptyList(), signalMatched = true), "/dev/null")
+        repo.usePhoto(tugu, PhotoVerdict(emptyList()), "/dev/null")
         assertEquals(3, repo.roll(tugu))
-        assertEquals(3, db.game().encounter(tugu)!!.baseRoll)
     }
 }

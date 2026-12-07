@@ -24,8 +24,8 @@ def load_content():
     catalog = json.loads((CONTENT / 'places/surabaya-landmarks.json').read_text(encoding='utf-8'))
     return fixture, {l['id']: l for l in catalog['landmarks']}
 
-def narrative_context(fixture, stage, chapter, place, signal='none'):
-    return {'stage':stage,'mode':'demo','place':place['name'],'signal':signal,
+def narrative_context(fixture, stage, chapter, place):
+    return {'stage':stage,'mode':'demo','place':place['name'],
             'reference':{'title':chapter['title'],'figure':chapter['figure'],'story':chapter['story']},
             'sources':[s for s in fixture['sources'] if s['id'] in chapter['sourceIds']]}
 
@@ -42,8 +42,7 @@ class Start(Intent):
 
 class Observe(Intent):
     path: str
-    qualityTier: Literal['sketch', 'standard', 'sharp']
-    detectedSignal: Literal['aksara', 'pilar', 'arus', 'tepian', 'none']
+    evidenceKind: Literal['sketch', 'photo']
 
 def create_app(db_path=None, mode=None, dice=None, narrator=None):
     mode = mode or os.getenv('TILAS_MODE', 'demo')
@@ -128,7 +127,7 @@ def create_app(db_path=None, mode=None, dice=None, narrator=None):
                 return state['observe']
             chapter=chapters[state['start']['chapterId']]
             prompt=next(p for p in chapter['prompts'] if p['id']==intent.path)
-            context=narrative_context(fixture,'observe',chapter,places[state['placeId']],intent.detectedSignal)
+            context=narrative_context(fixture,'observe',chapter,places[state['placeId']])
             context['path']=intent.path
         comment=await storyteller.text(context,prompt['observation'])
         with transaction() as db:
@@ -137,8 +136,7 @@ def create_app(db_path=None, mode=None, dice=None, narrator=None):
                 return state['observe']
             if 'roll' in state:
                 raise ApiError(409,'already_rolled','Pengamatan sudah dikunci.')
-            bonus = int(intent.qualityTier == 'sharp' and intent.detectedSignal == intent.path)
-            result = {'encounterId':str(intent.encounterId), 'pass':True, 'diceBonus':bonus, 'comment':comment}
+            result = {'encounterId':str(intent.encounterId), 'pass':True, 'comment':comment}
             state.update(observation=observation, observe=result)
             save(db, intent.encounterId, state)
             return result
@@ -149,11 +147,10 @@ def create_app(db_path=None, mode=None, dice=None, narrator=None):
             if 'observe' not in state:
                 raise ApiError(409, 'observation_required', 'Simpan pengamatan dahulu.')
             if 'roll' not in state:
-                base = roll_die()
-                if not 1 <= base <= 6:
+                roll = roll_die()
+                if not 1 <= roll <= 6:
                     raise ValueError('Invalid server die')
-                bonus = state['observe']['diceBonus']
-                state['roll'] = {'encounterId':str(intent.encounterId), 'baseRoll':base, 'bonus':bonus, 'roll':min(6,base+bonus), 'rollOrigin':'server'}
+                state['roll'] = {'encounterId':str(intent.encounterId), 'roll':roll, 'rollOrigin':'server'}
                 save(db, intent.encounterId, state)
             return state['roll']
     @app.post('/encounter/resolve')
@@ -169,7 +166,7 @@ def create_app(db_path=None, mode=None, dice=None, narrator=None):
             if 'resolve' not in state:
                 value = state['roll']['roll']
                 tier = 0 if value <= 2 else 1 if value <= 4 else 2
-                card = {'id':str(uuid4()), 'chapterId':state['start']['chapterId'], 'path':state['observation']['path'], 'stampVariant':VARIANTS[tier], 'rarityTier':TIERS[tier], 'evidenceKind':'sketch' if state['observation']['qualityTier']=='sketch' else 'photo', 'archiveUrl':None}
+                card = {'id':str(uuid4()), 'chapterId':state['start']['chapterId'], 'path':state['observation']['path'], 'stampVariant':VARIANTS[tier], 'rarityTier':TIERS[tier], 'evidenceKind':state['observation']['evidenceKind'], 'archiveUrl':None}
                 state['resolve'] = {'encounterId':str(encounterId), 'card':card}
                 save(db, encounterId, state)
             return state['resolve']

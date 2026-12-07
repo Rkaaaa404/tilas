@@ -6,7 +6,7 @@ Keputusan untuk mode `live`:
 
 - `MAP`, `ARRIVED`, `ENVELOPE`, dan `OBSERVE` boleh berjalan offline. Kedatangan tetap dikunci di Room, narasi memakai fallback lokal, dan verifikasi foto berjalan di HP.
 - `STAMP` dan `CARD` membutuhkan backend. Bila offline, aplikasi tetap di `STAMP` dengan pesan "Butuh koneksi untuk Tera Cap" dan tombol coba lagi. Retry memakai `encounterId` yang sama sehingga hasil server stabil.
-- Room menyimpan hasil server (roll, bonus, kartu) setelah respons diterima. Klien tidak pernah membuat angka dadu live sendiri.
+- Room menyimpan hasil server (roll, kartu) setelah respons diterima. Klien tidak pernah membuat angka dadu live sendiri.
 - Satu-satunya hal yang diantrekan offline adalah unggahan gambar kartu ke Papan Arsip Bersama, dan hanya setelah server sudah menyelesaikan kartunya (`/encounter/resolve` berhasil tanpa gambar, lalu gambar diunggah ulang saat online). Album lokal tidak pernah ditimpa oleh antrean ini.
 
 Mode Demo pada build debug tetap mengikuti ADR-0001 (dadu lokal, `tilas-demo.db`).

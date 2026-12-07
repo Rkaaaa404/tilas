@@ -109,7 +109,7 @@ import id.tilas.demo.*
     c.prompts.filter { it.id != path }.forEach { other ->
         OutlinedButton(onClick = { choose(other.id) }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Ganti ke: ${other.label}") }
     }
-    Text("Foto diperiksa di HP ini saja. Foto tajam yang cocok dengan jalur memberi +1 dadu (maksimal 6).", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .7f))
+    Text("Foto diperiksa di HP ini saja: harus cukup terang dan tidak buram. Kalau belum jelas, ambil ulang.", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .7f))
 }
 
 @Composable fun StampDesk(e: Encounter, l: Landmark, number: String, busy: Boolean, debug: String?, shakes: Int, tap: () -> Unit, resolve: () -> Unit) {
@@ -121,11 +121,10 @@ import id.tilas.demo.*
             DiceStage(shakes, e.roll, onLanded = { landed = true })
             if (e.roll == null) {
                 ShakeDots(shakes)
-                Text(if (e.diceBonus > 0) "Jejak jelas ★ · dadumu nanti +1" else "Kocok HP 3× untuk memberi cap.", style = MaterialTheme.typography.bodySmall, color = Green)
+                Text("Kocok HP 3× untuk memberi cap.", style = MaterialTheme.typography.bodySmall, color = Green)
             } else if (landed) {
                 val variant = GameRules.variant(e.roll)
                 Text("Dadu ${e.roll} · Kartu ${Progress.stampTier(variant)}" + listOf("", " · kilau", " · holo")[cardTier(variant)], style = MaterialTheme.typography.titleMedium, color = Ink)
-                if (e.diceBonus > 0) Text("Dadu ${e.baseRoll} + 1 jejak jelas", style = MaterialTheme.typography.bodySmall, color = Green)
                 PostalStamp(l, number, variant, remember(e.id) { System.currentTimeMillis() }, Modifier.width(96.dp))
             }
         }

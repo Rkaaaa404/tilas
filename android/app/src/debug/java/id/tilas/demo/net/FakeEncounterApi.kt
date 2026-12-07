@@ -41,16 +41,15 @@ class FakeEncounterApi : EncounterApi {
     override suspend fun observe(deviceId: String, request: ObserveRequest) = lock.withLock {
         val state = get(deviceId, request.encounterId)
         val paths = if (state.start.chapterId == "suara-tertinggal") setOf("aksara", "pilar") else setOf("arus", "tepian")
-        if (request.path !in paths || request.qualityTier !in setOf("sketch", "standard", "sharp") || request.detectedSignal !in setOf("aksara", "pilar", "arus", "tepian", "none")) fail(422, "invalid_request")
+        if (request.path !in paths || request.evidenceKind !in setOf("sketch", "photo")) fail(422, "invalid_request")
         if (state.roll != null && state.observation != request) fail(409, "already_rolled")
         state.observation = request
-        ObserveResponse(request.encounterId, true, bonus(request), "Pengamatan Demo tersimpan.")
+        ObserveResponse(request.encounterId, true, "Pengamatan Demo tersimpan.")
     }
-    private fun bonus(o: ObserveRequest) = if (o.qualityTier == "sharp" && o.detectedSignal == o.path) 1 else 0
     override suspend fun roll(deviceId: String, request: EncounterRequest) = lock.withLock {
         val state = get(deviceId, request.encounterId)
-        val observation = state.observation ?: fail(409, "observation_required")
-        state.roll ?: RollResponse(request.encounterId, 4, bonus(observation), 4 + bonus(observation), "server").also { state.roll = it }
+        state.observation ?: fail(409, "observation_required")
+        state.roll ?: RollResponse(request.encounterId, 4, "server").also { state.roll = it }
     }
     override suspend fun resolve(deviceId: String, request: ResolveRequest, cardImage: ByteArray?) = lock.withLock {
         val state = get(deviceId, request.encounterId)
@@ -59,7 +58,7 @@ class FakeEncounterApi : EncounterApi {
         if (request.shareToArchive) fail(409, "archive_unavailable")
         state.resolved ?: ResolveResponse(request.encounterId, CardDto(UUID.randomUUID().toString(), state.start.chapterId,
             state.observation!!.path, GameRules.variant(roll.roll), if (roll.roll <= 2) "Perunggu" else if (roll.roll <= 4) "Perak" else "Emas",
-            if (state.observation!!.qualityTier == "sketch") "sketch" else "photo")).also { state.resolved = it }
+            state.observation!!.evidenceKind)).also { state.resolved = it }
     }
     override suspend fun archive(deviceId: String, placeId: String, limit: Int): ArchiveResponse = lock.withLock {
         validate(deviceId, deviceId)

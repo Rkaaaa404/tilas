@@ -11,12 +11,12 @@ class FakeEncounterApiTest {
         val start = StartRequest(id, "demo-tugu-pahlawan")
         assertEquals(api.start(device, start), api.start(device, start))
         try { api.roll(device, EncounterRequest(id)); fail() } catch (e: ApiException) { assertEquals(409, e.status) }
-        assertEquals(1, api.observe(device, ObserveRequest(id, "aksara", "sharp", "aksara")).diceBonus)
+        assertTrue(api.observe(device, ObserveRequest(id, "aksara", "photo")).pass)
         val roll = api.roll(device, EncounterRequest(id))
         assertEquals(roll, api.roll(device, EncounterRequest(id)))
         val request = ResolveRequest(id, false)
         val card = api.resolve(device, request)
-        assertEquals("Sayap", card.card.stampVariant)
+        assertEquals("Rapi", card.card.stampVariant)
         assertEquals(card, api.resolve(device, request))
         try { api.resolve(UUID.randomUUID().toString(), request); fail() } catch (e: ApiException) { assertEquals(404, e.status) }
         try { api.resolve(device, request, ByteArray(51201)); fail() } catch (e: ApiException) { assertEquals(413, e.status) }

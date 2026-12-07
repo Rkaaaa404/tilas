@@ -11,9 +11,10 @@ interface EncounterApi {
 data class EncounterRequest(val encounterId: String)
 data class StartRequest(val encounterId: String, val placeId: String)
 data class StartResponse(val encounterId: String, val chapterId: String, val narration: String)
-data class ObserveRequest(val encounterId: String, val path: String, val qualityTier: String, val detectedSignal: String)
-data class ObserveResponse(val encounterId: String, val pass: Boolean, val diceBonus: Int, val comment: String)
-data class RollResponse(val encounterId: String, val baseRoll: Int, val bonus: Int, val roll: Int, val rollOrigin: String)
+/** [evidenceKind] is "photo" (passed the on-device clarity check) or "sketch". */
+data class ObserveRequest(val encounterId: String, val path: String, val evidenceKind: String)
+data class ObserveResponse(val encounterId: String, val pass: Boolean, val comment: String)
+data class RollResponse(val encounterId: String, val roll: Int, val rollOrigin: String)
 data class ResolveRequest(val encounterId: String, val shareToArchive: Boolean)
 data class CardDto(val id: String, val chapterId: String, val path: String, val stampVariant: String, val rarityTier: String, val evidenceKind: String, val archiveUrl: String? = null)
 data class ResolveResponse(val encounterId: String, val card: CardDto)
