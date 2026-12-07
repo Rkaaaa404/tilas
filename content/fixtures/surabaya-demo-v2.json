@@ -16,17 +16,17 @@
       "prompts": [
         {
           "id": "aksara",
-          "label": "Foto tulisan",
+          "label": "Tulisan atau prasasti",
           "stamp": "Aksara",
-          "instruction": "Potret tulisan publik pada penanda, cukup dekat agar hurufnya terbaca.",
+          "instruction": "Arahkan kamera ke tulisan di penanda atau prasasti, cukup dekat sampai hurufnya terbaca. HP mencari minimal tiga huruf yang bisa dibaca.",
           "observation": "Pada sketsa, saya menemukan kata SURABAYA pada sebuah papan.",
           "sketch": "sign"
         },
         {
           "id": "pilar",
-          "label": "Foto tiang atau pilar",
+          "label": "Tiang, pilar, atau tugu",
           "stamp": "Pilar",
-          "instruction": "Potret garis tegak: tiang, pilar, atau siluet monumen, dengan kamera lurus.",
+          "instruction": "Potret benda tegak seperti tiang, pilar, atau tugu. Pegang HP lurus (tidak miring) sampai garis tegaknya memenuhi layar.",
           "observation": "Pada sketsa, saya menemukan garis tegak pada siluet monumen.",
           "sketch": "pillar"
         }
@@ -40,24 +40,24 @@
       "sourceIds": [
         "blueprint"
       ],
-      "localNarration": "Fiksi: Burung Pos menemukan surat dengan dua garis yang saling bersisian. Satu mengikuti arus, satu menjaga tepian. Jejak mana yang akan kamu titipkan?",
+      "localNarration": "Fiksi: Burung Pos menemukan surat dengan dua garis yang saling bersisian. Satu mengikuti arus, satu menyimpan sosok utuhnya. Jejak mana yang akan kamu titipkan?",
       "story": "Adaptasi fiksi terinspirasi motif Sura–Baya dari Surabaya. Dua bayang belajar berbagi ruang. Versi cerita dan sumber lokal masih menunggu audit; ini bukan kutipan legenda terverifikasi.",
       "prompts": [
         {
           "id": "arus",
-          "label": "Foto pola lengkung",
+          "label": "Ukiran atau pola melengkung",
           "stamp": "Arus",
-          "instruction": "Potret pola lengkung: riak, ukiran, atau taman melingkar. Jangan mendekati air untuk mengambil foto.",
+          "instruction": "Potret pola melengkung seperti ukiran, riak air, atau taman bundar, dan isi layar dengan lengkungannya. Jangan mendekati air untuk mengambil foto.",
           "observation": "Pada sketsa, saya menemukan garis lengkung yang mengikuti arus.",
           "sketch": "flow"
         },
         {
           "id": "tepian",
-          "label": "Foto garis pertemuan",
-          "stamp": "Tepian",
-          "instruction": "Potret garis batas dua permukaan, misalnya batu dan rumput.",
-          "observation": "Pada sketsa, saya menemukan batas antara dua permukaan.",
-          "sketch": "edge"
+          "label": "Seluruh landmark dari jauh",
+          "stamp": "Sosok",
+          "instruction": "Mundur sampai seluruh landmark masuk foto, dari kaki sampai puncaknya. HP mencari garis tegak dan mendatar dari bentuknya.",
+          "observation": "Pada sketsa, saya menggambar sosok utuh tempat ini dari kejauhan.",
+          "sketch": "sosok"
         }
       ]
     },
@@ -75,19 +75,19 @@
       "prompts": [
         {
           "id": "aksara",
-          "label": "Foto papan nama",
+          "label": "Papan nama atau penanda",
           "stamp": "Aksara",
-          "instruction": "Cari tulisan publik: papan nama, penanda, atau petunjuk arah. Potret cukup dekat agar hurufnya terbaca.",
+          "instruction": "Cari papan nama, penanda, atau petunjuk arah. Potret cukup dekat sampai hurufnya terbaca, minimal tiga huruf.",
           "observation": "Pada sketsa, saya menemukan nama tempat pada sebuah papan.",
           "sketch": "sign"
         },
         {
           "id": "tepian",
-          "label": "Foto garis pertemuan",
-          "stamp": "Tepian",
-          "instruction": "Cari garis pertemuan dua permukaan: rumput dan jalan setapak, air dan tanggul, lantai dan dinding. Potret satu garis batas yang panjang.",
-          "observation": "Pada sketsa, saya menemukan batas tempat dua permukaan bertemu.",
-          "sketch": "edge"
+          "label": "Seluruh landmark dari jauh",
+          "stamp": "Sosok",
+          "instruction": "Mundur sampai seluruh bangunan atau tempatnya masuk foto, dari bawah sampai atas, misalnya seluruh gedung, bukan pintunya saja. HP mencari garis tegak dan mendatar dari bentuknya.",
+          "observation": "Pada sketsa, saya menggambar seluruh sosok tempat ini dari kejauhan.",
+          "sketch": "sosok"
         }
       ]
     }

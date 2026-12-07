@@ -25,11 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
@@ -50,15 +52,50 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
+/**
+ * Sketch art for a path or sketch kind. Sosok (path id "tepian") is about the whole landmark, so given the [landmark] it
+ * is that landmark's pixel sprite standing whole inside viewfinder corners, at the 640×320 size of the painted sketches.
+ */
+fun observationArt(context: android.content.Context, kind: String, landmark: Landmark?): Bitmap =
+    if (landmark != null && (kind == "sosok" || kind == "tepian")) sosokSketch(LandmarkSprites.of(context, landmark))
+    else BitmapFactory.decodeResource(context.resources, observationResource(kind))
+
+private fun sosokSketch(sprite: Bitmap): Bitmap {
+    val small = Bitmap.createBitmap(160, 80, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(small)
+    val paint = android.graphics.Paint().apply { isFilterBitmap = false }
+    fun band(top: Int, bottom: Int, color: androidx.compose.ui.graphics.Color) {
+        paint.color = color.toArgb(); canvas.drawRect(0f, top.toFloat(), 160f, bottom.toFloat(), paint)
+    }
+    band(0, 40, Vellum); band(40, 64, Cream); band(64, 80, Green); band(66, 67, Gold)
+    val left = (160 - sprite.width) / 2; val top = 66 - sprite.height
+    canvas.drawBitmap(sprite, left.toFloat(), top.toFloat(), paint)
+    // Viewfinder corners: the whole landmark fits inside the frame.
+    paint.color = Ink.toArgb()
+    val l = left - 5f; val t = top - 5f; val r = left + sprite.width + 5f; val b = 70f
+    for ((x, y, dx, dy) in listOf(listOf(l, t, 1f, 1f), listOf(r, t, -1f, 1f), listOf(l, b, 1f, -1f), listOf(r, b, -1f, -1f))) {
+        canvas.drawRect(minOf(x, x + 6 * dx), minOf(y, y + dy), maxOf(x, x + 6 * dx), maxOf(y, y + dy), paint)
+        canvas.drawRect(minOf(x, x + dx), minOf(y, y + 6 * dy), maxOf(x, x + dx), maxOf(y, y + 6 * dy), paint)
+    }
+    return Bitmap.createScaledBitmap(small, 640, 320, false).also { if (it !== small) small.recycle() }
+}
+
 fun observationResource(kind: String): Int = when(kind) {
     "sign", "aksara" -> R.drawable.observation_sign
     "pillar", "pilar" -> R.drawable.observation_pillar
     "flow", "arus" -> R.drawable.observation_flow
-    "edge", "tepian" -> R.drawable.observation_edge
+    "edge", "sosok", "tepian" -> R.drawable.observation_edge
     else -> error("Unknown observation artwork: $kind")
 }
 
 @Composable fun Postbird(modifier: Modifier = Modifier, celebrate: Boolean = false, reaction: String? = null) {
+    val nod = rememberNod(reaction)
+    PostalSprite("postbird", if(celebrate) "celebrate" else "idle", "Burung Pos, pendamping surat",
+        modifier.graphicsLayer { rotationZ = nod.value }, if(celebrate) 2 else 0)
+}
+
+/** A small nod (degrees) each time [reaction] changes; stays 0 with motion off. */
+@Composable internal fun rememberNod(reaction: String?): Animatable<Float, AnimationVector1D> {
     val nod = remember { Animatable(0f) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(reaction, lifecycle) {
@@ -73,11 +110,10 @@ fun observationResource(kind: String): Int = when(kind) {
             })
         }
     }
-    PostalSprite("postbird", if(celebrate) "celebrate" else "idle", "Burung Pos, pendamping surat",
-        modifier.graphicsLayer { rotationZ = nod.value }, if(celebrate) 2 else 0)
+    return nod
 }
 
-@Composable private fun PostalSprite(asset: String, animationName: String, description: String, modifier: Modifier, stillFrame: Int) {
+@Composable internal fun PostalSprite(asset: String, animationName: String, description: String, modifier: Modifier, stillFrame: Int) {
     val context=LocalContext.current
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     val sheet=remember(context, asset) { context.assets.open("sprites/$asset.png").use { BitmapFactory.decodeStream(it).asImageBitmap() } }
@@ -114,7 +150,8 @@ fun observationResource(kind: String): Int = when(kind) {
  * The picture on the card's face, never the archive card itself: the kept clean photo, the sketch art for sketch
  * cards, or for older photo cards (whose photo was deleted) the photo area cut out of their archive JPEG.
  */
-@Composable fun CardPicture(card: Postcard, placeName: String, modifier: Modifier = Modifier) {
+@Composable fun CardPicture(card: Postcard, landmark: Landmark, modifier: Modifier = Modifier) {
+    val placeName = landmark.name.substringBefore(" (")
     val context = LocalContext.current
     key(card.id, card.imagePath) {
         val picture by produceState<Pair<ImageBitmap, Boolean>?>(null) {
@@ -127,7 +164,7 @@ fun observationResource(kind: String): Int = when(kind) {
                     else -> card.imagePath?.let { BitmapFactory.decodeFile(it) }?.takeIf { it.width == 320 && it.height == 200 }
                         ?.let { archive -> Bitmap.createBitmap(archive, 10, 10, 300, 129).also { if (it !== archive) archive.recycle() } }
                 }
-                photo?.let { it.asImageBitmap() to false } ?: (BitmapFactory.decodeResource(context.resources, observationResource(card.path)).asImageBitmap() to true)
+                photo?.let { it.asImageBitmap() to false } ?: (observationArt(context, card.path, landmark).asImageBitmap() to true)
             }
         }
         Box(modifier, contentAlignment = Alignment.Center) {
@@ -149,7 +186,7 @@ fun observationResource(kind: String): Int = when(kind) {
             value = withContext(Dispatchers.Default) {
                 // A rendered card (photo or sketch) wins; older cards are drawn from the sketch art.
                 imagePath?.let { BitmapFactory.decodeFile(it) }?.let { return@withContext it.asImageBitmap() }
-                val source=BitmapFactory.decodeResource(context.resources,observationResource(path))
+                val source=observationArt(context, path, null)
                 try {
                     val bytes=renderCard(CardEvidence.IllustratedSketch(source),placeName,path,variant)
                     BitmapFactory.decodeByteArray(bytes,0,bytes.size).asImageBitmap()

@@ -18,14 +18,14 @@
   "c": {
    "speaker": "burung-pos",
    "portrait": "happy",
-   "text": "Bantu aku mengisinya. Foto papan namanya, atau garis tempat dua permukaan bertemu?",
+   "text": "Bantu aku mengisinya. Foto papan namanya, atau potret {place} utuh dari jauh?",
    "choices": [
     {
-     "label": "Foto papan nama",
+     "label": "Papan nama atau penanda",
      "next": "aksara"
     },
     {
-     "label": "Foto garis pertemuan",
+     "label": "Seluruh landmark dari jauh",
      "next": "tepian"
     }
    ]
@@ -39,7 +39,7 @@
   "tepian": {
    "speaker": "burung-pos",
    "portrait": "happy",
-   "text": "Cari tempat dua permukaan bertemu: rumput dan jalan, air dan tanggul. Jangan terlalu dekat ke air.",
+   "text": "Mundur pelan-pelan sampai seluruh {place} masuk foto, dari bawah sampai atas. Lihat sekeliling dulu sebelum melangkah ya.",
    "path": "tepian"
   }
  }

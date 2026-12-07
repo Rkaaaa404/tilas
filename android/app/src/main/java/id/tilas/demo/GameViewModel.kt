@@ -156,7 +156,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         try {
             val l = content.landmark(id)
             val stamp = StampFace(LandmarkSprites.of(getApplication(), l), albumNumber(content, l), stampDate(card.createdAt))
-            val path = withContext(Dispatchers.IO) { EvidenceFiles.renderCardImage(getApplication(), repo.encounter(id), card, l.name.substringBefore(" ("), stamp) }
+            val path = withContext(Dispatchers.IO) { EvidenceFiles.renderCardImage(getApplication(), repo.encounter(id), card, l, stamp) }
             repo.attachImage(card.id, path)
         } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w("TilasCard", "card image not rendered", e) }
     }

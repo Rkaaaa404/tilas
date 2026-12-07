@@ -21,11 +21,11 @@
    "text": "Ayo isi lagi dengan satu jejak yang benar-benar ada di sini. Mau foto tulisan, atau tiang dan pilarnya?",
    "choices": [
     {
-     "label": "Foto tulisan",
+     "label": "Tulisan atau prasasti",
      "next": "aksara"
     },
     {
-     "label": "Foto tiang atau pilar",
+     "label": "Tiang, pilar, atau tugu",
      "next": "pilar"
     }
    ]

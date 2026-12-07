@@ -182,12 +182,13 @@ fun DioramaMap(
                 m.uiSettings.isTiltGesturesEnabled = false
                 // Follow the zoom with the pitch during finger gestures only. A moveCamera() during animateCamera() cancels the
                 // animation (the Pusatkan button stopped partway); programmatic moves already carry their final tilt.
+                // Steps of 2°, not 0.5°: every extra camera move costs a frame plan, and finer steps measurably janked pinch zoom.
                 var gesture = false
                 m.addOnCameraMoveStartedListener { reason -> gesture = reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE }
                 m.addOnCameraMoveListener {
                     if (!gesture) return@addOnCameraMoveListener
                     val want = MapTilt.forZoom(m.cameraPosition.zoom)
-                    if (kotlin.math.abs(m.cameraPosition.tilt - want) > 0.5) m.moveCamera(CameraUpdateFactory.tiltTo(want))
+                    if (kotlin.math.abs(m.cameraPosition.tilt - want) > 2.0) m.moveCamera(CameraUpdateFactory.tiltTo(want))
                 }
                 m.uiSettings.isAttributionEnabled = false
                 m.uiSettings.isLogoEnabled = false

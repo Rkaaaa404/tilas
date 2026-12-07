@@ -22,7 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -95,11 +96,11 @@ import id.tilas.demo.*
     }
 }
 
-@Composable fun Observation(c: Chapter, path: String, busy: Boolean, gate: EvidenceStatus, choose: (String) -> Unit, camera: () -> Unit, sketch: () -> Unit) {
+@Composable fun Observation(c: Chapter, l: Landmark, path: String, busy: Boolean, gate: EvidenceStatus, choose: (String) -> Unit, camera: () -> Unit, sketch: () -> Unit) {
     val p = c.prompt(path)
-    PostalHeading("Foto satu detail.")
+    PostalHeading(if (path == "tepian") "Foto sosok utuhnya." else "Foto satu detail.")
     Text(p.instruction, color = Ink)
-    LetterPaper { PostalSketch(p.sketch); Text(p.observation, color = Ink); Text("Contoh sketsa · cap ${p.stamp}", color = Green, style = MaterialTheme.typography.labelMedium) }
+    LetterPaper { PostalSketch(p.sketch, l); Text(p.observation, color = Ink); Text("Contoh sketsa · cap ${p.stamp}", color = Green, style = MaterialTheme.typography.labelMedium) }
     // ADR-0006: the evidence is taken at the place, even when the letter was opened earlier.
     if (!gate.allowed) Text(gate.message, Modifier.fillMaxWidth().background(Vellum, RoundedCornerShape(8.dp)).padding(12.dp),
         color = Red, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
@@ -133,9 +134,11 @@ import id.tilas.demo.*
     else if (landed) PostalAction("Cap & simpan kartu", enabled = !busy, color = Gold, action = resolve)
 }
 
-@Composable fun PostalSketch(kind: String) {
+@Composable fun PostalSketch(kind: String, l: Landmark) {
+    val context = LocalContext.current
+    val art = remember(kind, l.id) { observationArt(context, kind, l).asImageBitmap() }
     Box(Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(4.dp))) {
-        Image(ImageBitmap.imageResource(observationResource(kind)), "Contoh sketsa, bukan foto lokasi",
+        Image(art, "Contoh sketsa, bukan foto lokasi",
             Modifier.fillMaxSize(), contentScale = ContentScale.Fit, filterQuality = FilterQuality.None)
         if (kind == "sign") Text("SURABAYA", Modifier.align(Alignment.Center), fontFamily = Fraunces, fontSize = 20.sp, color = Ink)
     }

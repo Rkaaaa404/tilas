@@ -12,3 +12,5 @@ landmark-catalog,OpenStreetMap contributors via Nominatim and Overpass,content/p
 Fraunces,Undercase Type,https://github.com/google/fonts/tree/main/ofl/fraunces,SIL Open Font License 1.1,License in art/Fraunces-OFL.txt
 letter-delivery-audio,Project procedural composition,scripts/make_delivery_audio.py,Project-owned original,2026-12-03; 4.2s chime and pad; no third-party samples
 theme.mp3,External recording supplied by project owner,content/audio/README.md (source filename and SHA-256),No separate redistribution license supplied,Shared development soundtrack; replacement awaits team choice; not original Tilas music
+penjaga-sprites,Project team,scripts/draw_penjaga_sprites.py -> content/sprites/penjaga.png,Project-owned,2026-12-07; original Penjaga (white beskap; blangkon; jarik) 8 frames 32x44 with manifest; QA sheet art/qa/penjaga-sheet.png
+envelope-sprite,Project team,scripts/draw_penjaga_sprites.py -> content/sprites/envelope.png,Project-owned,2026-12-07; pixel airmail envelope 3 frames 30x30 for the letter delivery

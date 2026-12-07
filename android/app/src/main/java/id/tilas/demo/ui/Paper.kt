@@ -122,24 +122,6 @@ val SPRITES: Map<String, List<String>> = mapOf(
 
 fun spriteFor(sprite: String): List<String> = SPRITES[sprite] ?: SPRITES.getValue("monumen")
 
-/** Penjaga: an original paper-lantern spirit of the place (never a real or religious figure). Mood swaps the face rows. */
-fun penjagaGrid(keeperId: String, mood: String): List<String> {
-    val crown = when (keeperId) {
-        "penjaga-tugu" -> listOf(".......gg.......", "......wwww......", "......tsst......")
-        "penjaga-jembatan" -> listOf("................", "...rrrrrrrrrr...", "...r.r.r.r.r....")
-        else -> listOf("................", "....nnnnnnnn....", "....wkwkwkwk....")
-    }
-    val b = if (keeperId == "penjaga-balai") "n" else "r"
-    val eyes = when (mood) { "sad" -> "..kykWyyyyWkyk.."; "hopeful" -> "..kyWWyyyyWWyk.."; else -> "..kyWkyyyykWyk.." }
-    val cheeks = if (mood == "hopeful") "..kpyyyyyyyypk.." else "..kyyyyyyyyyyk.."
-    val (m1, m2) = if (mood == "sad") "..kyyykkkkyyyk.." to "..kyykyyyykyyk.." else "..kyykyyyykyyk.." to "..kyyykkkkyyyk.."
-    return crown + listOf(
-        "....kkkkkkkk....", "...kyyyyyyyyk...", "..kyyyyyyyyyyk..", eyes, cheeks, m1, m2, "...kyyyyyyyyk...",
-        "...k${b.repeat(8)}k...", "..k${b}${b}w${b.repeat(4)}w${b}${b}k..", "..k${b.repeat(10)}k..", "...k${b.repeat(8)}k...",
-        "....kkkkkkkk....", ".....ss..ss.....", "....kk....kk...."
-    )
-}
-
 /** One texel per grid cell, transparent background. Scaled up with nearest filtering by the caller. */
 fun gridBitmap(grid: List<String>): Bitmap {
     val bmp = Bitmap.createBitmap(grid.maxOf { it.length }, grid.size, Bitmap.Config.ARGB_8888)

@@ -4,7 +4,7 @@ Folder `content/` dimasukkan langsung oleh Gradle (`android/app/build.gradle.kts
 
 Lihat **[../docs/data-contract.md](../docs/data-contract.md)** dan **[../docs/BLUEPRINT.md](../docs/BLUEPRINT.md)** untuk spesifikasi skema JSON.
 
-- `fixtures/surabaya-demo-v2.json`: Tiga bab template Demo yang dipakai bersama oleh landmark: sejarah (Aksara/Pilar), legenda (Arus/Tepian), dan Jejak Sudut Kota untuk landmark biasa (Aksara/Tepian).
+- `fixtures/surabaya-demo-v2.json`: Tiga bab template Demo yang dipakai bersama oleh landmark: sejarah (Aksara/Pilar), legenda (Arus/Sosok), dan Jejak Sudut Kota untuk landmark biasa (Aksara/Sosok). Jalur Sosok memakai id `tepian`.
 - `places/surabaya-landmarks.json`: 44 landmark Demo dari snapshot OSM, minimal satu per kecamatan (belum disurvei, khusus build debug, ADR-0003).
 - `maps/surabaya-kecamatan.geojson`: Batas 31 kecamatan Surabaya, snapshot OSM disederhanakan (ODbL) untuk Kabut Halimun dan Album per kecamatan.
 - `maps/surabaya-mask.geojson`: Kertas penutup area di luar Kota Surabaya (persegi dikurangi gabungan 31 kecamatan), dibuat oleh `scripts/make_surabaya_mask.py` (ODbL).

@@ -18,14 +18,14 @@
   "c": {
    "speaker": "burung-pos",
    "portrait": "happy",
-   "text": "Bantu aku menggambarnya lagi. Ikuti arus, atau jaga tepian?",
+   "text": "Bantu aku menggambarnya lagi. Ikuti arus, atau abadikan sosoknya utuh?",
    "choices": [
     {
-     "label": "Foto pola lengkung",
+     "label": "Ukiran atau pola melengkung",
      "next": "arus"
     },
     {
-     "label": "Foto garis pertemuan",
+     "label": "Seluruh landmark dari jauh",
      "next": "tepian"
     }
    ]
@@ -39,7 +39,7 @@
   "tepian": {
    "speaker": "burung-pos",
    "portrait": "happy",
-   "text": "Cari batas dua permukaan: rumput dan batu, aspal dan trotoar.",
+   "text": "Mundur sampai seluruh {place} masuk foto, seperti melukis potretnya dari seberang jalan.",
    "path": "tepian"
   }
  }

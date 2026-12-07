@@ -75,7 +75,7 @@ Lihat [docs/design/exploration-and-capture.md](docs/design/exploration-and-captu
 | **Kemiringan peta** | `MapTilt.forZoom` | Kemiringan kamera peta ditentukan zoom: jauh 20° (2.5D), dekat 60° (3D). |
 | **Kabut Halimun (peta)** | lapisan `fog-fill`/`fog-edge` di `DioramaMap` (MapLibre, per kecamatan) | Lapisan abu-abu berkabut di atas kecamatan yang belum dijelajah. Tersibak saat landmark pertama di kecamatan itu tertangkap, lalu menipis sesuai progres. |
 | **Tanya Penjaga** | `AskRules`, `AskApi`, `AskState`, `worker/` (`POST /ask`) | Pertanyaan bebas pemain kepada pembicara landmark di Dialog VN (Penjaga atau Burung Pos), dijawab AI dengan Google Search dan rujukan. Maks. 3 per kunjungan; tidak memengaruhi hasil permainan ([ADR-0007](docs/adr/0007-tanya-penjaga-ai-worker.md)). |
-| **Penjaga** | `Landmark.keeperId`, `penjagaGrid`, `dialogue.speaker = "penjaga"` | Karakter pixel orisinal yang mempersonifikasikan sebuah landmark unggulan dan bercerita tentang sejarah tempatnya. Bukan tokoh nyata dan bukan tokoh religius. |
+| **Penjaga** | `Landmark.keeperId`, `KeeperPortrait`, `content/sprites/penjaga.png`, `dialogue.speaker = "penjaga"` | Roh orisinal sebuah landmark unggulan dalam wujud pria Surabaya berbeskap putih dan blangkon, yang bercerita tentang sejarah tempatnya. Bukan tokoh nyata dan bukan tokoh religius. |
 | **Dialog VN** | `DialogueGraph`, `DialogueRunner`, `DialogueScreen` (`content/dialogue/<dialogueId>.json`) | Dialog bergaya visual novel (potret, kotak nama, teks mesin ketik, pilihan) yang muncul otomatis saat `ArrivalGate` membuka landmark. Menggantikan layar amplop pada fase `ENVELOPE`. |
 | **Kembaran Digital (*Digital Twin*)** | — (visi jangka panjang) | Rekonstruksi 3D landmark dari arsip foto multi-sudut beserta titik posisi pemotretan, untuk konservasi dan pengarsipan cagar budaya. Tidak dibangun semester ini. |
 
@@ -88,7 +88,7 @@ Istilah dunia tetap dipakai di cerita dan dialog (selalu disertai penjelasan, mi
 | Istilah dunia / kode | Label UI |
 | :--- | :--- |
 | Halimun tersibak | **Kabut terangkat!** · Kec. X terbuka di peta |
-| Jalur `aksara` / `pilar` / `arus` / `tepian` | **Foto tulisan / papan nama**, **Foto tiang atau pilar**, **Foto pola lengkung**, **Foto garis pertemuan** |
+| Jalur `aksara` / `pilar` / `arus` / `tepian` | **Tulisan atau prasasti / Papan nama atau penanda**, **Tiang, pilar, atau tugu**, **Ukiran atau pola melengkung**, **Seluruh landmark dari jauh** (cap *Sosok*; id jalur tetap `tepian` agar kartu lama aman) |
 | Fase Dialog · Amati · Tera Cap · Tangkap | **Ngobrol · Foto · Kocok cap · Kartu** |
 | Potret jejak / gunakan sketsa | **Ambil foto** / **Pakai sketsa saja** |
 | Tera cap & tangkap | **Cap & simpan kartu** |

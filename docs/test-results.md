@@ -4,6 +4,13 @@ Hanya hasil yang benar-benar dijalankan. Entri terbaru di atas. Klaim GPS lapang
 
 Cara menjalankan pemeriksaan ada di [README](../README.md#build-dan-pengujian).
 
+## 7 Desember 2026 · Zoom peta dan jalur Sosok (Xiaomi 25069PTEBG)
+
+- **Zoom peta.** Waktu tiap frame dicatat lewat `onDidFinishRenderingFrame` (log sementara, khusus debug). Skenarionya zoom satu jari yang kontinu (double tap lalu seret) dua kali dari z14.4, dengan varian diselang-seling agar suhu HP tidak berat sebelah. Layar 120 Hz. Beban ada di *encode* CPU (median 17–27 ms), sementara render GPU hanya median ~1 ms.
+- Persentase frame >25 ms: tanpa perubahan 41–72% (median ~65%); dengan gedung opaque dan garis tapak berhenti di z15, 28–51%; ditambah tilt-follow per 2° (sebelumnya 0,5°), 17–45% (median ~24%). Tanpa layer gedung sama sekali 7–9%, jadi geometri gedung yang menjadi biang. Tile LOD (`setTileLodPitchThreshold`) dan mematikan prefetch tidak membantu, jadi dibuang. Kemiringan maksimum 60° tetap, gedung 3D tetap terlihat (tangkapan layar z14.4 dan ~z17).
+- **Jalur Sosok** (id `tepian`). `PhotoCheckTest`: pola fasad (tepi tegak dan mendatar) cocok; garis satu arah dan pola cincin tidak cocok. Di HP, Grha ITS → "Ganti ke: Seluruh landmark dari jauh" menampilkan instruksi baru, contoh berupa sprite Grha ITS dalam sudut bingkai, dan "cap Sosok". Foto sungguhan untuk bonus +1 belum diuji di lokasi.
+- **Penjaga baru dan amplop pixel.** `PenjagaSpriteTest` lulus. Rekaman layar Tugu Pahlawan: adegan amplop menampilkan Penjaga berbeskap; pada animasi Terima surat, amplop pixel membesar per piksel utuh, tutupnya terbuka, dan surat mengintip sebelum layar memudar. Di dialog, Penjaga menunduk saat sedih, membuka tangan saat berharap sambil bicara, dan mengangguk tiap ganti baris. Pada node pilihan (dengan tombol Tanya), potret kini berdiri di atas panel dialog; sebelumnya badan sampai wajahnya tertutup. Adegan AR untuk Penjaga baru belum dicoba.
+
 ## 7 Desember 2026 · Tanya Penjaga (Xiaomi 25069PTEBG)
 
 - Worker `tilas-ask` di `https://tilas-ask.tilas-ask.workers.dev`, model `gemini-3.5-flash-lite` dengan Grounding with Google Search. `npm test`: 14 tes lulus; typecheck bersih.

@@ -8,7 +8,7 @@ import android.graphics.Matrix
 import id.tilas.demo.card.CardEvidence
 import id.tilas.demo.card.StampFace
 import id.tilas.demo.card.renderCard
-import id.tilas.demo.ui.observationResource
+import id.tilas.demo.ui.observationArt
 import java.io.File
 
 /** Local evidence files. Photos are re-encoded from pixels, so no camera EXIF (time, GPS, device) survives. */
@@ -51,9 +51,10 @@ object EvidenceFiles {
      * Renders the watermarked archive card (≤50 KB JPEG, the only image ever uploaded) and keeps the observation
      * photo it was made from as the card's clean photo ([cardPhoto]).
      */
-    fun renderCardImage(context: Context, e: Encounter, card: Postcard, placeName: String, stamp: StampFace): String {
+    fun renderCardImage(context: Context, e: Encounter, card: Postcard, landmark: Landmark, stamp: StampFace): String {
+        val placeName = landmark.name.substringBefore(" (")
         val photo = e.photoPath?.let(::File)?.takeIf { card.evidenceKind == "photo" && it.exists() }
-        val source = if (photo != null) BitmapFactory.decodeFile(photo.path) else BitmapFactory.decodeResource(context.resources, observationResource(card.path))
+        val source = if (photo != null) BitmapFactory.decodeFile(photo.path) else observationArt(context, card.path, landmark)
         val bytes = try {
             renderCard(if (photo != null) CardEvidence.Photo(source) else CardEvidence.IllustratedSketch(source), placeName, card.path, card.stampVariant, stamp)
         } finally { source.recycle() }

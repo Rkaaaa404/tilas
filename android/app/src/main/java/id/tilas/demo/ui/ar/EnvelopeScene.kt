@@ -236,7 +236,9 @@ import kotlin.coroutines.resume
 private class Sender(val bitmap: Bitmap, val heightMetres: Float, val name: String)
 
 private fun senderSprite(context: Context, l: Landmark): Sender = if (l.keeperId != null) {
-    Sender(gridBitmap(penjagaGrid(l.keeperId, "hopeful")), 1.0f, "Penjaga ${l.name.substringBefore(" (")}")
+    // Frame 4 of the Penjaga sheet: the hopeful still (scripts/draw_penjaga_sprites.py).
+    val sheet = context.assets.open("sprites/penjaga.png").use(BitmapFactory::decodeStream)
+    Sender(Bitmap.createBitmap(sheet, 4 * 32, 0, 32, 44).also { if (it !== sheet) sheet.recycle() }, 1.0f, "Penjaga ${l.name.substringBefore(" (")}")
 } else {
     val sheet = context.assets.open("sprites/postbird.png").use(BitmapFactory::decodeStream)
     Sender(Bitmap.createBitmap(sheet, 0, 0, 32, 32).also { if (it !== sheet) sheet.recycle() }, 0.6f, "Burung Pos")
@@ -333,7 +335,7 @@ private fun shadowBitmap(): Bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.A
         Box(Modifier.align(Alignment.Center).offset(y = 120.dp).fillMaxWidth(.5f), contentAlignment = Alignment.BottomCenter) {
             ComposeCanvas(Modifier.fillMaxWidth(.8f).height(22.dp)) { drawOval(Ink.copy(alpha = .25f), Offset(0f, 0f), UiSize(size.width, size.height)) }
             val sprite = Modifier.padding(bottom = 10.dp).fillMaxWidth().aspectRatio(sender.bitmap.width.toFloat() / sender.bitmap.height)
-            if (landmark.keeperId != null) KeeperPortrait(landmark.keeperId, sprite, description = sender.name) else Postbird(sprite)
+            if (landmark.keeperId != null) KeeperPortrait(sprite, description = sender.name) else Postbird(sprite)
         }
     }
 }

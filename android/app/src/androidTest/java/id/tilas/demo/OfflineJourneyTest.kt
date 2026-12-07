@@ -77,7 +77,7 @@ class OfflineJourneyTest {
         click("Teleport · debug")
         openEnvelope()
         click("Lewati")
-        click("Foto tulisan")
+        click("Tulisan atau prasasti")
         click("Mulai mengamati · Cap Aksara")
         click("Pakai sketsa saja")
         repeat(3) { click("Lempar dadu") }
@@ -130,9 +130,9 @@ class OfflineJourneyTest {
         waitText("Lewati")
         snapshot("04-dialogue")
         click("Lewati")
-        click("Foto tulisan")
+        click("Tulisan atau prasasti")
         click("Mulai mengamati · Cap Aksara")
-        click("Ganti ke: Foto tiang atau pilar")
+        click("Ganti ke: Tiang, pilar, atau tugu")
         click("Pakai sketsa saja")
         repeat(3) { click("Lempar dadu") }
         click("Cap & simpan kartu")
@@ -210,7 +210,7 @@ class OfflineJourneyTest {
         click("Teleport · debug")
         openEnvelope()
         click("Lewati")
-        click("Foto tulisan")
+        click("Tulisan atau prasasti")
         click("Mulai mengamati · Cap Aksara")
         ui.activityRule.scenario.recreate()
         // The open letter survives recreation (saved route + persisted OBSERVE phase and path).
