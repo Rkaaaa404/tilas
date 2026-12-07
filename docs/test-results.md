@@ -4,6 +4,11 @@ Hanya hasil yang benar-benar dijalankan. Entri terbaru di atas. Klaim GPS lapang
 
 Cara menjalankan pemeriksaan ada di [README](../README.md#build-dan-pengujian).
 
+## 7 Desember 2026 · Pemeriksaan foto tanpa bonus dadu (Xiaomi 25069PTEBG)
+
+- Bonus +1 dadu dihapus seluruhnya (app, `FakeEncounterApi`, backend). Pemeriksaan foto kini hanya syarat: terlalu gelap, terlalu terang, atau buram harus diambil ulang. ML Kit OCR dan pencocokan jalur juga dihapus. Kontrak `observe` sekarang mengirim `evidenceKind` (`sketch`/`photo`), dan `roll` hanya mengembalikan `roll`.
+- `PhotoCheckTest` (gelap, silau, buram ditolak; foto jelas diterima), `GameRulesTest`, dan `FakeEncounterApiTest` lulus. Backend `pytest`: 38 lulus.
+
 ## 7 Desember 2026 · Zoom peta dan jalur Sosok (Xiaomi 25069PTEBG)
 
 - **Zoom peta.** Waktu tiap frame dicatat lewat `onDidFinishRenderingFrame` (log sementara, khusus debug). Skenarionya zoom satu jari yang kontinu (double tap lalu seret) dua kali dari z14.4, dengan varian diselang-seling agar suhu HP tidak berat sebelah. Layar 120 Hz. Beban ada di *encode* CPU (median 17–27 ms), sementara render GPU hanya median ~1 ms.

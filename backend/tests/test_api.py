@@ -12,10 +12,10 @@ def test_complete_retry_and_reopen(tmp_path):
         assert first.status_code==200
         assert c.post('/encounter/start',json=start,headers=headers).json()==first.json()
         assert c.post('/encounter/roll',json={'encounterId':eid},headers=headers).status_code==409
-        observed=c.post('/encounter/observe',json={'encounterId':eid,'path':'aksara','qualityTier':'sharp','detectedSignal':'aksara'},headers=headers)
-        assert observed.json()['diceBonus']==1
+        observed=c.post('/encounter/observe',json={'encounterId':eid,'path':'aksara','evidenceKind':'photo'},headers=headers)
+        assert observed.json()['pass'] is True and 'diceBonus' not in observed.json()
         roll=c.post('/encounter/roll',json={'encounterId':eid},headers=headers).json()
-        assert roll=={'encounterId':eid,'baseRoll':6,'bonus':1,'roll':6,'rollOrigin':'server'}
+        assert roll=={'encounterId':eid,'roll':6,'rollOrigin':'server'}
     with client() as c:
         assert c.post('/encounter/roll',json={'encounterId':eid},headers=headers).json()==roll
         card=c.post('/encounter/resolve',data={'encounterId':eid,'shareToArchive':'false'},headers=headers)
@@ -38,9 +38,8 @@ def test_each_demo_path_resolves_all_stamp_variants(tmp_path,place,path,value,va
     with TestClient(create_app(db_path=db,mode='demo',dice=lambda:value)) as c:
         start=c.post('/encounter/start',json={'encounterId':eid,'placeId':place},headers=h)
         assert start.status_code==200
-        observed=c.post('/encounter/observe',json={'encounterId':eid,'path':path,'qualityTier':'sketch','detectedSignal':'none'},headers=h)
+        observed=c.post('/encounter/observe',json={'encounterId':eid,'path':path,'evidenceKind':'sketch'},headers=h)
         assert observed.status_code==200
-        assert observed.json()['diceBonus']==0
         assert c.post('/encounter/roll',json={'encounterId':eid},headers=h).json()['roll']==value
         result=c.post('/encounter/resolve',data={'encounterId':eid,'shareToArchive':'false'},headers=h)
         assert result.status_code==200
@@ -51,18 +50,19 @@ def test_each_demo_path_resolves_all_stamp_variants(tmp_path,place,path,value,va
     with TestClient(create_app(db_path=db,mode='demo',dice=lambda:2)) as reopened:
         assert reopened.post('/encounter/resolve',data={'encounterId':eid,'shareToArchive':'false'},headers=h).json()==result.json()
 
-@pytest.mark.parametrize('tier,signal,bonus', [('sketch','aksara',0),('standard','aksara',0),('sharp','none',0),('sharp','pilar',0),('sharp','aksara',1)])
-def test_bonus_and_locked_observation(tmp_path,tier,signal,bonus):
+@pytest.mark.parametrize('kind', ['sketch','photo'])
+def test_evidence_never_changes_the_roll_and_observation_locks(tmp_path,kind):
     with TestClient(create_app(db_path=tmp_path/'test.db',mode='demo',dice=lambda:1)) as c:
         h={'X-Device-Id':str(uuid4())}; eid=str(uuid4())
         c.post('/encounter/start',json={'encounterId':eid,'placeId':'tugu-pahlawan'},headers=h)
-        observation={'encounterId':eid,'path':'aksara','qualityTier':tier,'detectedSignal':signal}
-        assert c.post('/encounter/observe',json=observation,headers=h).json()['diceBonus']==bonus
-        assert c.post('/encounter/roll',json={'encounterId':eid},headers=h).json()['roll']==1+bonus
+        observation={'encounterId':eid,'path':'aksara','evidenceKind':kind}
+        assert 'diceBonus' not in c.post('/encounter/observe',json=observation,headers=h).json()
+        assert c.post('/encounter/roll',json={'encounterId':eid},headers=h).json()['roll']==1
         assert c.post('/encounter/observe',json=observation,headers=h).status_code==200
         assert c.post('/encounter/observe',json={**observation,'path':'pilar'},headers=h).status_code==409
         resolved=c.post('/encounter/resolve',data={'encounterId':eid,'shareToArchive':'false'},headers=h).json()
         assert resolved['card']['stampVariant']=='Terbalik + panah'
+        assert resolved['card']['evidenceKind']==kind
 
 def test_reject_invalid_and_unpublished(tmp_path):
     with TestClient(create_app(db_path=tmp_path/'live.db',mode='live')) as c:
@@ -82,9 +82,9 @@ def test_conflict_concurrent_retry_and_upload_limit(tmp_path):
         h={'X-Device-Id':str(uuid4())}; eid=str(uuid4()); intent={'encounterId':eid}
         c.post('/encounter/start',json={**intent,'placeId':'tugu-pahlawan'},headers=h)
         assert c.post('/encounter/start',json={**intent,'placeId':'jembatan-merah'},headers=h).status_code==409
-        assert c.post('/encounter/observe',json={**intent,'path':'arus','qualityTier':'sharp','detectedSignal':'arus'},headers=h).status_code==422
+        assert c.post('/encounter/observe',json={**intent,'path':'arus','evidenceKind':'photo'},headers=h).status_code==422
         assert c.post('/encounter/resolve',data={**intent,'shareToArchive':'false'},headers=h).status_code==409
-        c.post('/encounter/observe',json={**intent,'path':'aksara','qualityTier':'sketch','detectedSignal':'none'},headers=h)
+        c.post('/encounter/observe',json={**intent,'path':'aksara','evidenceKind':'sketch'},headers=h)
         with ThreadPoolExecutor(max_workers=6) as pool:
             rolls=list(pool.map(lambda _:c.post('/encounter/roll',json=intent,headers=h).json(),range(12)))
         assert all(r==rolls[0] for r in rolls)

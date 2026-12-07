@@ -18,7 +18,7 @@
           "id": "aksara",
           "label": "Tulisan atau prasasti",
           "stamp": "Aksara",
-          "instruction": "Arahkan kamera ke tulisan di penanda atau prasasti, cukup dekat sampai hurufnya terbaca. HP mencari minimal tiga huruf yang bisa dibaca.",
+          "instruction": "Arahkan kamera ke tulisan di penanda atau prasasti, cukup dekat sampai hurufnya terbaca.",
           "observation": "Pada sketsa, saya menemukan kata SURABAYA pada sebuah papan.",
           "sketch": "sign"
         },
@@ -26,7 +26,7 @@
           "id": "pilar",
           "label": "Tiang, pilar, atau tugu",
           "stamp": "Pilar",
-          "instruction": "Potret benda tegak seperti tiang, pilar, atau tugu. Pegang HP lurus (tidak miring) sampai garis tegaknya memenuhi layar.",
+          "instruction": "Potret benda tegak seperti tiang, pilar, atau tugu. Pegang HP lurus agar bentuk tegaknya tidak miring di foto.",
           "observation": "Pada sketsa, saya menemukan garis tegak pada siluet monumen.",
           "sketch": "pillar"
         }
@@ -55,7 +55,7 @@
           "id": "tepian",
           "label": "Seluruh landmark dari jauh",
           "stamp": "Sosok",
-          "instruction": "Mundur sampai seluruh landmark masuk foto, dari kaki sampai puncaknya. HP mencari garis tegak dan mendatar dari bentuknya.",
+          "instruction": "Mundur sampai seluruh landmark masuk foto, dari kaki sampai puncaknya.",
           "observation": "Pada sketsa, saya menggambar sosok utuh tempat ini dari kejauhan.",
           "sketch": "sosok"
         }
@@ -77,7 +77,7 @@
           "id": "aksara",
           "label": "Papan nama atau penanda",
           "stamp": "Aksara",
-          "instruction": "Cari papan nama, penanda, atau petunjuk arah. Potret cukup dekat sampai hurufnya terbaca, minimal tiga huruf.",
+          "instruction": "Cari papan nama, penanda, atau petunjuk arah. Potret cukup dekat sampai hurufnya terbaca.",
           "observation": "Pada sketsa, saya menemukan nama tempat pada sebuah papan.",
           "sketch": "sign"
         },
@@ -85,7 +85,7 @@
           "id": "tepian",
           "label": "Seluruh landmark dari jauh",
           "stamp": "Sosok",
-          "instruction": "Mundur sampai seluruh bangunan atau tempatnya masuk foto, dari bawah sampai atas, misalnya seluruh gedung, bukan pintunya saja. HP mencari garis tegak dan mendatar dari bentuknya.",
+          "instruction": "Mundur sampai seluruh bangunan atau tempatnya masuk foto, dari bawah sampai atas, misalnya seluruh gedung, bukan pintunya saja.",
           "observation": "Pada sketsa, saya menggambar seluruh sosok tempat ini dari kejauhan.",
           "sketch": "sosok"
         }

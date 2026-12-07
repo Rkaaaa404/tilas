@@ -87,7 +87,7 @@ Skema diekspor di `android/app/schemas`. Database Demo: `tilas-demo.db`, hanya u
 **Encounter (satu per `(mode, placeId)`):**
 - `id` (UUID), `mode`, `placeId`, `chapterId`, `phase`
 - `path`, `evidenceKind` (`sketch` \| `photo`), `roll`, `rollOrigin`, `resolvedAt` (semua nullable)
-- v3: `qualityTier` (`sketch` \| `standard` \| `sharp`), `diceBonus` (0..1, default 0), `baseRoll`, `photoPath` (foto JPEG ulang tanpa EXIF; setelah kartu dirender dipindah ke `filesDir/cards/{cardId}-photo.jpg` sebagai foto bersih yang tampil di kartu, hanya di HP dan tidak pernah diunggah. Kartu lama tanpa file ini memakai area foto dari JPEG kartu)
+- v3: `qualityTier`, `diceBonus`, `baseRoll` (kolom bonus foto; bonus dihapus 7 Desember 2026, kolom tetap ada tetapi tidak lagi ditulis), `photoPath` (foto JPEG ulang tanpa EXIF; setelah kartu dirender dipindah ke `filesDir/cards/{cardId}-photo.jpg` sebagai foto bersih yang tampil di kartu, hanya di HP dan tidak pernah diunggah. Kartu lama tanpa file ini memakai area foto dari JPEG kartu)
 
 **Postcard (unik per `encounterId`, foreign key ke encounter):**
 - `id`, `encounterId`, `mode`, `chapterId`, `path`
@@ -102,8 +102,8 @@ Urutan aksi (`GameRepository`), masing-masing dalam satu transaksi:
 1. `arrive`: membuat encounter, `MAP → ARRIVED`.
 2. `openLetter`: `→ ENVELOPE`.
 3. `choose`: `→ OBSERVE`. Boleh ganti jalur sebelum bukti.
-4. `useSketch` atau `usePhoto(PhotoVerdict)`: `→ STAMP`. Foto `REJECT` ditolak; bonus +1 hanya untuk `SHARP` yang cocok jalur.
-5. `roll`: sekali, idempoten. Menyimpan `baseRoll` dan `roll = GameRules.finalRoll(base, bonus)` (maksimal 6).
+4. `useSketch` atau `usePhoto(PhotoVerdict)`: `→ STAMP`. Foto yang belum jelas (`PhotoVerdict.usable == false`) ditolak.
+5. `roll`: sekali, idempoten. Menyimpan `roll` (1..6) apa adanya.
 6. `resolve`: menambah kartu dan `→ CARD` dalam transaksi yang sama. Gambar kartu dirender sesudahnya (`EvidenceFiles.renderCardImage`) lalu `attachImage`; bila gagal, UI menggambar ulang dari sketsa.
 
 UI mengikuti Flow database. Pada Demo: `rollOrigin = local`.
@@ -124,13 +124,14 @@ UI mengikuti Flow database. Pada Demo: `rollOrigin = local`.
 
 Fungsi murni atas piksel grayscale (sisi panjang 640). Ambang ada sebagai konstanta bernama di `PhotoCheck.kt`.
 
-| Hasil | Syarat |
-|---|---|
-| `REJECT` | Terlalu gelap/terang, atau variansi Laplacian di bawah ambang (buram/goyang) |
-| `SHARP` | Variansi Laplacian tinggi |
-| `STANDARD` | Selain itu |
+`PhotoVerdict.reasons` berisi alasan foto belum jelas; kosong berarti `usable`:
 
-Sinyal jalur: `aksara` = OCR ML Kit (model bundled) membaca ≥3 huruf/angka; `pilar` = mayoritas tepi tegak; `tepian` = satu arah tepi dominan; `arus` = arah tepi menyebar. Ini heuristik untuk umpan balik dan bonus, bukan anti-curang.
+| Alasan | Syarat |
+|---|---|
+| `Terlalu gelap` / `Terlalu terang` | Rata-rata abu-abu di luar 45–225 |
+| `Buram atau goyang` | Variansi Laplacian di bawah ambang |
+
+Foto yang belum jelas harus diambil ulang (atau pemain memakai sketsa). Sejak 7 Desember 2026 pemeriksaan ini tidak memengaruhi dadu: pencocokan jalur (OCR, arah tepi) dan bonus +1 dihapus karena HP tidak bisa menilai apakah foto memotret detail yang benar. Bukan anti-curang.
 
 ## HTTP API mode live (S1, target)
 
@@ -146,14 +147,14 @@ Aturan umum:
 | Endpoint | Request | Respons sukses |
 |---|---|---|
 | POST /encounter/start | `{encounterId, placeId}` | `{encounterId, chapterId, narration}` |
-| POST /encounter/observe | `{encounterId, path, qualityTier, detectedSignal}` | `{encounterId, pass, diceBonus, comment}` |
-| POST /encounter/roll | `{encounterId}` | `{encounterId, baseRoll, bonus, roll, rollOrigin: "server"}` |
+| POST /encounter/observe | `{encounterId, path, evidenceKind}` | `{encounterId, pass, comment}` |
+| POST /encounter/roll | `{encounterId}` | `{encounterId, roll, rollOrigin: "server"}` |
 | POST /encounter/resolve | multipart `{encounterId, shareToArchive, cardImage?}` | `{encounterId, card: {id, chapterId, path, stampVariant, rarityTier, evidenceKind, archiveUrl?}}` |
 
 Aturan endpoint:
-- `qualityTier` dan `detectedSignal` dihasilkan HP. Server memvalidasi bentuk data, memberi `diceBonus` maksimal 1, dan membatasi `roll` maksimal 6. Server tidak bisa memverifikasi foto, jadi bonus ini tidak diklaim anti-curang.
+- `evidenceKind` (`sketch` \| `photo`) dilaporkan HP; `photo` hanya dikirim setelah foto lolos pemeriksaan cahaya dan buram. Server memvalidasi bentuk data dan mengundi `roll` 1..6; jenis bukti tidak memengaruhi dadu.
 - `cardImage` adalah kartu akhir yang dirender setelah undian (`renderCard`, S3): JPEG ≤50 KB, tanpa EXIF, sudah berwatermark. Foto mentah tidak pernah dikirim.
-- AI hanya menerima teks (referensi bab, nama tempat, `detectedSignal`). Bila AI gagal atau lambat, server memakai fallback dari fixture.
+- AI hanya menerima teks (referensi bab, nama tempat, jalur). Bila AI gagal atau lambat, server memakai fallback dari fixture.
 
 Kode error:
 

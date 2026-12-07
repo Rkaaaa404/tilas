@@ -51,9 +51,9 @@ Setiap surat (satu per landmark) direpresentasikan oleh `Encounter` (Room) yang 
 | Istilah Game (UI / Cerita) | Identifier Kode / Data | Arti dalam Domain |
 |---|---|---|
 | **Jalur Pengamatan** | `Prompt` (`path`: `"aksara"`, `"pilar"`, `"arus"`, `"tepian"`) | Dua pilihan sudut pandang pengamatan pada setiap bab surat. Setiap jalur memberikan motif **Cap Pos** yang berbeda. |
-| **Verifikasi On-Device** | `qualityTier`, `detectedSignal`, `diceBonus` (`0..1`) | Pemeriksaan foto secara lokal di HP (**0 token AI**): mengecek kecerahan & ketajaman (*anti-blur*), ditambah **ML Kit Text Recognition (OCR)** untuk jalur *Aksara* atau **Sobel Edge Density** untuk jalur *Bentuk*. Foto tajam & valid memberi **+1 bonus dadu**. |
-| **Jejak Foto vs Jejak Sketsa** | `evidenceKind` (`"photo"` \| `"sketch"`) | Jenis bukti pengamatan yang tercatat di Kartu Pos. Keduanya sama-sama mengizinkan penyelesaian surat, namun hanya `photo` yang tajam yang memberikan bonus +1 dadu dan foto ber-watermark. |
-| **Tera Cap & Kelangkaan Cap** | `GameRules.variant(roll)`, `stampVariant`, `rarityTier` | Hasil undian dadu (`1..6`, termasuk bonus +1 dari foto tajam, maks 6) yang menentukan bentuk dan *rarity* Cap Pos:<br/>• 🎲 **1–2 → Perunggu:** `"Terbalik + panah"`<br/>• 🎲 **3–4 → Perak:** `"Rapi"`<br/>• 🎲 **5–6 → Emas:** `"Sayap"`<br/>Nama varian adalah ID tersimpan. Gambarnya (`drawPostalStamp`) sama untuk semua tier: perangko bergerigi berisi sprite landmark, bingkai foil dan ★ sebanyak tier (1–3), plus cap tanggal TILAS. |
+| **Verifikasi On-Device** | `PhotoCheck`, `PhotoVerdict.usable` | Pemeriksaan foto secara lokal di HP (**0 token AI**): foto yang terlalu gelap, terlalu terang, atau buram harus diambil ulang sampai jelas. Tidak memengaruhi dadu. |
+| **Jejak Foto vs Jejak Sketsa** | `evidenceKind` (`"photo"` \| `"sketch"`) | Jenis bukti pengamatan yang tercatat di Kartu Pos. Keduanya sama-sama mengizinkan penyelesaian surat dan tidak memengaruhi dadu; `photo` tampil sebagai foto ber-watermark di kartu. |
+| **Tera Cap & Kelangkaan Cap** | `GameRules.variant(roll)`, `stampVariant`, `rarityTier` | Hasil undian dadu (`1..6`, tanpa bonus) yang menentukan bentuk dan *rarity* Cap Pos:<br/>• 🎲 **1–2 → Perunggu:** `"Terbalik + panah"`<br/>• 🎲 **3–4 → Perak:** `"Rapi"`<br/>• 🎲 **5–6 → Emas:** `"Sayap"`<br/>Nama varian adalah ID tersimpan. Gambarnya (`drawPostalStamp`) sama untuk semua tier: perangko bergerigi berisi sprite landmark, bingkai foil dan ★ sebanyak tier (1–3), plus cap tanggal TILAS. |
 | **Kartu Pos** | `Postcard` | Arsip dua sisi hasil pengiriman satu surat (Sisi Depan: foto ber-watermark/sketsa + lokasi + cap; Sisi Belakang: pengamatan, fakta sejarah/legenda, dan sumber). |
 | **Watermark Kartu Pos Tilas** | `renderCard` (`card/CardRenderer.kt`) | Bingkai kertas + cap + teks identitas `TILAS · KANTOR POS HALIMUN` yang ditempelkan pada foto pengamatan (atau sketsa) tanpa EXIF, dikompresi `≤ 50 KB`. |
 | **Album** | `GameDao.observeCaptured()`, `AlbumScreen` | Koleksi permanen Kartu Pos dan Cap milik pemain yang tersimpan secara lokal di Room (`TilasDatabase`). *(Menggantikan istilah lama "Codex & Inventaris Pusaka")*. |
@@ -98,6 +98,6 @@ Istilah dunia tetap dipakai di cerita dan dialog (selalu disertai penjelasan, mi
 
 | Istilah Lama (Usang) | Digantikan Oleh | Alasan Perubahan |
 |---|---|---|
-| *Sesaji / Tempa Pusaka via AI Vision* | **Jejak Pengamatan (`OBSERVE`) + Verifikasi On-Device** | Menghindari kesan mistis/gimik dan menghemat kuota token AI dengan memverifikasi foto di HP (OCR/Edge/Blur). |
+| *Sesaji / Tempa Pusaka via AI Vision* | **Jejak Pengamatan (`OBSERVE`) + Verifikasi On-Device** | Menghindari kesan mistis/gimik dan menghemat kuota token AI dengan memeriksa foto di HP (cahaya dan buram). |
 | *Duel Dadu / Duel Cap* | **Tera Cap / Stempel Pos (`STAMP`)** | Tidak ada pertarungan menang/kalah; lemparan dadu menyibak kabut amplop dan menentukan tingkat kelangkaan (*rarity*) Cap Pos. |
 | *Codex & Inventaris Pusaka* | **Album Kartu Pos & Koleksi Cap (`Postcard`)** | Selaras dengan tema pengarsipan sejarah dan Kartu Pos dua sisi. |

@@ -41,22 +41,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.google.android.gms.tasks.Task
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import id.tilas.demo.EvidenceFiles
 import id.tilas.demo.PhotoCheck
-import id.tilas.demo.PhotoTier
 import id.tilas.demo.PhotoVerdict
 import id.tilas.demo.Prompt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.File
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 private class Shot(val bitmap: Bitmap, val verdict: PhotoVerdict, val file: File)
 
@@ -89,7 +81,7 @@ private class Shot(val bitmap: Bitmap, val verdict: PhotoVerdict, val file: File
                 if (asked) PostalAction("Izinkan kamera") { launcher.launch(Manifest.permission.CAMERA) }
                 OutlinedButton(onClose, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Kembali ke sketsa") }
             }
-            current != null -> ShotResult(current, prompt, busy, retake = { current.bitmap.recycle(); shot = null }, use = { onUse(current.verdict, current.file) })
+            current != null -> ShotResult(current, busy, retake = { current.bitmap.recycle(); shot = null }, use = { onUse(current.verdict, current.file) })
             else -> {
                 CameraPreview(capture)
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = .55f)).navigationBarsPadding().padding(16.dp),
@@ -151,26 +143,21 @@ private class Shot(val bitmap: Bitmap, val verdict: PhotoVerdict, val file: File
     DisposableEffect(Unit) { onDispose { ProcessCameraProvider.getInstance(context).let { f -> f.addListener({ f.get().unbindAll() }, ContextCompat.getMainExecutor(context)) } } }
 }
 
-@Composable private fun ShotResult(shot: Shot, prompt: Prompt, busy: Boolean, retake: () -> Unit, use: () -> Unit) {
+@Composable private fun ShotResult(shot: Shot, busy: Boolean, retake: () -> Unit, use: () -> Unit) {
     val v = shot.verdict
-    val trace = "Jejak " + prompt.id.replaceFirstChar { it.uppercase() }
     Column(Modifier.fillMaxSize().background(Cream).statusBarsPadding().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Image(shot.bitmap.asImageBitmap(), "Foto jejak yang baru diambil", Modifier.fillMaxWidth().weight(1f).background(Ink, RoundedCornerShape(10.dp)), contentScale = ContentScale.Fit)
         Text(when {
-            v.tier == PhotoTier.REJECT -> "Foto belum bisa dipakai"
-            v.diceBonus > 0 -> "Jejak sangat jelas ★ · +1 dadu"
-            v.tier == PhotoTier.SHARP -> "Foto tajam"
-            else -> "Foto cukup jelas"
-        }, style = MaterialTheme.typography.titleLarge, color = if (v.diceBonus > 0) Green else Ink)
+            !v.usable -> "Foto belum jelas"
+            else -> "Foto jelas ✓"
+        }, style = MaterialTheme.typography.titleLarge, color = if (v.usable) Green else Ink)
         Text(when {
-            v.tier == PhotoTier.REJECT -> v.reasons.joinToString(" · ") + ". Ambil ulang dengan cahaya cukup dan tangan diam."
-            v.diceBonus > 0 -> "$trace terbaca. Dadumu nanti ditambah 1 (maksimal 6)."
-            v.signalMatched -> "$trace terbaca, tetapi foto kurang tajam untuk bonus."
-            else -> "$trace belum terbaca dari foto ini. Foto tetap bisa dipakai tanpa bonus."
+            !v.usable -> v.reasons.joinToString(" · ") + ". Ambil ulang dengan cahaya cukup dan tangan diam."
+            else -> "Cukup terang dan tidak buram. Foto ini bisa dipakai."
         }, color = Ink)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(retake, Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Ambil ulang") }
-            Button(use, Modifier.weight(1f).heightIn(min = 48.dp), enabled = v.tier != PhotoTier.REJECT && !busy,
+            Button(use, Modifier.weight(1f).heightIn(min = 48.dp), enabled = v.usable && !busy,
                 colors = ButtonDefaults.buttonColors(containerColor = Red)) { Text("Pakai foto ini", color = PaperWhite) }
         }
     }
@@ -180,20 +167,8 @@ private suspend fun analyze(context: Context, raw: Bitmap, rotation: Int, path: 
     val start = SystemClock.elapsedRealtime()
     val bitmap = EvidenceFiles.upright(raw, rotation)
     val (gray, w, h) = EvidenceFiles.grayscale(bitmap)
-    val text = if (path == "aksara") recognise(bitmap) else null
-    val verdict = PhotoCheck.analyze(gray, w, h, path, text)
+    val verdict = PhotoCheck.analyze(gray, w, h)
     val file = withContext(Dispatchers.IO) { EvidenceFiles.savePhoto(context, bitmap, placeId) }
-    Log.i("TilasPhoto", "path=$path tier=${verdict.tier} matched=${verdict.signalMatched} reasons=${verdict.reasons} ${bitmap.width}x${bitmap.height} ${SystemClock.elapsedRealtime() - start}ms")
+    Log.i("TilasPhoto", "path=$path usable=${verdict.usable} reasons=${verdict.reasons} ${bitmap.width}x${bitmap.height} ${SystemClock.elapsedRealtime() - start}ms")
     Shot(bitmap, verdict, file)
-}
-
-/** Bundled ML Kit model: runs offline, no Play Services. A failure means "no text", never a crash. */
-private suspend fun recognise(bitmap: Bitmap): String? {
-    val client = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-    return try { client.process(InputImage.fromBitmap(bitmap, 0)).await().text } catch (e: Exception) { Log.w("TilasPhoto", "ocr failed", e); null } finally { client.close() }
-}
-
-private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { c ->
-    addOnSuccessListener { c.resume(it) }
-    addOnFailureListener { c.resumeWithException(it) }
 }

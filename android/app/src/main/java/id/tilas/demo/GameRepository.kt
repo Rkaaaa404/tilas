@@ -39,26 +39,25 @@ class GameRepository(private val db: TilasDatabase, val content: DemoContent, pr
         if (e.phase == Phase.STAMP.name) return@withTransaction
         GameRules.requirePhase(e.phase, Phase.OBSERVE)
         content.chapter(e.chapterId).prompt(requireNotNull(e.path))
-        dao.update(e.copy(evidenceKind = "sketch", qualityTier = "sketch", diceBonus = 0, phase = Phase.STAMP.name).at(at))
+        dao.update(e.copy(evidenceKind = "sketch", phase = Phase.STAMP.name).at(at))
     }
 
-    /** Camera evidence. The +1 bonus is a heuristic reward (PhotoVerdict), not proof; the roll stays capped at 6. */
+    /** Camera evidence: only a clear photo (PhotoVerdict.usable) is accepted. It never changes the dice. */
     suspend fun usePhoto(placeId: String, verdict: PhotoVerdict, photoPath: String, at: PositionFix? = null) = db.withTransaction {
         val e = encounter(placeId)
         if (e.phase == Phase.STAMP.name) return@withTransaction
         GameRules.requirePhase(e.phase, Phase.OBSERVE)
-        require(verdict.tier != PhotoTier.REJECT) { "Foto ditolak tidak bisa dipakai" }
+        require(verdict.usable) { "Foto ditolak tidak bisa dipakai" }
         content.chapter(e.chapterId).prompt(requireNotNull(e.path))
-        dao.update(e.copy(evidenceKind = "photo", qualityTier = verdict.tier.name.lowercase(), diceBonus = verdict.diceBonus,
-            photoPath = photoPath, phase = Phase.STAMP.name).at(at))
+        dao.update(e.copy(evidenceKind = "photo", photoPath = photoPath, phase = Phase.STAMP.name).at(at))
     }
 
     suspend fun roll(placeId: String): Int = db.withTransaction {
         val e = encounter(placeId)
         GameRules.requirePhase(e.phase, Phase.STAMP)
-        e.roll ?: rollDice().let { base ->
-            GameRules.variant(base)
-            GameRules.finalRoll(base, e.diceBonus).also { dao.update(e.copy(baseRoll = base, roll = it, rollOrigin = "local")) }
+        e.roll ?: rollDice().also { roll ->
+            GameRules.variant(roll)
+            dao.update(e.copy(roll = roll, rollOrigin = "local"))
         }
     }
 

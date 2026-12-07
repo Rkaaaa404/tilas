@@ -54,7 +54,6 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
     // Bundled model: offline, no Google Play Services needed.
-    implementation("com.google.mlkit:text-recognition:16.0.1")
     // 2.3.x matches Kotlin 2.2; 3.x+ needs Kotlin 2.3+.
     implementation("io.github.sceneview:arsceneview:2.3.3")
     implementation(platform("androidx.compose:compose-bom:2025.05.01"))

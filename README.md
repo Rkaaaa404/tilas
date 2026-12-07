@@ -34,7 +34,7 @@ Surat kemudian dibuka di **adegan amplop**. Pengirimnya berdiri di adegan pixel 
 
 Sebelum memilih jalur, kamu juga boleh **bertanya** langsung kepada pengirim surat. Ketuk **Tanya Penjaga** (atau **Tanya Burung Pos**), lalu ketik apa pun yang ingin kamu ketahui tentang tempat itu, misalnya "Kapan tugu ini dibangun?". Jawabannya datang dalam karakter tokohnya, disusun oleh Gemini dari hasil Google Search, dan selalu disertai rujukan yang bisa kamu buka. Kabut hanya mengizinkan tiga pertanyaan per kunjungan, dan kalau sinyal sedang hilang, tokohnya tetap menjawab dengan apa yang tercatat di arsip Tilas.
 
-Tahap berikutnya adalah **pengamatan**, dan kamu harus melakukannya di tempat. Kamu memotret satu detail nyata sesuai jalur yang dipilih, lalu `PhotoCheck` memeriksa fotonya langsung di HP: membaca teks dengan ML Kit untuk jalur Aksara, atau mengukur ketajaman dan arah tepi untuk jalur lain. Foto tajam yang cocok dengan jalurnya memberi bonus +1 pada dadu. `EvidenceGate` memastikan foto benar-benar diambil di lokasi ([ADR-0006](docs/adr/0006-evidence-at-location.md)). Kalau kamera ditolak atau fotonya tidak membantu, kamu tetap bisa memakai sketsa sebagai gantinya.
+Tahap berikutnya adalah **pengamatan**, dan kamu harus melakukannya di tempat. Kamu memotret satu detail nyata sesuai jalur yang dipilih, lalu `PhotoCheck` memeriksa fotonya langsung di HP. Foto yang terlalu gelap, terlalu terang, atau buram harus diambil ulang sampai jelas. Pemeriksaan ini tidak memengaruhi dadu. `EvidenceGate` memastikan foto benar-benar diambil di lokasi ([ADR-0006](docs/adr/0006-evidence-at-location.md)). Kalau kamera ditolak atau fotonya tidak membantu, kamu tetap bisa memakai sketsa sebagai gantinya.
 
 Setelah itu tibalah **Tera Cap**. Kocok HP tiga kali secara terpisah (`ShakeDetector` meminta jeda tenang di antara tiap kocokan), atau ketuk tombolnya tiga kali, dan dadu enam sisi pun berputar. Hasil dadunya menentukan tier cap: **Perunggu** untuk 1–2, **Perak** untuk 3–4, dan **Emas** untuk 5–6. Capnya berupa perangko bergerigi berisi sprite landmark itu sendiri, dengan bingkai foil, bintang sebanyak tier-nya, dan cap tanggal TILAS di sudutnya.
 
@@ -77,7 +77,7 @@ Aturan ketiga, setiap sensor harus mengubah jalannya permainan, bukan sekadar hi
 | UI | Kotlin, Jetpack Compose, Material 3, Fraunces |
 | Peta | MapLibre Android 13.7.1 dengan tile OpenFreeMap; GeoJSON 31 kecamatan dari OpenStreetMap |
 | Data lokal | Room 2.7.2 (skema v5) di `tilas-demo.db`, terpisah dari data live kelak |
-| Kamera & pemeriksaan foto | CameraX 1.4.2, ML Kit Text Recognition |
+| Kamera & pemeriksaan foto | CameraX 1.4.2, `PhotoCheck` (pencahayaan + buram, tanpa library) |
 | AR | ARCore lewat SceneView 2.3.3, dengan fallback 2D |
 | Sensor | Fused location (`ArrivalGate`, `EvidenceGate`), akselerometer (`ShakeDetector`) |
 | AI | Gemini dengan Grounding with Google Search, lewat Cloudflare Worker (TypeScript, Wrangler) |

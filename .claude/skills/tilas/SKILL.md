@@ -29,7 +29,7 @@ Each capture lifts the fog of its kecamatan. Cards live in the **Album** (Room) 
 1. **The server decides every live outcome.** Live dice, encounter resolution, and stamp rarity are computed on the backend.
    - The only exception is the debug-only Demo ([ADR-0001](../../../docs/adr/0001-debug-demo-and-live-boundary.md)).
    - In live mode, `STAMP` and `CARD` need the network. The only offline queue is the archive upload after resolve ([ADR-0002](../../../docs/adr/0002-live-outcomes-require-network.md)).
-   - The on-device photo check yields a quality tier and a signal. These are inputs to the server's roll (+1 at most, capped at 6), never a roll the client invents.
+   - The on-device photo check only gates the evidence (too dark, too bright or blurry means retake). It never changes the roll; there is no photo bonus.
    - Shake intensity only drives animation and haptics.
    - AI generates text only and never decides outcomes.
 2. **No secrets in the app.** AI keys, archive moderation tokens, and any service credentials live only on the server (the backend env or Worker secrets). Grep the built APK before every release.

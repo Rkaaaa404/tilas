@@ -19,7 +19,7 @@ data class Encounter(
     val roll: Int? = null,
     val rollOrigin: String? = null,
     val resolvedAt: Long? = null,
-    /** v3: `sketch` | `standard` | `sharp`. */
+    /** v3 photo-bonus columns. The bonus was removed on 7 Dec 2026; kept for the schema, no longer written. */
     val qualityTier: String? = null,
     @ColumnInfo(defaultValue = "0") val diceBonus: Int = 0,
     val baseRoll: Int? = null,

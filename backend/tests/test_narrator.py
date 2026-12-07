@@ -22,16 +22,16 @@ def test_generated_text_is_persisted_and_cannot_change_dice(tmp_path):
         assert first.status_code==200
         assert first.json()['narration']=='Burung Pos menjaga jejak Demo yang kamu temukan.'
         assert client.post('/encounter/start',json=intent,headers=h).json()==first.json()
-        observation={'encounterId':eid,'path':'aksara','qualityTier':'sketch','detectedSignal':'none'}
+        observation={'encounterId':eid,'path':'aksara','evidenceKind':'sketch'}
         note=client.post('/encounter/observe',json=observation,headers=h)
         assert note.json()['comment']=='Burung Pos menjaga jejak Demo yang kamu temukan.'
         assert client.post('/encounter/observe',json=observation,headers=h).json()==note.json()
         assert len(calls)==2
-        assert calls[1]['signal']=='none'
+        assert 'signal' not in calls[1]
         assert 'sources' in calls[0] and 'reference' in calls[0]
         assert eid not in json.dumps(calls) and h['X-Device-Id'] not in json.dumps(calls)
         roll=client.post('/encounter/roll',json={'encounterId':eid},headers=h).json()
-        assert (roll['baseRoll'],roll['bonus'],roll['roll'])==(3,0,3)
+        assert roll['roll']==3
 
 
 @pytest.mark.parametrize('response', ['not JSON','{}','{"text":""}','{"text":"   "}',
@@ -43,7 +43,7 @@ def test_invalid_generation_falls_back_without_changing_outcome(tmp_path,respons
         eid=str(uuid4()); h={'X-Device-Id':str(uuid4())}
         start=c.post('/encounter/start',json={'encounterId':eid,'placeId':'tugu-pahlawan'},headers=h)
         assert start.status_code==200 and 'Burung pos mematuk' in start.json()['narration']
-        observed=c.post('/encounter/observe',json={'encounterId':eid,'path':'pilar','qualityTier':'sketch','detectedSignal':'none'},headers=h)
+        observed=c.post('/encounter/observe',json={'encounterId':eid,'path':'pilar','evidenceKind':'sketch'},headers=h)
         assert observed.json()['comment']=='Pada sketsa, saya menemukan garis tegak pada siluet monumen.'
         assert c.post('/encounter/roll',json={'encounterId':eid},headers=h).json()['roll']==1
         assert c.post('/encounter/resolve',data={'encounterId':eid,'shareToArchive':'false'},headers=h).status_code==200
@@ -100,7 +100,7 @@ def test_slow_observation_cannot_overwrite_a_roll_that_finished_while_waiting(tm
         h={'X-Device-Id':str(uuid4())}; eid=str(uuid4())
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test',headers=h) as c:
             await c.post('/encounter/start',json={'encounterId':eid,'placeId':'tugu-pahlawan'})
-            observation={'encounterId':eid,'path':'aksara','qualityTier':'sketch','detectedSignal':'none'}
+            observation={'encounterId':eid,'path':'aksara','evidenceKind':'sketch'}
             await c.post('/encounter/observe',json=observation)
             pending=asyncio.create_task(c.post('/encounter/observe',json={**observation,'path':'pilar'}))
             await asyncio.wait_for(waiting.wait(),1)

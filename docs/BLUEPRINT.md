@@ -28,7 +28,7 @@ Setiap surat meminta pemain memperhatikan sesuatu di lokasi nyata melalui kamera
 |---|---|---|
 | **GPS, Peta OSM, Geofence** (`ArrivalGate`) | Berjalan ke titik lokasi membuka amplop surat yang terkunci (2 pembacaan GPS segar berturut-turut dalam radius `≤ 50 m`, akurasi `≤ 25 m`). | Lembar landmark menampilkan jarak, jumlah bacaan, dan status GPS; Teleport debug untuk demo di dalam kelas. |
 | **Sensor 1: GPS** | Mengubah fase pertemuan dari `MAP` → `ARRIVED` dan membuka tombol **Buka surat**. | Rekaman/demo transisi posisi dari luar radius ke dalam radius hingga surat terbuka. |
-| **Sensor 2: Kamera** (`CameraX` + On-Device Verification) | Memotret objek publik sesuai jalur pengamatan (*Aksara* atau *Bentuk*) → diverifikasi **on-device (0 token AI)** → memberi **bonus +1 angka dadu cap**. Foto dibersihkan dari EXIF dan dikompresi; **Watermark Kartu Pos Tilas** beserta cap ditempel di fase `CARD` setelah dadu diundi. | Pratinjau foto, indikator kualitas (*Jejak Sangat Jelas ★*), pengambilan ulang bila gelap/blur, fallback sketsa, dan hasil foto ber-watermark di kartu pos. |
+| **Sensor 2: Kamera** (`CameraX` + On-Device Verification) | Memotret objek publik sesuai jalur pengamatan (*Aksara* atau *Bentuk*) → diperiksa **on-device (0 token AI)**: harus cukup terang dan tidak buram. Foto dibersihkan dari EXIF dan dikompresi; **Watermark Kartu Pos Tilas** beserta cap ditempel di fase `CARD` setelah dadu diundi. | Pratinjau foto, indikator *Foto jelas ✓*, pengambilan ulang bila gelap/silau/blur, fallback sketsa, dan hasil foto ber-watermark di kartu pos. |
 | **Sensor 3: Akselerometer** (`ShakeDetector`) | Mengocok ponsel saat fase **Tera Cap** (`STAMP`) memicu tepat satu lemparan dadu pengundi tingkat kelangkaan (*rarity*) Cap Pos. | Indikator puncak kocokan dan hasil dadu yang stabil/idempoten; tombol ketuk aksesibel menggunakan transaksi yang sama. |
 | **Penyimpanan Lokal** (`Room`) | Fase surat, pilihan jalur, hasil dadu, dan Kartu Pos di Album bertahan meskipun aplikasi di-*force-stop* atau perangkat di-restart. | Uji tutup/buka database dan recreate Activity (`PersistenceTest`, `OfflineJourneyTest`), plus force-stop manual di HP. |
 | **Nilai Tambah: AR & AI (Text-Only)** | Sprite 2D pixel-art tokoh & Burung Pos berdiri di bidang lantai nyata (ARCore/SceneView dengan fallback 2D); **AI khusus teks**: *Tanya Penjaga* (sudah berjalan) — pemain bertanya bebas di Dialog VN, dijawab Penjaga/Burung Pos oleh Gemini dengan Google Search lewat Cloudflare Worker ([ADR-0007](adr/0007-tanya-penjaga-ai-worker.md)). | Demo sprite berdiri dengan bayangan di lantai; tanya "Kapan tugu ini dibangun?" di Tugu Pahlawan, jawaban sesuai karakter beserta rujukan; mode pesawat memunculkan kalimat lokal. |
@@ -42,7 +42,7 @@ Dua bab bertokoh di bawah menjadi inti cerita. Bab ketiga, **Jejak Sudut Kota** 
 
 | Bab & Tokoh | Kandidat Lokasi Survei | Dua Jalur Pengamatan (`OBSERVE`) | Hasil Kartu Pos & Tera Cap (`STAMP` → `CARD`) |
 |---|---|---|---|
-| **Bab 1 (Sejarah):** *Suara yang Tertinggal* — **Bung Tomo** | **Kandidat Pusat Kota:** Area pejalan kaki kompleks Tugu Pahlawan / Museum 10 Nopember.<br/>**Kandidat Area ITS:** Plasa Dr. Angka / Graha Sepuluh Nopember / Jl. Ir. Soekarno (MERR). | 1. **Jalur Aksara (*Simpan kata*):** Memotret tulisan publik pada prasasti/plang penanda (diverifikasi dengan On-Device OCR).<br/>2. **Jalur Pilar (*Simpan bentuk*):** Memotret garis tegak/siluet monumen atau pilar bangunan (diverifikasi dengan analisis kontur/tepi). | Kartu berlatar siluet monumen dengan motif **Cap Aksara** atau **Cap Pilar**. Sisi belakang memisahkan fakta sejarah tokoh dan konteks lokasi beserta sumbernya. |
+| **Bab 1 (Sejarah):** *Suara yang Tertinggal* — **Bung Tomo** | **Kandidat Pusat Kota:** Area pejalan kaki kompleks Tugu Pahlawan / Museum 10 Nopember.<br/>**Kandidat Area ITS:** Plasa Dr. Angka / Graha Sepuluh Nopember / Jl. Ir. Soekarno (MERR). | 1. **Jalur Aksara (*Simpan kata*):** Memotret tulisan publik pada prasasti/plang penanda .<br/>2. **Jalur Pilar (*Simpan bentuk*):** Memotret garis tegak/siluet monumen atau pilar bangunan . | Kartu berlatar siluet monumen dengan motif **Cap Aksara** atau **Cap Pilar**. Sisi belakang memisahkan fakta sejarah tokoh dan konteks lokasi beserta sumbernya. |
 | **Bab 2 (Legenda):** *Dua Bayang di Satu Kota* — **Sura dan Baya** | **Kandidat Pusat Kota:** Taman Sejarah Surabaya.<br/>**Kandidat Area ITS:** Danau Rektorat/Fasor ITS atau Taman Alumni ITS. | 1. **Jalur Arus (*Ikuti arus*):** Memotret pola melengkung atau riak permukaan air/taman.<br/>2. **Jalur Sosok (id `tepian`):** Memotret landmark utuh dari jauh; HP mencari garis tegak dan mendatar sekaligus. | Kartu dengan motif **Cap Arus** atau **Cap Sosok** berlabel *"Adaptasi legenda di lokasi ini"*. Ketika Bab 1 & Bab 2 selesai, kedua kartu menyambung menjadi satu ilustrasi panorama Surabaya. |
 
 ### Aturan Survei & Batas Area
@@ -59,9 +59,9 @@ flowchart TD
     B -- Belum --> A
     B -- Ya --> C["3. ENVELOPE (Amplop & Pertemuan AR/2D)<br/>Sprite tokoh + Burung Pos & Narasi AI (Text-Only)"]
     C --> D["4. OBSERVE (Pengamatan Kamera / Sketsa)<br/>Pilih jalur (Aksara / Bentuk) & foto objek nyata"]
-    D --> E["Verifikasi On-Device (0 Token AI):<br/>OCR / Edge Density + Kecerahan & Ketajaman<br/>Lulus tajam -> +1 Bonus Dadu + hapus EXIF + compress"]
+    D --> E["Verifikasi On-Device (0 Token AI):<br/>Cek pencahayaan + buram<br/>Belum jelas -> ambil ulang; jelas -> hapus EXIF + compress"]
     E --> F["5. STAMP (Tera Cap / Akselerometer)<br/>Kocok HP 3 kali terpisah (atau ketuk 3 kali), dadu berputar, lalu Tercap!"]
-    F --> G["Server / Rules hitung angka dadu + bonus -> Rarity Cap:<br/>1-2 Perunggu (Terbalik) | 3-4 Perak (Rapi) | 5-6 Emas (Sayap)"]
+    F --> G["Server / Rules undi angka dadu -> Rarity Cap:<br/>1-2 Perunggu (Terbalik) | 3-4 Perak (Rapi) | 5-6 Emas (Sayap)"]
     G --> H["6. CARD (Kartu Pos, Album Room & Papan Arsip)<br/>Long-press Haptic Stamp, render kartu + watermark + cap (<=50KB),<br/>balik kartu 2 sisi, simpan ke Room & unggah ke Papan Arsip Bersama"]
     H --> A
 ```
@@ -88,17 +88,17 @@ Enam fase di atas tetap menjadi inti, tetapi dibungkus oleh lapisan jelajah ([de
    - Pemain memilih satu dari dua sudut pandang pengamatan pada bab tersebut, lalu memotret objek dengan `CameraX`.
    - **Verifikasi On-Device (Tanpa LLM Vision / 0 Token AI):**
      - **Kualitas Citra:** Memeriksa rata-rata kecerahan (*luminance*, menolak foto gelap/ditutup jari atau *overexposed*) dan ketajaman (*Laplacian edge variance*, menolak foto goyang/blur).
-     - **Sinyal Jalur:** Jalur *Aksara/Kata* memakai **Google ML Kit Text Recognition (On-Device OCR, model bundled tanpa Play Services)** untuk mendeteksi keberadaan teks nyata. Jalur *Bentuk/Pilar/Arus/Tepian* memakai **analisis kepadatan garis tepi (*Sobel edge density*)** untuk memastikan **struktur bentuk terbidik jelas**. Pemeriksaan ini tidak membedakan pilar, arus, dan tepian secara semantik; jalur Pilar boleh menambah rasio tepi vertikal sebagai heuristik opsional.
-   - **Bonus & Pemrosesan Gambar:** Foto yang tajam dan memiliki sinyal jalur mendapat label **`Jejak Sangat Jelas ★`** yang memberikan **bonus +1 pada undian dadu Tera Cap**. Foto yang lulus otomatis dihapus metadata EXIF-nya dan dikompresi. Watermark belum ditempel di tahap ini karena cap baru diketahui setelah `STAMP`.
-   - **Batas kepercayaan:** `qualityTier` ditentukan oleh HP. Server hanya memvalidasi bentuk data dan membatasi hasil maksimal 6; server tidak dapat memverifikasi foto. Bonus +1 tidak diklaim anti-curang.
-   - **Fallback Sketsa:** Jika kamera ditolak, kondisi gelap di malam hari, atau pemain memilih mode sketsa offline, pemain menggunakan ilustrasi sketsa bab (`evidenceKind = "sketch"`, tanpa bonus dadu +1).
+     - **Pemeriksaan:** pencahayaan dan buram saja (diubah 7 Desember 2026). Foto yang terlalu gelap, terlalu terang, atau buram harus diambil ulang sampai jelas. Pencocokan jalur (ML Kit OCR, Sobel edge) dan bonus dadu +1 dihapus karena HP tidak bisa menilai apakah fotonya memotret detail yang benar.
+   - **Pemrosesan Gambar:** Foto yang lulus otomatis dihapus metadata EXIF-nya dan dikompresi. Watermark belum ditempel di tahap ini karena cap baru diketahui setelah `STAMP`.
+   - **Batas kepercayaan:** HP hanya melaporkan `evidenceKind` (`photo`/`sketch`); server tidak dapat memverifikasi foto dan jenis bukti tidak memengaruhi dadu.
+   - **Fallback Sketsa:** Jika kamera ditolak, kondisi gelap di malam hari, atau pemain memilih mode sketsa offline, pemain menggunakan ilustrasi sketsa bab (`evidenceKind = "sketch"`).
 5. **Tera Cap & Tingkat Kelangkaan (`STAMP`):**
    - Kabut *Halimun* menyelimuti kolom prangko. Pemain **mengocok ponsel** (`ShakeDetector`: 3 kocokan terpisah; satu kocokan = ledakan gerak dengan puncak `≥ 14 m/s²`, dan kocokan berikutnya baru dihitung setelah HP tenang `< 7 m/s²` selama `250 ms`) atau mengetuk tombol **"Lempar dadu"** tiga kali. Tiap kocokan bergetar makin kuat; setelah yang ketiga dadu berputar ±1,2 detik dan mendarat di hasil.
-   - Angka akhir (`1..6`, setelah ditambah bonus +1 dari foto pengamatan yang tajam, maksimal 6) menentukan **Tier Kelangkaan (*Rarity*) Cap Pos**:
+   - Angka dadu (`1..6`) menentukan **Tier Kelangkaan (*Rarity*) Cap Pos**:
      - 🎲 **1–2 → Perunggu (`Terbalik + panah`):** Cap miring jenaka karena gangguan kabut.
      - 🎲 **3–4 → Perak (`Rapi`):** Cap pos standar kurir Lelana.
      - 🎲 **5–6 → Emas (`Sayap`):** Cap pos bersayap langka dengan aksen kilau emas.
-   - **Peluang:** tanpa bonus, setiap tier 1/3. Dengan bonus +1 (dibatasi 6), Perunggu 1/6, Perak 2/6, Emas 3/6. Tier diturunkan dari satu tabel (`GameRules.variant` di aplikasi, tabel yang sama di server); `rarityTier` dan `stampVariant` tidak disimpan sebagai dua sumber kebenaran.
+   - **Peluang:** setiap tier 1/3. Tier diturunkan dari satu tabel (`GameRules.variant` di aplikasi, tabel yang sama di server); `rarityTier` dan `stampVariant` tidak disimpan sebagai dua sumber kebenaran.
    - **Mode live butuh jaringan:** undian dan penyelesaian kartu live dihitung server. Bila offline, aplikasi menunggu di `STAMP` dengan tombol coba lagi ([ADR-0002](adr/0002-live-outcomes-require-network.md)).
 6. **Kartu Pos, Haptic Stamp, Album, & Papan Arsip Bersama (`CARD`):**
    - **Haptic Stamp:** Pemain **menekan-tahan (*long-press*)** area cap pada layar untuk menempelkan stempel ke kartu pos disertai getaran *haptic feedback*.
@@ -122,15 +122,15 @@ sequenceDiagram
     AI-->>BE: narasi pengantar (JSON terstruktur)
     BE-->>App: encounterId + chapterId + narration
 
-    Note over App: Tahap OBSERVE (100% On-Device, 0 Token AI):<br/>1. CameraX ambil foto -> Cek Kecerahan & Blur<br/>2. ML Kit OCR (Jalur Aksara) / Sobel Edge (Jalur Bentuk)<br/>3. Hapus EXIF & compress (watermark belum ditempel)
+    Note over App: Tahap OBSERVE (100% On-Device, 0 Token AI):<br/>1. CameraX ambil foto -> Cek Kecerahan & Blur<br/>2. Hapus EXIF & compress (watermark belum ditempel)
 
-    App->>BE: POST /encounter/observe (encounterId, path, qualityTier, detectedSignal)
+    App->>BE: POST /encounter/observe (encounterId, path, evidenceKind)
     BE->>AI: buat 1 kalimat catatan arsip dari sinyal teks/bentuk (Text-Only!)
     AI-->>BE: catatan arsip singkat (JSON)
-    BE-->>App: pass + diceBonus (0 atau +1) + comment
+    BE-->>App: pass + comment
 
     App->>BE: POST /encounter/roll (encounterId)
-    BE-->>App: baseRoll + bonus + roll (1..6) + rollOrigin="server"
+    BE-->>App: roll (1..6) + rollOrigin="server"
 
     Note over App: Tahap CARD: render kartu 320x200 + watermark Tilas + cap hasil undian, compress <= 50KB
 
@@ -176,7 +176,7 @@ Setiap anggota memiliki file secara utuh, sehingga keduanya hanya bergantung sat
 ### Anggota A (Rayka): Perangkat, Kamera & AR
 - **Data lokal:** Room schema v2 + migrasi non-destruktif, `GameRepository`/`GameDao` multi-bab, sakelar mode Demo/live. Hanya A yang mengubah `Database.kt`, `GameRepository.kt`, `GameViewModel.kt`, dan navigasi `MainActivity.kt` (termasuk titik panggil layar milik B).
 - **Pengamatan:** layar `CameraX` (`OBSERVE`), alur izin kamera, fallback sketsa.
-- **Verifikasi on-device** sebagai fungsi murni dengan TDD: kecerahan, Laplacian (blur), Sobel edge density (+ rasio tepi vertikal opsional); ML Kit OCR (model bundled) untuk jalur Aksara; hapus EXIF dan kompresi foto.
+- **Verifikasi on-device** sebagai fungsi murni dengan TDD: kecerahan dan Laplacian (blur) sebagai syarat foto jelas; hapus EXIF dan kompresi foto.
 - **Adegan AR/2D** (paket `ar/`): sprite billboard SceneView + bayangan lantai, mode 2D bawaan + switch AR + screenshot, animasi flipbook yang membaca sprite sheet dari B.
 - **Interaksi Kartu Pos:** long-press *Haptic Stamp*, balik kartu 2 sisi, Album, panorama 2 kartu (gambar kartu dari renderer B).
 - **Lapangan & perangkat:** survei lapangan (pengukuran GPS dan titik berdiri), tuning ambang kocokan, uji `ArrivalGate`, uji AR dan kamera di HP fisik bernama, smoke test force-stop, pindai APK untuk kunci API.
@@ -215,7 +215,7 @@ Setiap anggota memiliki file secara utuh, sehingga keduanya hanya bergantung sat
 |---|---|---|
 | **M1. Fondasi & Putaran Offline** | Instalasi bersih → alur surat Demo offline dari `MAP` sampai `CARD` & `Album` tersimpan di Room dan tahan *force-stop* / restart. | **SELESAI** ([test-results.md](test-results.md)) |
 | **M2. Peta OSM Gratis, GPS & Sensor Kocok** | Peta MapLibre OSM, lokasi foreground `LocationManager`, `ArrivalGate` (2 pembacaan valid), `ShakeDetector` (3 puncak), validator `SurveyCatalog` & `AliasMatcher`, CI GitHub Actions. | **SELESAI** ([design/m2-foundation.md](design/m2-foundation.md)) |
-| **M3. Jelajah, Kamera On-Device, AR/2D, Arsip & Survei** | Selesai: Room v5 per landmark (catatan kartu, lokasi bukti), layar Pengaturan + panduan 3 langkah, konten v2, lapisan Jelajah & Tangkap (44 landmark, kabut, dialog VN, Album #01–#44), backend FastAPI lokal + narator opsional, `CameraX` + verifikasi on-device + bonus dadu + kartu foto ber-watermark. adegan amplop 2D dengan sakelar AR opsional (SceneView 2.3.3) dan tinjau foto. Ditunda: Papan Arsip Bersama (belum ada kode Worker). Belum: klien Retrofit/mode live, survei lapangan. | **AKTIF** |
+| **M3. Jelajah, Kamera On-Device, AR/2D, Arsip & Survei** | Selesai: Room v5 per landmark (catatan kartu, lokasi bukti), layar Pengaturan + panduan 3 langkah, konten v2, lapisan Jelajah & Tangkap (44 landmark, kabut, dialog VN, Album #01–#44), backend FastAPI lokal + narator opsional, `CameraX` + pemeriksaan foto on-device (cahaya, buram) + kartu foto ber-watermark. adegan amplop 2D dengan sakelar AR opsional (SceneView 2.3.3) dan tinjau foto. Ditunda: Papan Arsip Bersama (belum ada kode Worker). Belum: klien Retrofit/mode live, survei lapangan. | **AKTIF** |
 | **M4. Bab Kedua, Haptic Stamp, Panorama & Katalog Live** | Konten Bab 2 (*Sura & Baya*), 4 motif cap × 3 tier rarity, *long-press haptic stamp*, panorama 2 kartu, penerbitan koordinat hasil survei Surabaya/ITS di `surabaya-live.json`. | Direncanakan |
 | **M5. Pengujian Perangkat Fisik & Penyerahan FP** | Uji lapangan di HP fisik, verifikasi keamanan APK (0 kunci API di APK), video demo 3 menit, laporan uji akhir, dan rilis APK. | Direncanakan |
 
@@ -228,7 +228,7 @@ Setiap anggota memiliki file secara utuh, sehingga keduanya hanya bergantung sat
 | Posisi di luar radius, lokasi kedaluwarsa, atau akurasi `> 25 m` | Surat belum terbuka; panel menjelaskan status (`Menunggu posisi lebih akurat` / `Di luar radius`); Demo & Album tetap bisa diakses. |
 | Dua pembacaan GPS valid di dalam radius `≤ 50 m` | Fase berpindah ke `ARRIVED` dan tersimpan di Room; goyangan sinyal berikutnya tidak mengunci ulang surat. |
 | Berjalan biasa, satu benturan, atau kocokan terus-menerus vs 3 kocokan terpisah pada fase `STAMP` | Jalan diabaikan; kocokan terus-menerus = 1 kocokan; 3 kocokan terpisah (atau 3 ketukan) memicu tepat 1 lemparan dadu idempoten. |
-| Foto gelap/blur vs foto tajam sesuai jalur (*Aksara* OCR / *Bentuk* Edge) | Foto gelap/blur diminta ambil ulang atau fallback sketsa; foto tajam memberi bonus +1 dadu dan dihapus EXIF-nya. Kartu akhir dirender dengan watermark Tilas + cap dan dikompresi `≤ 50 KB`. |
+| Foto gelap/silau/blur vs foto jelas | Foto gelap/silau/blur diminta ambil ulang atau fallback sketsa; foto jelas dipakai dan dihapus EXIF-nya. Kartu akhir dirender dengan watermark Tilas + cap dan dikompresi `≤ 50 KB`. |
 | Mode live tanpa koneksi di fase `STAMP` | Aplikasi tetap di `STAMP` dengan pesan butuh koneksi dan tombol coba lagi; tidak ada angka dadu lokal ([ADR-0002](adr/0002-live-outcomes-require-network.md)). |
 | AR tidak mendeteksi lantai atau izin kamera ditolak | Tombol fallback 2D / jalur sketsa berfungsi mulus tanpa crash. |
 | Aplikasi di-*force-stop* di tengah fase atau setelah kartu selesai | Membuka ulang aplikasi melanjutkan fase terakhir; kartu, cap, dan angka dadu tetap utuh dan tidak tergandakan. |
