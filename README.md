@@ -66,7 +66,7 @@ Dari daftar kecamatan itu, kamu bisa masuk ke grid **#01–#44** bergaya Pokéde
 
 ## Di balik layar
 
-Di balik alur yang terasa ringan itu, Tilas dibangun dengan beberapa aturan yang tidak bisa ditawar. Yang pertama, **hasil permainan di mode live diputuskan oleh server**. Dadu, hasil encounter, dan kelangkaan cap dihitung di backend; `PhotoCheck` di HP hanya memastikan foto cukup terang dan tidak buram tanpa memengaruhi dadu, dan intensitas kocokan hanya menggerakkan animasi serta getaran. Satu-satunya pengecualian adalah build Demo yang berjalan sekarang, yang menghitung semuanya secara lokal dan terisolasi di database-nya sendiri.
+Di balik alur yang terasa ringan itu, Tilas dibangun dengan beberapa aturan yang tidak bisa ditawar. Yang pertama, **hasil permainan tidak bisa dipengaruhi pemain**. Dadu adalah undian 1–6 yang adil, dihitung di HP dan disimpan terisolasi di database Demo-nya sendiri; `PhotoCheck` hanya memastikan foto cukup terang dan tidak buram tanpa memengaruhi dadu, dan intensitas kocokan hanya menggerakkan animasi serta getaran. Backend FastAPI di repo ini memegang aturan yang sama lewat tes kontrak, sebagai acuan bila kelak hasilnya dipindah ke server.
 
 Aturan kedua menyangkut privasi dan kejujuran data. Tidak ada rahasia atau API key di dalam APK. Foto disimpan ulang dari pikselnya sehingga data EXIF (waktu, GPS, perangkat) tidak pernah ikut, dan foto bersihnya hanya tinggal di HP. Lokasi hanya dibaca selama aplikasi terbuka dan tidak dikirim ke server. Sementara itu, titik landmark saat ini berasal dari snapshot OpenStreetMap yang **belum disurvei lapangan**, sehingga aplikasi tidak pernah menampilkannya sebagai petunjuk navigasi.
 
@@ -90,7 +90,7 @@ Aturan ketiga, setiap sensor harus mengubah jalannya permainan, bukan sekadar hi
 
 Dari seluruh rancangan di atas, build `debug` dan build Demo teroptimasi (`demo`) sudah memuat keseluruhan alur utama: peta diorama dan kabut 31 kecamatan, 44 landmark, `ArrivalGate` dengan Teleport di mode debug rahasia, adegan amplop 2D/AR, dialog VN dengan Burung Pos dan tiga Penjaga, pengamatan kamera dua jalur dengan pemeriksaan di HP dan cadangan sketsa, Tanya Penjaga berbasis AI, Tera Cap tiga kocokan, kartu pos dua sisi dengan foil per tier, serta Album dengan motif per kecamatan. Semua itu tersimpan di Room, dan backend FastAPI lokal sudah tersedia.
 
-Yang belum dibangun adalah **mode live**, yaitu klien HTTP yang membiarkan server memutuskan hasil. Meski begitu, seluruh alur Demo sudah bisa langsung kamu coba sendiri di HP Android.
+Build Demo inilah bentuk akhir Tilas, dan seluruh alurnya bisa langsung kamu coba sendiri di HP Android.
 
 ## Mencoba di HP
 
