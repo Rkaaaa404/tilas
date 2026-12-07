@@ -68,7 +68,7 @@ Dari daftar kecamatan itu, kamu bisa masuk ke grid **#01–#44** bergaya Pokéde
 
 Di balik alur yang terasa ringan itu, Tilas dibangun dengan beberapa aturan yang tidak bisa ditawar. Yang pertama, **hasil permainan di mode live diputuskan oleh server**. Dadu, hasil encounter, dan kelangkaan cap dihitung di backend; `PhotoCheck` di HP hanya memastikan foto cukup terang dan tidak buram tanpa memengaruhi dadu, dan intensitas kocokan hanya menggerakkan animasi serta getaran. Satu-satunya pengecualian adalah build Demo yang berjalan sekarang, yang menghitung semuanya secara lokal dan terisolasi di database-nya sendiri.
 
-Aturan kedua menyangkut privasi dan kejujuran data. Tidak ada rahasia atau API key di dalam APK. Foto disimpan ulang dari pikselnya sehingga data EXIF (waktu, GPS, perangkat) tidak pernah ikut, dan foto bersihnya hanya tinggal di HP; yang kelak dikirim ke Papan Arsip hanyalah kartu ber-watermark berukuran paling besar 50 KB. Lokasi hanya dibaca selama aplikasi terbuka dan tidak dikirim ke server. Sementara itu, titik landmark saat ini berasal dari snapshot OpenStreetMap yang **belum disurvei lapangan**, sehingga aplikasi tidak pernah menampilkannya sebagai petunjuk navigasi.
+Aturan kedua menyangkut privasi dan kejujuran data. Tidak ada rahasia atau API key di dalam APK. Foto disimpan ulang dari pikselnya sehingga data EXIF (waktu, GPS, perangkat) tidak pernah ikut, dan foto bersihnya hanya tinggal di HP. Lokasi hanya dibaca selama aplikasi terbuka dan tidak dikirim ke server. Sementara itu, titik landmark saat ini berasal dari snapshot OpenStreetMap yang **belum disurvei lapangan**, sehingga aplikasi tidak pernah menampilkannya sebagai petunjuk navigasi.
 
 Batasan data yang sama berlaku untuk AI di Tilas: AI hanya menulis teks. Pertanyaan pemain dikirim ke Cloudflare Worker kecil (`worker/`), satu-satunya tempat API key Gemini disimpan, lalu Worker meminta Gemini menjawab dengan grounding Google Search dan pagar budaya yang sama dengan narator kami. AI tidak pernah menyentuh dadu, cap, atau kartu, dan yang dikirim hanyalah teks pertanyaan, tanpa lokasi maupun foto.
 
@@ -83,14 +83,14 @@ Aturan ketiga, setiap sensor harus mengubah jalannya permainan, bukan sekadar hi
 | AR | ARCore lewat SceneView 2.3.3, dengan fallback 2D |
 | Sensor | Fused location (`ArrivalGate`, `EvidenceGate`), akselerometer (`ShakeDetector`) |
 | AI | Gemini dengan Grounding with Google Search, lewat Cloudflare Worker (TypeScript, Wrangler) |
-| Backend | FastAPI (Demo) dengan tes kontrak; Papan Arsip direncanakan sebagai Cloudflare Worker |
+| Backend | FastAPI (Demo) dengan tes kontrak |
 | Target | Android 8.0 (API 26) sampai API 36 |
 
 ## Status
 
 Dari seluruh rancangan di atas, build `debug` dan build Demo teroptimasi (`demo`) sudah memuat keseluruhan alur utama: peta diorama dan kabut 31 kecamatan, 44 landmark, `ArrivalGate` dengan Teleport di mode debug rahasia, adegan amplop 2D/AR, dialog VN dengan Burung Pos dan tiga Penjaga, pengamatan kamera dua jalur dengan pemeriksaan di HP dan cadangan sketsa, Tanya Penjaga berbasis AI, Tera Cap tiga kocokan, kartu pos dua sisi dengan foil per tier, serta Album dengan motif per kecamatan. Semua itu tersimpan di Room, dan backend FastAPI lokal sudah tersedia.
 
-Yang belum ada saat ini adalah **Papan Arsip Bersama**, tempat kartu ber-watermark dibagikan ke pemain lain di landmark yang sama (belum ada kode Worker-nya). **Mode live**, yaitu klien HTTP yang membiarkan server memutuskan hasil, juga belum dibangun, begitu pula **katalog titik hasil survei lapangan**. Meski begitu, seluruh alur Demo sudah bisa langsung kamu coba sendiri di HP Android.
+Yang belum dibangun adalah **mode live**, yaitu klien HTTP yang membiarkan server memutuskan hasil. Meski begitu, seluruh alur Demo sudah bisa langsung kamu coba sendiri di HP Android.
 
 ## Mencoba di HP
 
