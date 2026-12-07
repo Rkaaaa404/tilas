@@ -9,8 +9,9 @@ Tilas · Kantor Pos Halimun is the final project for the Mobile Programming cour
 - GPS `ArrivalGate` plus a Teleport button in the secret debug mode (triple tap at the top centre of the map).
 - An envelope scene that opens in 2D with an opt-in AR switch (SceneView 2.3.3), a shutter with a delete/save review, VN dialogue, camera observation with on-device checks (sketch fallback, photo cropped to the preview), a three-shake die (`ShakeDetector` + `ShakeHaptics`), capture, and the Pokédex-style Album (kecamatan list → #01–#44 grid), all on Room v4 (cards carry an optional player note).
 - A local FastAPI backend.
+- Tanya Penjaga: free questions in the VN dialogue, answered by Gemini with Google Search through the Cloudflare Worker in `worker/` (ADR-0007). The key lives only in the Worker secret.
 
-**Postponed (M3, ticket 14/16):** the Shared Archive (planned as a Cloudflare Worker). No Worker code exists yet.
+**Postponed (M3, ticket 14/16):** the Shared Archive (planned as a Cloudflare Worker, separate from `worker/` today).
 
 **Not yet built:** live mode (an HTTP client to the backend) and surveyed points.
 

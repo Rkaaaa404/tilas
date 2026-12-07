@@ -30,7 +30,9 @@ Peta tampil sebagai diorama kertas yang dimiringkan. Gedung-gedung OpenStreetMap
 
 Setiap landmark ditangkap lewat enam tahap yang mengalir menjadi satu cerita pendek. Semuanya dimulai dari **peta**: kamu memilih landmark lalu berjalan ke sana. Begitu kamu masuk radiusnya, `ArrivalGate` meminta dua bacaan GPS segar dengan akurasi 25 meter atau lebih baik. Kedatangan itu lalu dikunci di database, sehingga GPS yang melompat atau aplikasi yang tertutup tidak akan mengunci suratmu lagi.
 
-Surat kemudian dibuka di **adegan amplop**. Pengirimnya berdiri di adegan pixel 2D, dan kalau HP-mu mendukung ARCore, tombol pil **AR** di pojok kanan atas akan menempatkan dia di lantai sungguhan lewat kamera. Ketuk **Terima surat** dan obrolan bergaya visual novel pun dimulai. Di akhir obrolan kamu memilih satu dari empat **jalur pengamatan**: *Aksara* (tulisan), *Pilar* (bentuk tegak), *Arus* (garis yang mengalir), atau *Tepian* (sudut dan batas).
+Surat kemudian dibuka di **adegan amplop**. Pengirimnya berdiri di adegan pixel 2D, dan kalau HP-mu mendukung ARCore, tombol pil **AR** di pojok kanan atas akan menempatkan dia di lantai sungguhan lewat kamera. Ketuk **Terima surat** dan obrolan bergaya visual novel pun dimulai. Di akhir obrolan kamu memilih satu dari empat **jalur pengamatan**: *Aksara* (tulisan atau papan nama), *Pilar* (tiang, pilar, atau tugu), *Arus* (ukiran atau pola melengkung), atau *Tepian* (garis batas tempat dua permukaan bertemu, misalnya rumput dan jalan).
+
+Sebelum memilih jalur, kamu juga boleh **bertanya** langsung kepada pengirim surat. Ketuk **Tanya Penjaga** (atau **Tanya Burung Pos**), lalu ketik apa pun yang ingin kamu ketahui tentang tempat itu, misalnya "Kapan tugu ini dibangun?". Jawabannya datang dalam karakter tokohnya, disusun oleh Gemini dari hasil Google Search, dan selalu disertai rujukan yang bisa kamu buka. Kabut hanya mengizinkan tiga pertanyaan per kunjungan, dan kalau sinyal sedang hilang, tokohnya tetap menjawab dengan apa yang tercatat di arsip Tilas.
 
 Tahap berikutnya adalah **pengamatan**, dan kamu harus melakukannya di tempat. Kamu memotret satu detail nyata sesuai jalur yang dipilih, lalu `PhotoCheck` memeriksa fotonya langsung di HP: membaca teks dengan ML Kit untuk jalur Aksara, atau mengukur ketajaman dan arah tepi untuk jalur lain. Foto tajam yang cocok dengan jalurnya memberi bonus +1 pada dadu. `EvidenceGate` memastikan foto benar-benar diambil di lokasi ([ADR-0006](docs/adr/0006-evidence-at-location.md)). Kalau kamera ditolak atau fotonya tidak membantu, kamu tetap bisa memakai sketsa sebagai gantinya.
 
@@ -66,6 +68,8 @@ Tilas dibangun dengan beberapa aturan yang tidak bisa ditawar. Yang pertama, **h
 
 Aturan kedua soal privasi dan kejujuran data. Tidak ada rahasia atau API key di dalam APK. Foto disimpan ulang dari pikselnya sehingga data EXIF (waktu, GPS, perangkat) tidak pernah ikut, dan foto bersihnya hanya tinggal di HP. Yang kelak dikirim ke Papan Arsip hanyalah kartu ber-watermark berukuran paling besar 50 KB. Lokasi hanya dibaca selama aplikasi terbuka dan tidak dikirim ke server. Titik landmark saat ini berasal dari snapshot OpenStreetMap yang **belum disurvei**, jadi aplikasi tidak pernah menampilkannya sebagai petunjuk navigasi ([ADR-0003](docs/adr/0003-landmark-catalog-and-regions.md)).
 
+AI di Tilas hanya menulis teks. Pertanyaan pemain dikirim ke Cloudflare Worker kecil (`worker/`), satu-satunya tempat API key Gemini disimpan, lalu Worker meminta Gemini menjawab dengan grounding Google Search dan pagar budaya yang sama dengan narator kami. AI tidak pernah menyentuh dadu, cap, atau kartu, dan yang dikirim hanya teks pertanyaan, tanpa lokasi maupun foto ([ADR-0007](docs/adr/0007-tanya-penjaga-ai-worker.md)).
+
 Aturan ketiga, setiap sensor harus mengubah jalannya permainan, bukan sekadar hiasan, dan setiap sensor punya jalan keluar. GPS menentukan kedatangan dan keabsahan bukti, kamera menghasilkan bukti pengamatan sekaligus adegan AR, dan akselerometer melempar dadu. Kalau salah satunya tidak tersedia, mode 2D, sketsa, dan tombol ketuk siap menggantikan. Logika murni seperti `GameRules`, `PhotoCheck`, `ArrivalGate`, `EvidenceGate`, dan `ShakeDetector` dipisahkan dari lapisan Android dan diuji dengan unit test. Perilaku sensor, kamera, dan AR diuji di HP fisik, bukan emulator.
 
 | Lapisan | Teknologi |
@@ -76,12 +80,13 @@ Aturan ketiga, setiap sensor harus mengubah jalannya permainan, bukan sekadar hi
 | Kamera & pemeriksaan foto | CameraX 1.4.2, ML Kit Text Recognition |
 | AR | ARCore lewat SceneView 2.3.3, dengan fallback 2D |
 | Sensor | Fused location (`ArrivalGate`, `EvidenceGate`), akselerometer (`ShakeDetector`) |
+| AI | Gemini dengan Grounding with Google Search, lewat Cloudflare Worker (TypeScript, Wrangler) |
 | Backend | FastAPI (Demo) dengan tes kontrak; Papan Arsip direncanakan sebagai Cloudflare Worker |
 | Target | Android 8.0 (API 26) sampai API 36 |
 
 ## Status
 
-Build `debug` dan build Demo teroptimasi (`demo`) sudah memuat seluruh alur di atas: peta diorama dan kabut 31 kecamatan, 44 landmark, `ArrivalGate` dengan Teleport di mode debug rahasia, adegan amplop 2D/AR, dialog VN dengan Burung Pos dan tiga Penjaga, pengamatan kamera dengan pemeriksaan di HP dan cadangan sketsa, Tera Cap tiga kocokan, kartu pos dua sisi dengan foil per tier, serta Album dengan motif per kecamatan. Semua itu tersimpan di Room, dan backend FastAPI lokal sudah tersedia.
+Build `debug` dan build Demo teroptimasi (`demo`) sudah memuat seluruh alur di atas: peta diorama dan kabut 31 kecamatan, 44 landmark, `ArrivalGate` dengan Teleport di mode debug rahasia, adegan amplop 2D/AR, dialog VN dengan Burung Pos dan tiga Penjaga, pengamatan kamera dengan pemeriksaan di HP dan cadangan sketsa, Tanya Penjaga berbasis AI, Tera Cap tiga kocokan, kartu pos dua sisi dengan foil per tier, serta Album dengan motif per kecamatan. Semua itu tersimpan di Room, dan backend FastAPI lokal sudah tersedia.
 
 Yang belum ada adalah **Papan Arsip Bersama**, tempat kartu ber-watermark dibagikan ke pemain lain di landmark yang sama. Fitur ini ditunda ke milestone M3 dan belum ada kode Worker-nya. **Mode live**, yaitu klien HTTP yang membiarkan server memutuskan hasil, juga belum dibangun, begitu pula **katalog titik hasil survei lapangan**. Rincian milestone ada di [docs/BLUEPRINT.md](docs/BLUEPRINT.md), dan semua yang benar-benar sudah diuji, berikut nama perangkatnya, tercatat di [docs/test-results.md](docs/test-results.md).
 
@@ -111,9 +116,9 @@ cd android
 .\gradlew.bat assembleDemo   # APK Demo teroptimasi di app/build/outputs/apk/demo/
 ```
 
-Tes instrumented di HP uji dijalankan dari root repo (Git Bash) dengan `bash scripts/device_acceptance.sh`. Tes backend dijalankan dengan `py -m pytest -c backend/pytest.ini backend/tests -q`, dan cara menyalakan servernya ada di [backend/README.md](backend/README.md).
+Tes instrumented di HP uji dijalankan dari root repo (Git Bash) dengan `bash scripts/device_acceptance.sh`. Tes backend dijalankan dengan `py -m pytest -c backend/pytest.ini backend/tests -q`, dan cara menyalakan servernya ada di [backend/README.md](backend/README.md). Worker Tanya Penjaga diuji dengan `npm test` dari folder `worker/`; cara deploy dan memasang key ada di [worker/README.md](worker/README.md).
 
-CI di `.github/workflows/` menjalankan build, unit test, lint, dan tes kontrak backend di setiap pull request dan push ke `main`. *Device acceptance* di emulator dijalankan manual atau saat push ke `main`, tetapi emulator tidak menggantikan uji sensor di HP fisik.
+CI di `.github/workflows/` menjalankan build, unit test, lint, tes kontrak backend, dan tes Worker di setiap pull request dan push ke `main`. *Device acceptance* di emulator dijalankan manual atau saat push ke `main`, tetapi emulator tidak menggantikan uji sensor di HP fisik.
 
 ## Dokumen dan struktur repo
 
@@ -137,6 +142,7 @@ Setiap topik punya satu sumber tunggal, jadi README ini cukup menjadi pintu masu
 | `android/` | Aplikasi dan tesnya (satu modul) |
 | `content/` | Konten yang dibundel ke APK dan dibaca backend: landmark, kecamatan, dialog, sprite ([content/README.md](content/README.md)) |
 | `backend/` | FastAPI Demo dan tes kontrak |
+| `worker/` | Cloudflare Worker Tanya Penjaga (pemegang key Gemini) dan tesnya |
 | `art/` | Sumber aset, prompt, QA, dan [kredit](art/credits.csv) |
 | `design/` | File FigCraft: wireframe, arah gaya, serta mockup cap pos, kartu pos, dan motif Album |
 | `scripts/` | Penggambar sprite landmark, normalisasi aset, smoke narator, device acceptance |

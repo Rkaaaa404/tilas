@@ -167,6 +167,21 @@ Kode error:
 
 Respons error berbentuk `{code, message}`. Retry dengan identitas sama menghasilkan data yang sama.
 
+## Tanya Penjaga: `POST /ask` (Worker, sudah berjalan)
+
+Cloudflare Worker `tilas-ask` (`worker/`, [ADR-0007](adr/0007-tanya-penjaga-ai-worker.md)), dipanggil app lewat `AskApi` ke `BuildConfig.ASK_URL`. Bukan bagian dari backend FastAPI.
+
+| Bagian | Isi |
+|---|---|
+| Header | `X-Device-Id`: UUID per instalasi (wajib, dipakai rate limit) |
+| Request | `{placeId, question, history?: [{q, a}]}`: `placeId` dari katalog Demo; `question` 3–200 huruf tanpa URL; `history` maks. 2 giliran |
+| Respons 200 | `{answer, speaker: "penjaga"\|"burung-pos", sources: [{title, uri}], searchSuggestionHtml}` |
+| Error | `{code}`: 400 (`device_id_missing`, `invalid_json`, `unknown_place`, `question_*`), 413 `body_too_large`, 429 `rate_limited`, 502 `upstream_error`/`upstream_quota`/`unusable_reply`, 504 `upstream_timeout` |
+
+- `answer` ditampilkan apa adanya (ketentuan Gemini API untuk hasil grounding); Worker membuang jawaban berisi HTML/URL atau lebih dari 600 huruf.
+- `sources[].uri` adalah tautan pengalihan Google, dibuka di browser. `searchSuggestionHtml` dirender tanpa diubah di WebView tanpa JavaScript.
+- `GET /health` → `{ok: true}`.
+
 ## Papan Arsip Bersama (target M3)
 
 Galeri kartu per landmark. Pemain memilih per kartu apakah kartunya dibagikan. Bentuk endpoint, penyimpanan, dan moderasi ditetapkan bersama implementasinya (tiket M3 14–16).
