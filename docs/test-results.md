@@ -290,3 +290,11 @@ Latest tutorial revision: sensor/tap inputs share a capped three-count practice;
 Backend: 41 passed (2 deprecation warnings). Device script syntax checked with `bash -n`; its timeout restoration trap has not been exercised end-to-end on a phone. USB disconnected before the manual timeout restoration could succeed; restore M2101K6G with `adb shell settings put system screen_off_timeout 60000` when available. Optimized Demo and outdoor sensors remain unchecked.
 
 Final tutorial revision host validation: `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` **BUILD SUCCESSFUL** (11m 15s); 76 JVM tests, 0 failures/errors; lint 0 errors / 47 warnings. Both APKs assembled. Final device suite and real shake/haptic acceptance remain delegated to Rayka, not passed.
+
+## 2026-12-07 · Grey pins, paged AI answers, smooth envelope, Burung Pos icon (branch `fix/feedback-dec7b`)
+
+Host: `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` green; new JVM tests `AskRulesTest` answer pages (4 new), `EnvelopeMotionTest` (6). Backend 38 passed.
+
+Xiaomi 25069PTEBG (serial XWUKB69PYXCYJF85), debug build:
+- Uncaptured pins: luminance greyscale and then a faded grey both still read as coloured, or the wrong look, to the user. Final rule: an uncaptured pin uses the same stone silhouette as a fogged kecamatan even after the fog lifts (colour only while selected), and the "Terdekat dari posisimu" tray uses the silhouette too. After relaunch, the uncaptured pins in Kec. Genteng (1/4) match the fogged pins; the captured pin is in colour (screenshot inspected).
+- Paged AI answers, envelope motion, and the launcher icon: installed, **not yet checked** on the phone.

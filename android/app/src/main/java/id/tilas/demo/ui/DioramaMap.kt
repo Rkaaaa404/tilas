@@ -97,9 +97,9 @@ const val USER_ZOOM = 18.0
 /** Where the camera should go next; a new [nonce] re-triggers the same target. */
 data class CameraRequest(val target: GeoPoint, val zoom: Double, val nonce: Long = System.nanoTime())
 
-/** Three looks per landmark: captured, open, or silhouette (uncaptured in fog and not selected). */
-private fun iconId(l: Landmark, captured: Boolean, selected: Boolean, fogged: Boolean) =
-    "lm-${l.id}-${if (captured) "c" else if (fogged && !selected) "f" else "o"}"
+/** Three looks per landmark: captured, open (uncaptured and selected), or silhouette (uncaptured and not selected). */
+private fun iconId(l: Landmark, captured: Boolean, selected: Boolean) =
+    "lm-${l.id}-${if (captured) "c" else if (selected) "o" else "f"}"
 
 private fun ring(center: GeoPoint, radiusM: Double): String {
     val dLat = radiusM / 111_320.0
@@ -165,9 +165,9 @@ fun DioramaMap(
             fun read(path: String) = context.assets.open(path).bufferedReader().use { it.readText() }
             val icons = HashMap<String, Bitmap>()
             content.catalog.landmarks.forEach { l ->
-                icons[iconId(l, true, false, false)] = LandmarkIcons.of(context, l, captured = true, fogged = false)
-                icons[iconId(l, false, false, false)] = LandmarkIcons.of(context, l, captured = false, fogged = false)
-                icons[iconId(l, false, false, true)] = LandmarkIcons.of(context, l, captured = false, fogged = true)
+                icons[iconId(l, captured = true, selected = false)] = LandmarkIcons.of(context, l, captured = true, fogged = false)
+                icons[iconId(l, captured = false, selected = true)] = LandmarkIcons.of(context, l, captured = false, fogged = false)
+                icons[iconId(l, captured = false, selected = false)] = LandmarkIcons.of(context, l, captured = false, fogged = true)
             }
             icons["player"] = playerBitmap(context)
             MapPrep(read("maps/tilas-postal.json"), read("maps/surabaya-mask.geojson"), icons)
@@ -250,11 +250,11 @@ fun DioramaMap(
         s.getLayerAs<LineLayer>("clear-halo")?.setFilter(Expression.`in`(Expression.get("id"), clear))
         s.getLayerAs<FillLayer>("clear-fill")?.setFilter(Expression.`in`(Expression.get("id"), clear))
     }
-    LaunchedEffect(captured, selected, fogged, style) {
+    LaunchedEffect(captured, selected, style) {
         val s = style ?: return@LaunchedEffect
         val features = content.catalog.landmarks.joinToString(",") { l ->
             val sel = l.id == selected
-            """{"type":"Feature","properties":{"id":"${l.id}","icon":"${iconId(l, l.id in captured, sel, l.kecamatanId in fogged)}","sel":$sel,"s":${PIN_SCALE[l.id] ?: 1.0},"z":${if (sel) 2 else if (l.id in captured) 1 else 0}},""" +
+            """{"type":"Feature","properties":{"id":"${l.id}","icon":"${iconId(l, l.id in captured, sel)}","sel":$sel,"s":${PIN_SCALE[l.id] ?: 1.0},"z":${if (sel) 2 else if (l.id in captured) 1 else 0}},""" +
                 """"geometry":{"type":"Point","coordinates":[${l.point.lon},${l.point.lat}]}}"""
         }
         s.getSourceAs<GeoJsonSource>("landmark-points")?.setGeoJson("""{"type":"FeatureCollection","features":[$features]}""")
