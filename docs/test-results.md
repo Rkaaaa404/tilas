@@ -297,4 +297,4 @@ Host: `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` green
 
 Xiaomi 25069PTEBG (serial XWUKB69PYXCYJF85), debug build:
 - Uncaptured pins: luminance greyscale and then a faded grey both still read as coloured, or the wrong look, to the user. Final rule: an uncaptured pin uses the same stone silhouette as a fogged kecamatan even after the fog lifts (colour only while selected), and the "Terdekat dari posisimu" tray uses the silhouette too. After relaunch, the uncaptured pins in Kec. Genteng (1/4) match the fogged pins; the captured pin is in colour (screenshot inspected).
-- Paged AI answers, envelope motion, and the launcher icon: installed, **not yet checked** on the phone.
+- Paged AI answers (one sentence per page, long sentences split at commas), envelope motion, and the Burung Pos launcher icon: checked on the phone by Rayka and accepted ("udah ok").
