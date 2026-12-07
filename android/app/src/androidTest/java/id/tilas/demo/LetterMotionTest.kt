@@ -3,6 +3,8 @@ package id.tilas.demo
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -14,6 +16,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import id.tilas.demo.ui.LetterDelivery
+import id.tilas.demo.ui.DiceStage
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -33,6 +36,26 @@ class LetterMotionTest {
     private class Owner : LifecycleOwner {
         val registry = LifecycleRegistry(this)
         override val lifecycle: Lifecycle = registry
+    }
+
+    @Test fun rollArrivingDuringShakeStillLandsOnce() {
+        val previous = AppSettings.animations.value
+        AppSettings.setAnimations(true)
+        try {
+            ui.mainClock.autoAdvance = false
+            val shakes = mutableIntStateOf(0)
+            val roll = mutableStateOf<Int?>(null)
+            var calls = 0
+            ui.setContent { DiceStage(shakes.intValue, roll.value, { calls++ }) }
+            ui.runOnIdle { shakes.intValue = 3 }
+            ui.mainClock.advanceTimeBy(32)
+            ui.runOnIdle { roll.value = 4 }
+            ui.mainClock.advanceTimeBy(5000)
+            ui.runOnIdle { assertEquals(1, calls) }
+            ui.onNodeWithContentDescription("Dadu 4").assertExists()
+            ui.mainClock.advanceTimeBy(2000)
+            ui.runOnIdle { assertEquals(1, calls) }
+        } finally { AppSettings.setAnimations(previous) }
     }
 
     private fun snapshot(name: String) {

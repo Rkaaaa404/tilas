@@ -86,3 +86,19 @@ Source: `C:\Users\Rayka\.claude\plans\sparkling-bouncing-swan-of-56dcddde-8e38-4
 - [x] Combined assembleDebug/assembleDebugAndroidTest/testDebugUnitTest/lintDebug passed: 76 unit tests, lint 0 errors / 47 warnings.
 - [x] User reconnected M2101K6G / Android 13. Combined APK installed; full suite OK (44 tests), 147.034s, screen verified awake/unlocked. New sprite and stamp practice screenshots inspected. Theme playback started foreground / paused background. Evidence: docs/evidence-playability/main-829e8c8/. Outdoor sensors and optimized demo remain unchecked.
 - [ ] No commit/push without explicit request.
+
+
+## 2026-12-07 - B: publish music and refine the playable tutorial
+
+- [x] User explicitly authorized commit/push/merge. Fetched and fast-forwarded Rayka's README revision `4dae336`; music/tutorial PR #12 merged to main as `bd2b79c` after both GitHub checks passed.
+- [x] Fetch/pull again before this follow-up: no newer main commits. Keep current pixel/postal palette, sprites, motifs and postcard renderer.
+- [x] Album region cards and landmark cells reuse paperPress; opened postcards reuse paperEntrance. No new art dependencies.
+- [x] Fix two observed failures: explicitly enter Dispatchers.Main.immediate for MapLibre setup after off-thread asset preparation; cancel the shake tilt when a roll arrives so it cannot cancel the landing callback. Added roll-during-shake regression in LetterMotionTest.
+- [x] Tutorial: clearer target instructions, labelled SURABAYA board, real ObserveShake sensor during the dice practice only, shared tap/shake counter and haptic pulses, DiceStage landing, visible tap fallback, repeat practice. Fixed example roll 4 is explicitly labelled rehearsal; no encounter, GPS, camera or Album writes.
+- [x] Keep supplied soundtrack unchanged per current request; provenance now also listed in art/credits.csv. Free-license replacement remains a team decision, not completed.
+- [x] Device script temporarily extends screen timeout and restores it with an EXIT trap; bash syntax checked. This prevents sleeping mid-suite but does not prove every launch-related flake is fixed.
+- [ ] Rayka: run the final 45-test instrumented suite on a physical unlocked phone, then manually try 3 separate shakes, mixed tap/shake, Getaran off/on, retry, background/resume, Back/skip and large text. User explicitly chose build/PR now and device validation with Rayka.
+- [ ] Previous M2101K6G timeout was temporarily changed from 60000 to 600000 ms; restore attempt failed after USB disconnect. Restore with `adb shell settings put system screen_off_timeout 60000` when it reconnects.
+- [ ] Optimized Demo, outdoor GPS/AR/camera and subjective vibration/audio remain unverified for this revision. Do not mark the final device pass complete.
+
+- [x] Final tutorial host checks: debug APK + test APK assembled, 76 unit tests passed, lint 0 errors / 47 warnings; backend 41 passed. `git diff --check` and device script `bash -n` passed. Fetch/pull before publishing: main still bd2b79c.

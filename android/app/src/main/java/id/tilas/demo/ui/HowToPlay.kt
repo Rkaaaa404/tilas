@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,8 @@ import id.tilas.demo.GameRules
 import id.tilas.demo.Landmark
 import id.tilas.demo.R
 import id.tilas.demo.motionOn
+import id.tilas.demo.ObserveShake
+import id.tilas.demo.ShakeDetector
 
 private class GuidePage(val title: String, val body: String)
 
@@ -46,15 +49,26 @@ private class GuidePage(val title: String, val body: String)
     val landmark = remember(content) { content.landmark("tugu-pahlawan") }
     val pages = remember(total) { listOf(
         GuidePage("Sepucuk surat untukmu.", "Psst, Lelana! Cerita Surabaya mulai menghilang di balik Halimun. Aku Burung Pos. Bantu aku mengantarnya pulang, ya?"),
-        GuidePage("Kota tertutup kabut.", "Lihat tanda surat itu? Ketuk untuk memilih tujuan. Di permainan nanti, kamu berjalan ke salah satu dari $total landmark."),
-        GuidePage("Sampai? Ngobrol & foto.", "Setiap tempat menyimpan petunjuk. Coba sentuh tulisan di bawah ini. Nanti, amati dan foto detail yang diminta langsung di lokasi."),
-        GuidePage("Kocok untuk cap.", "Satu, dua, tiga! Coba ketuk capnya. Saat menjelajah, kocok HP tiga kali; tombol ketuk juga tersedia. Kartu tersimpan, kabut pun terangkat."),
+        GuidePage("Kota tertutup kabut.", "Ketuk miniatur Tugu Pahlawan di atas, lalu pilih Lanjut. Saat bermain, pilih salah satu dari $total landmark di peta dan berjalan mendekatinya untuk membuka surat."),
+        GuidePage("Sampai? Ngobrol & foto.", "Sentuh papan SURABAYA di atas untuk latihan mengamati. Saat bermain, baca surat lalu foto detail yang diminta di lokasi. Kamera tidak tersedia? Pilih sketsa."),
+        GuidePage("Kocok untuk cap.", "Pegang HP dengan aman. Kocok sekali, diamkan sebentar, lalu ulangi hingga tiga. Atau tekan tombol Lempar dadu tiga kali. Getaran menandai kocokan yang masuk jika Getaran aktif."),
     ) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var found by rememberSaveable { mutableStateOf(false) }
     var observed by rememberSaveable { mutableStateOf(false) }
     var practice by rememberSaveable { mutableIntStateOf(0) }
-    val ready = when (page) { 1 -> found; 2 -> observed; 3 -> practice == 3; else -> true }
+    var practiceRound by rememberSaveable { mutableIntStateOf(0) }
+    var practiceLanded by rememberSaveable { mutableStateOf(false) }
+    var sensorHint by remember { mutableStateOf("Kocok, jeda, ulangi · atau gunakan tombol") }
+    val context = LocalContext.current
+    val addShake: () -> Unit = {
+        if (page == 3 && practice < ShakeDetector.SHAKES) {
+            practice++
+            shakeBuzz(context, practice)
+        }
+    }
+    ObserveShake(page == 3 && practice < ShakeDetector.SHAKES, { sensorHint = it }, addShake)
+    val ready = when (page) { 1 -> found; 2 -> observed; 3 -> practiceLanded; else -> true }
     BackHandler { if (page > 0) page-- else onDone() }
     Box(Modifier.fillMaxSize().background(Cream).clickable(remember { MutableInteractionSource() }, null) { }) {
         Image(ImageBitmap.imageResource(R.drawable.postal_courtyard), null, Modifier.fillMaxSize(),
@@ -77,7 +91,9 @@ private class GuidePage(val title: String, val body: String)
             AnimatedContent(page, transitionSpec = {
                 fadeIn(tween(if (motionOn()) 220 else 0)) togetherWith fadeOut(tween(if (motionOn()) 160 else 0))
             }, label = "guide-stage") { i ->
-                GuideStage(i, landmark, found, observed, practice, { found = true }, { observed = true }, { if (practice < 3) practice++ })
+                GuideStage(i, landmark, found, observed, practice, practiceRound, practiceLanded,
+                    { found = true }, { observed = true }, addShake, { practiceLanded = true },
+                    { practice = 0; practiceLanded = false; practiceRound++ })
             }
             PaperCard(Modifier.fillMaxWidth()) {
                 AirmailStripe(Modifier.fillMaxWidth().height(6.dp))
@@ -89,6 +105,9 @@ private class GuidePage(val title: String, val body: String)
                     }
                     Text(pages[page].title, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Ink)
                     Text(pages[page].body, color = Ink, fontSize = 15.sp, lineHeight = 22.sp)
+                    if (page == 3) Text(if (practiceLanded)
+                        "Latihan selesai! Saat bermain, tekan Cap & simpan kartu setelah dadu berhenti. Kartu masuk Album dan kabut wilayah terbuka."
+                        else sensorHint, color = Green, fontSize = 13.sp)
                     PostalAction(if (page == 3) "Mulai menjelajah" else if (page == 0) "Buka surat" else "Lanjut", enabled = ready,
                         action = { if (page == 3) onDone() else page++ })
                     if (page > 0) TextButton(onClick = { page-- }, Modifier.align(Alignment.CenterHorizontally)) { Text("Sebelumnya", color = Ink) }
@@ -100,7 +119,8 @@ private class GuidePage(val title: String, val body: String)
 }
 
 @Composable private fun GuideStage(page: Int, landmark: Landmark, found: Boolean, observed: Boolean, practice: Int,
-    onFind: () -> Unit, onObserve: () -> Unit, onStamp: () -> Unit) {
+    practiceRound: Int, practiceLanded: Boolean, onFind: () -> Unit, onObserve: () -> Unit, onStamp: () -> Unit,
+    onLanded: () -> Unit, onRetry: () -> Unit) {
     val entrance = remember(page) { Animatable(if (motionOn()) 0f else 1f) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(page, lifecycle) {
@@ -109,11 +129,7 @@ private class GuidePage(val title: String, val body: String)
         }
     }
     val cleared by animateFloatAsState(if (found) 1f else 0f, tween(if (motionOn()) 650 else 0), label = "practice-fog")
-    val stamp = remember { Animatable(1f) }
-    LaunchedEffect(practice) {
-        if (practice > 0 && motionOn()) { stamp.snapTo(.82f); stamp.animateTo(1f, spring(dampingRatio = .55f)) }
-    }
-    Box(Modifier.fillMaxWidth().height(285.dp).clip(RoundedCornerShape(14.dp)).background(Cream)
+    Box(Modifier.fillMaxWidth().height(if (page == 3) 340.dp else 285.dp).clip(RoundedCornerShape(14.dp)).background(Cream)
         .border(1.dp, Ink.copy(alpha = .25f), RoundedCornerShape(14.dp))) {
         Image(ImageBitmap.imageResource(R.drawable.postal_courtyard), null, Modifier.fillMaxSize().graphicsLayer {
             scaleX = 1.06f - entrance.value * .06f; scaleY = scaleX
@@ -140,42 +156,45 @@ private class GuidePage(val title: String, val body: String)
                     RoundPaperButton("Pilih landmark latihan", size = 100.dp, onClick = onFind) {
                         LandmarkArt(landmark, Modifier.size(72.dp), description = null)
                     }
-                    PaperChip(if (found) "Tujuan ditemukan!" else "↓ Ketuk tanda surat", Modifier.padding(top = 10.dp), if (found) Green else PaperWhite,
+                    PaperChip(if (found) "Tujuan ditemukan!" else "↑ Ketuk miniatur Tugu", Modifier.padding(top = 10.dp), if (found) Green else PaperWhite,
                         if (found) PaperWhite else Ink)
                 }
-                PaperChip("✉", Modifier.align(Alignment.TopEnd).padding(16.dp), Red, PaperWhite)
+                PaperChip("1 · Pilih tujuan", Modifier.align(Alignment.TopStart).padding(12.dp), Red, PaperWhite)
             }
             2 -> {
                 Column(Modifier.align(Alignment.Center).padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(ImageBitmap.imageResource(R.drawable.observation_sign), "Amati tulisan latihan",
-                        Modifier.size(180.dp).background(PaperWhite, RoundedCornerShape(12.dp))
+                    Box(contentAlignment = Alignment.Center) {
+                        Image(ImageBitmap.imageResource(R.drawable.observation_sign), "Amati tulisan latihan",
+                            Modifier.size(180.dp).background(PaperWhite, RoundedCornerShape(12.dp))
                             .border(if (observed) 4.dp else 2.dp, if (observed) Green else Gold, RoundedCornerShape(12.dp))
                             .clickable(role = Role.Button, onClick = onObserve).padding(12.dp),
-                        contentScale = ContentScale.Fit, filterQuality = FilterQuality.None)
+                            contentScale = ContentScale.Fit, filterQuality = FilterQuality.None)
+                        Text("SURABAYA", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Ink)
+                    }
                     PaperChip(if (observed) "Detail ditemukan!" else "↑ Sentuh tulisan", Modifier.padding(top = 8.dp))
                 }
             }
             else -> {
                 Column(Modifier.align(Alignment.Center).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PaperCard(Modifier.width(210.dp).graphicsLayer { scaleX = stamp.value; scaleY = stamp.value; rotationZ = -4f * (1f - stamp.value) }) {
-                        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("KARTU POS\nLATIHAN", color = Ink, fontFamily = Fraunces, fontWeight = FontWeight.Bold)
-                            if (practice == 3) PostalStamp(landmark, "#01", GameRules.VARIANTS[0],
-                                remember { System.currentTimeMillis() }, Modifier.width(58.dp))
-                            else Postbird(Modifier.size(64.dp), reaction = "stamp-$practice")
+                    PaperChip("3 · Coba kocok HP", color = Green, textColor = PaperWhite)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        key(practiceRound) {
+                            DiceStage(practice, if (practice == ShakeDetector.SHAKES) 4 else null, onLanded, Modifier.size(132.dp))
                         }
-                        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            repeat(3) { i -> Box(Modifier.size(42.dp).background(if (i < practice) Red else Track, CircleShape), contentAlignment = Alignment.Center) {
-                                Text(if (i < practice) "✓" else "${i + 1}", color = if (i < practice) PaperWhite else Ink, fontWeight = FontWeight.Bold)
-                            } }
-                        }
+                        if (practiceLanded) PostalStamp(landmark, "#01", GameRules.variant(4),
+                            remember { System.currentTimeMillis() }, Modifier.width(52.dp))
+                        else Postbird(Modifier.size(64.dp), reaction = "stamp-$practice")
                     }
-                    Text(if (practice == 3) "Cap siap! Cerita masuk Album." else "Latihan cap · $practice/3", color = Ink,
+                    ShakeDots(practice)
+                    Text(if (practiceLanded) "Latihan selesai · cap siap!" else if (practice == 3) "Dadu berputar…" else "Kocokan masuk · $practice/3", color = Ink,
                         modifier = Modifier.background(PaperWhite, RoundedCornerShape(6.dp)).padding(6.dp), fontSize = 13.sp)
-                    if (practice < 3) PostalAction("Ketuk untuk latihan", Modifier.width(220.dp), action = onStamp)
+                    if (practice < 3) PostalAction("Lempar dadu", Modifier.width(220.dp), action = onStamp)
+                    else if (practiceLanded) TextButton(onClick = onRetry) { Text("Coba lagi", color = Ink) }
                 }
             }
         }
+        if (page == 3) Text("Dadu latihan: 4 · bukan hadiah", Modifier.align(Alignment.BottomEnd).padding(4.dp),
+            fontSize = 9.sp, color = Ink)
     }
 }

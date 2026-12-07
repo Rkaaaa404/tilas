@@ -5,6 +5,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -67,7 +69,7 @@ fun AlbumScreen(content: DemoContent, state: GameState, open: String?, onOpen: (
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(content.landmark(c.placeId).name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Cream)
                 Text("Seret untuk memutar · lepas = menetap di sisi terdekat", color = Cream.copy(alpha = .7f), fontSize = 12.sp)
-                CardInspector(content, c, content.landmark(c.placeId), Modifier.weight(1f))
+                CardInspector(content, c, content.landmark(c.placeId), Modifier.weight(1f).paperEntrance(c.card.id))
                 NoteButton(c.card, { onNote(c.card.id, it) })
                 PostalAction("Tutup", action = { onOpen(null) })
             }
@@ -160,7 +162,8 @@ fun albumNumber(content: DemoContent, l: Landmark) = "#%02d".format(content.cata
 
 @Composable private fun DexCell(number: Int, l: Landmark, captured: Boolean, onClick: () -> Unit) {
     val name = l.name.substringBefore(" (")
-    Column(Modifier.clickable(role = Role.Button, onClick = onClick).semantics(mergeDescendants = true) {
+    val touch = remember(l.id) { MutableInteractionSource() }
+    Column(Modifier.paperPress(touch).clickable(interactionSource = touch, indication = LocalIndication.current, role = Role.Button, onClick = onClick).semantics(mergeDescendants = true) {
             contentDescription = "#%02d $name".format(number); stateDescription = if (captured) "tertangkap" else "belum tertangkap"
         }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.1f).background(if (captured) PaperWhite else Color(0xFFE9E1CF), RoundedCornerShape(10.dp))
@@ -214,6 +217,7 @@ private fun DrawScope.drawMotif(t: MotifTile, color: Color, fromX: Float, gap: F
 }
 
 @Composable private fun RegionCard(p: RegionProgress, capturedIds: Set<String>, onClick: () -> Unit) {
+    val touch = remember(p.region.id) { MutableInteractionSource() }
     val fog = p.fogged
     val shape = RoundedCornerShape(14.dp)
     val bg = if (fog) FogInk else Color.White
@@ -224,8 +228,8 @@ private fun DrawScope.drawMotif(t: MotifTile, color: Color, fromX: Float, gap: F
     val density = LocalDensity.current
     val tile = remember(motif, density) { motifTile(motif.tile, with(density) { 1.5.dp.toPx() }.roundToInt().coerceAtLeast(1).toFloat()) }
     val text = if (fog) Color(0xFF8FA0A8) else Ink
-    Box(Modifier.fillMaxWidth().heightIn(min = 116.dp).paperShadow(shape, if (fog) 4.dp else 3.dp).clip(shape).background(bg)
-        .border(1.2.dp, Ink.copy(alpha = if (fog) .6f else .35f), shape).clickable(role = Role.Button, onClick = onClick)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 116.dp).paperPress(touch).paperShadow(shape, if (fog) 4.dp else 3.dp).clip(shape).background(bg)
+        .border(1.2.dp, Ink.copy(alpha = if (fog) .6f else .35f), shape).clickable(interactionSource = touch, indication = LocalIndication.current, role = Role.Button, onClick = onClick)) {
         // Diagonal panel with the kecamatan's pixel motif and the airmail edge.
         Canvas(Modifier.matchParentSize()) {
             val x0 = size.width * .46f

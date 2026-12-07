@@ -100,9 +100,13 @@ class OfflineJourneyTest {
         waitText("Detail ditemukan!")
         click("Lanjut")
         waitText("Kocok untuk cap.")
-        repeat(3) { click("Ketuk untuk latihan") }
-        waitText("Cap siap! Cerita masuk Album.")
+        repeat(3) { click("Lempar dadu") }
+        waitText("Latihan selesai · cap siap!")
         snapshot("intro-practice")
+        click("Coba lagi")
+        ui.onNodeWithText("Mulai menjelajah").assertIsNotEnabled()
+        repeat(3) { click("Lempar dadu") }
+        waitText("Latihan selesai · cap siap!")
         click("Mulai menjelajah")
         ui.activityRule.scenario.recreate()
         ui.waitForIdle()

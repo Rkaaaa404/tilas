@@ -82,8 +82,9 @@ fun DiceStage(shakes: Int, roll: Int?, onLanded: () -> Unit, modifier: Modifier 
     var landed by remember { mutableStateOf(roll != null) }
     val burst = remember { Animatable(if (roll != null) 1f else 0f) }
     val landedNow by rememberUpdatedState(onLanded)
-    LaunchedEffect(shakes) {
-        if (shakes == 0 || !animate) return@LaunchedEffect
+    // The roll owns tilt once available; a shake tween must not cancel its landing callback.
+    LaunchedEffect(shakes, roll) {
+        if (shakes == 0 || roll != null || !animate) return@LaunchedEffect
         val amp = 8f + 7f * shakes
         tilt.animateTo(amp, tween(70)); tilt.animateTo(-amp * .7f, tween(110)); tilt.animateTo(0f, spring(dampingRatio = .35f, stiffness = 300f))
     }
