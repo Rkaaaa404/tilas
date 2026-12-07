@@ -1,6 +1,7 @@
 package id.tilas.demo.ui
 
 import id.tilas.demo.AppSettings
+import id.tilas.demo.EnvelopeMotion
 import id.tilas.demo.motionOn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -18,11 +19,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import android.graphics.BitmapFactory
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import kotlin.math.floor
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
@@ -90,19 +97,45 @@ private const val ENVELOPE_PX = 30
                         scaleX = .94f + .06f * arrival; scaleY = scaleX
                     }
                 if (keeperId != null) KeeperPortrait(character, "Penjaga mengantar surat") else Postbird(character)
-                // Pixel envelope (content/sprites/envelope.png: closed, flap open, letter out). It grows in whole-pixel
-                // steps instead of a layer scale, which would blur it, and opens just before the closing wipe.
+                // Pixel envelope (content/sprites/envelope.png: closed, flap open, letter out).
                 Canvas(Modifier.size(192.dp).align(Alignment.BottomCenter).graphicsLayer {
-                        val delivery = FastOutSlowInEasing.transform(((progress.value - .3f) / .55f).coerceIn(0f, 1f))
-                        alpha = (delivery * 5f).coerceIn(0f, 1f)
-                        translationY = -delivery * 45.dp.toPx()
+                        val pose = EnvelopeMotion.at(progress.value)
+                        alpha = pose.alpha
+                        translationY = -pose.riseDp.dp.toPx()
+                        rotationZ = pose.rotationDeg
+                        transformOrigin = TransformOrigin(.5f, 1f)
                     }) {
-                    val delivery = FastOutSlowInEasing.transform(((progress.value - .3f) / .55f).coerceIn(0f, 1f))
-                    val frame = when { progress.value < .74f -> 0; progress.value < .8f -> 1; else -> 2 }
-                    val cell = floor(size.width / ENVELOPE_PX * (.45f + .55f * delivery)).coerceAtLeast(1f).toInt()
-                    val side = ENVELOPE_PX * cell
-                    drawImage(envelope, IntOffset(frame * ENVELOPE_PX, 0), IntSize(ENVELOPE_PX, ENVELOPE_PX),
-                        IntOffset(((size.width - side) / 2).toInt(), (size.height - side).toInt()), IntSize(side, side), filterQuality = FilterQuality.None)
+                    val pose = EnvelopeMotion.at(progress.value)
+                    val base = (size.width * .9f / ENVELOPE_PX).toInt().coerceAtLeast(1) * ENVELOPE_PX
+                    val side = base * pose.scale
+                    val w = side.roundToInt().coerceAtLeast(1)
+                    val h = (side * pose.squashY).roundToInt().coerceAtLeast(1)
+                    drawImage(
+                        envelope,
+                        IntOffset(pose.frame * ENVELOPE_PX, 0),
+                        IntSize(ENVELOPE_PX, ENVELOPE_PX),
+                        IntOffset(((size.width - w) / 2f).roundToInt(), (size.height - h).roundToInt()),
+                        IntSize(w, h),
+                        filterQuality = FilterQuality.None,
+                    )
+                    if (pose.sparks > 0f && pose.sparks < 1f) {
+                        val cell = (base / ENVELOPE_PX).coerceAtLeast(2).toFloat()
+                        val originX = size.width / 2f
+                        val originY = size.height - h
+                        val dist = pose.sparks * .6f * side
+                        val sparkAlpha = 1f - pose.sparks
+                        for (i in 0 until 8) {
+                            val angle = -PI + PI * (i + .5) / 8.0
+                            val cx = originX + cos(angle).toFloat() * dist
+                            val cy = originY + sin(angle).toFloat() * dist
+                            val color = if (i % 2 == 0) Gold else Cream
+                            drawRect(
+                                color = color.copy(alpha = sparkAlpha),
+                                topLeft = Offset(cx - cell / 2f, cy - cell / 2f),
+                                size = Size(cell, cell),
+                            )
+                        }
+                    }
                 }
             }
         }

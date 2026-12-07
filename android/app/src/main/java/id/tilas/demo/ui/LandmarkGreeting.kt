@@ -27,6 +27,7 @@ import kotlin.math.roundToInt
     landmark: Landmark, captured: Boolean, modifier: Modifier = Modifier,
     replayable: Boolean = false, tilt: Float = 0f,
     animate: Boolean = motionOn(),
+    dark: Boolean = false,
 ) {
     var replay by remember(landmark.id) { mutableIntStateOf(0) }
     val hop = remember(landmark.id) { Animatable(0f) }
@@ -69,5 +70,5 @@ import kotlin.math.roundToInt
         // Integer translations retain crisp pixel edges; no bitmap resizing per frame.
         translationY = (-6.dp.toPx() * hop.value).roundToInt().toFloat()
         rotationZ = tilt + (if (captured) -3f else 3f) * hop.value
-    })
+    }, dark = dark)
 }

@@ -56,29 +56,46 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, ask: As
     LaunchedEffect(turns.size) { if (turns.size > knownTurns) { knownTurns = turns.size; viewing = turns.lastIndex } }
     val turn = viewing?.let { turns.getOrNull(it) }
     val pending = ask?.pending
+    var page by remember(placeId, viewing) { mutableIntStateOf(0) }
+    val pages = remember(turn?.answer) { turn?.let { AskRules.answerPages(it.answer) }.orEmpty() }
     val askSpeaker = if (l.keeperId != null) "penjaga" else "burung-pos"
     val who = if (l.keeperId != null) "Penjaga" else "Burung Pos"
     val speaker = if (pending != null || turn != null) askSpeaker else node.speaker
-    val line = when { pending != null -> "Sebentar… kabutnya kusibak dulu."; turn != null -> turn.answer; else -> node.text }
-    val lineKey = when { pending != null -> "ask-pending"; turn != null -> "ask-$viewing"; else -> runner.current }
+    val line = when {
+        pending != null -> "Sebentar… kabutnya kusibak dulu."
+        turn != null -> pages.getOrElse(page) { turn.answer }
+        else -> node.text
+    }
+    val lineKey = when { pending != null -> "ask-pending"; turn != null -> "ask-$viewing-$page"; else -> runner.current }
     val animate = remember { motionOn() }
     var shown by remember(lineKey) { mutableIntStateOf(if (animate) 0 else line.length) }
     LaunchedEffect(lineKey) { while (shown < line.length) { delay(18); shown++ } }
     val complete = shown >= line.length
     val inDialogue = pending == null && turn == null
+    val viewingAnswer = pending == null && turn != null
+    val hasMorePages = viewingAnswer && page < pages.lastIndex
     LaunchedEffect(auto, complete, lineKey) { if (auto && complete && inDialogue && node.next != null) { delay(1300); runner = runner.advance() } }
-    fun tap() { if (!complete) shown = line.length else if (inDialogue && node.next != null) runner = runner.advance() }
+    fun tap() {
+        if (!complete) shown = line.length
+        else if (hasMorePages) page++
+        else if (inDialogue && node.next != null) runner = runner.advance()
+    }
 
     val density = LocalDensity.current
+    var boxHeight by remember { mutableStateOf(800.dp) }
+    var headerBottom by remember { mutableStateOf(100.dp) }
     var panelHeight by remember { mutableStateOf(250.dp) }
     val portraitBottom by animateDpAsState(panelHeight, label = "portrait")
+    val portraitSize by animateDpAsState((boxHeight - headerBottom - panelHeight - 8.dp).coerceIn(120.dp, 230.dp), label = "portraitSize")
     val bob = rememberInfiniteTransition(label = "bob").animateFloat(0f, if (animate) -6f else 0f, infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "y")
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFE9DDC2), Cream)))
+    Box(Modifier.fillMaxSize().onSizeChanged { boxHeight = with(density) { it.height.toDp() } }
+        .background(Brush.verticalGradient(listOf(Color(0xFFE9DDC2), Cream)))
         .clickable(remember { MutableInteractionSource() }, null) { tap() }) {
         // Backdrop: the landmark's paper silhouette under thinning Halimun.
         Canvas(Modifier.fillMaxSize()) { halftone(Ink.copy(alpha = .06f), 18f, 1.6f) }
         LandmarkArt(l, Modifier.align(Alignment.TopCenter).padding(top = 120.dp).size(260.dp).alpha(.22f), mono = Ink)
-        Row(Modifier.statusBarsPadding().padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.onSizeChanged { headerBottom = with(density) { it.height.toDp() } }
+            .statusBarsPadding().padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             RoundPaperButton("Kembali ke peta", size = 44.dp, onClick = onBack) { Glyph("back") }
             Column(Modifier.weight(1f)) {
                 Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Ink)
@@ -89,7 +106,7 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, ask: As
             Toggle("Lewati", false) { shown = Int.MAX_VALUE / 2; runner = runner.skip() }
         }
         // The speaker stands on top of the dialogue panel, which grows with choices and the ask button.
-        val portraitMod = Modifier.align(Alignment.BottomCenter).padding(bottom = portraitBottom).size(230.dp).graphicsLayer { translationY = bob.value.dp.toPx() }
+        val portraitMod = Modifier.align(Alignment.BottomCenter).padding(bottom = portraitBottom).size(portraitSize).graphicsLayer { translationY = bob.value.dp.toPx() }
         if (speaker == "penjaga") KeeperPortrait(portraitMod, description = "Penjaga ${l.name}, tokoh orisinal", mood = if (inDialogue) node.portrait else "hopeful",
             talking = !complete, reaction = lineKey)
         // The Postbird sheet has idle/celebrate only; surprised and worried are posed with the same frames.
@@ -109,12 +126,17 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, ask: As
                         fontWeight = FontWeight.Bold, fontSize = 12.sp, color = if (speaker == "penjaga") Ink else PaperWhite)
                     if (turn != null) Text("Kamu: ${turn.question}", fontSize = 12.sp, color = Ink.copy(alpha = .6f))
                     Text(line.take(shown), Modifier.heightIn(min = 72.dp).semantics { contentDescription = line }, fontSize = 17.sp, lineHeight = 24.sp, color = Ink)
-                    if (complete && inDialogue && node.next != null) Text("▼ ketuk untuk lanjut", Modifier.align(Alignment.End), fontSize = 11.sp, color = Ink.copy(alpha = .55f))
+                    val moreText = when {
+                        complete && hasMorePages -> "▼ ketuk untuk lanjut · ${page + 1}/${pages.size}"
+                        complete && inDialogue && node.next != null -> "▼ ketuk untuk lanjut"
+                        else -> null
+                    }
+                    if (moreText != null) Text(moreText, Modifier.align(Alignment.End), fontSize = 11.sp, color = Ink.copy(alpha = .55f))
                 }
             }
             val left = ask?.remaining ?: 0
             val askLabel = if (left > 0) "Tanya $who · sisa $left" else "Kabut menutup suaranya lagi"
-            if (complete && turn != null && pending == null) {
+            if (complete && viewingAnswer && !hasMorePages) {
                 if (turn.local) Text("Pertanyaan ini tidak dihitung.", fontSize = 12.sp, color = Ink.copy(alpha = .6f))
                 if (turn.sources.isNotEmpty()) AskSources(turn.sources)
                 if (turn.suggestionHtml.isNotBlank()) SearchSuggestions(turn.suggestionHtml)

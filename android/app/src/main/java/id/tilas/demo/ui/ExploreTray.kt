@@ -41,7 +41,7 @@ val TRAY_CARD_HEIGHT = 76.dp
                 PaperCard(Modifier.size(TRAY_CARD_WIDTH, TRAY_CARD_HEIGHT).paperPress(press).testTag("tray-card")
                     .clickable(press, androidx.compose.foundation.LocalIndication.current, role=Role.Button) { onSelect(landmark.id) }) {
                     Row(Modifier.fillMaxSize().padding(10.dp), horizontalArrangement=Arrangement.spacedBy(8.dp), verticalAlignment=Alignment.CenterVertically) {
-                        LandmarkGreeting(landmark, landmark.id in captured, Modifier.size(36.dp,48.dp))
+                        LandmarkGreeting(landmark, landmark.id in captured, Modifier.size(36.dp,48.dp), dark = true)
                         Column(Modifier.weight(1f)) {
                             Text(landmark.name, maxLines=2, minLines=2, overflow=TextOverflow.Ellipsis,
                                 fontSize=12.sp, fontWeight=FontWeight.Bold, color=Ink)

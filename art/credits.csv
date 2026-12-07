@@ -5,7 +5,7 @@ postbird,OpenAI imagegen built-in,art/source/postbird-generated.png,AI-generated
 landmark-sprites,Project team,scripts/draw_landmark_sprites.py -> content/sprites/landmarks/*.png,Project-owned,2026-12-03; one original pixel sprite per landmark (44) drawn from public silhouettes; QA sheet art/qa/landmarks-sheet.png; category grids in ui/Paper.kt as fallback
 penjaga,Project team,ui/Paper.kt penjagaGrid (code-native pixel grids),Project-owned,three original paper-lantern spirits; not real or religious figures
 postal-stamp-family,Project team,card/PostalStampArt.kt,Project-owned,four motifs times three variants; shared UI and JPEG
-launcher-envelope,Project team,res/drawable/ic_tilas.xml,Project-owned,VectorDrawable launcher icon
+app-icon,Project team,scripts/draw_app_icon.py -> res/mipmap-*,Project-owned,2026-12-07; adaptive launcher icon from the Burung Pos sprite (frame 0) with an airmail stripe; preview art/qa/app-icon-preview.png
 map-style,Project team on OpenFreeMap/OpenMapTiles,content/maps/tilas-postal.json,Style project-owned; data ODbL OpenStreetMap; tiles OpenFreeMap,paper-diorama vector style; attribution shown on the map
 kecamatan-boundaries,OpenStreetMap contributors via Nominatim,content/maps/surabaya-kecamatan.geojson,ODbL,simplified snapshot 2026-12-01
 landmark-catalog,OpenStreetMap contributors via Nominatim and Overpass,content/places/surabaya-landmarks.json,ODbL,Demo snapshot 2026-12-01; not surveyed
