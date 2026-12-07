@@ -18,14 +18,14 @@
   "c": {
    "speaker": "burung-pos",
    "portrait": "happy",
-   "text": "Ayo isi lagi dengan satu jejak yang benar-benar ada di sini. Mau foto tulisan, atau tiang dan pilarnya?",
+   "text": "Ayo isi lagi dengan satu jejak yang benar-benar ada di sini. Mau foto tulisan, atau potret {place} utuh dari jauh?",
    "choices": [
     {
      "label": "Tulisan atau prasasti",
      "next": "aksara"
     },
     {
-     "label": "Tiang, pilar, atau tugu",
+     "label": "Seluruh landmark dari jauh",
      "next": "pilar"
     }
    ]
@@ -39,8 +39,8 @@
   "pilar": {
    "speaker": "burung-pos",
    "portrait": "happy",
-   "text": "Cari garis yang tegak: tiang, pilar, atau siluet bangunan. Bentuk juga bisa bercerita.",
-   "path": "pilar"
+   "text": "Mundur pelan-pelan sampai seluruh {place} masuk foto, dari bawah sampai puncaknya. Lihat sekeliling dulu sebelum melangkah ya.",
+   "path": "tepian"
   }
  }
 }

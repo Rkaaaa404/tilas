@@ -2,10 +2,8 @@
 
 Folder `content/` dimasukkan langsung oleh Gradle (`android/app/build.gradle.kts`) ke dalam `assets` APK Android sekaligus menjadi sumber konten untuk backend. Jangan membuat duplikat file ini di dalam `android/app/src/main/assets/`. File `*.md` di sini tidak ikut masuk APK.
 
-Lihat **[../docs/data-contract.md](../docs/data-contract.md)** dan **[../docs/BLUEPRINT.md](../docs/BLUEPRINT.md)** untuk spesifikasi skema JSON.
-
-- `fixtures/surabaya-demo-v2.json`: Tiga bab template Demo yang dipakai bersama oleh landmark: sejarah (Aksara/Pilar), legenda (Arus/Sosok), dan Jejak Sudut Kota untuk landmark biasa (Aksara/Sosok). Jalur Sosok memakai id `tepian`.
-- `places/surabaya-landmarks.json`: 44 landmark Demo dari snapshot OSM, minimal satu per kecamatan (belum disurvei, khusus build debug, ADR-0003).
+- `fixtures/surabaya-demo-v2.json`: Tiga bab template Demo yang dipakai bersama oleh landmark: sejarah, `dua-bayang`, dan Jejak Sudut Kota. Semuanya menawarkan dua jalur pengamatan yang sama, yakni Aksara dan Sosok (id jalur `tepian`).
+- `places/surabaya-landmarks.json`: 44 landmark Demo dari snapshot OSM, minimal satu per kecamatan (belum disurvei, khusus build debug).
 - `maps/surabaya-kecamatan.geojson`: Batas 31 kecamatan Surabaya, snapshot OSM disederhanakan (ODbL) untuk Kabut Halimun dan Album per kecamatan.
 - `maps/surabaya-mask.geojson`: Kertas penutup area di luar Kota Surabaya (persegi dikurangi gabungan 31 kecamatan), dibuat oleh `scripts/make_surabaya_mask.py` (ODbL).
 - `maps/tilas-postal.json`: Style vektor OpenFreeMap bergaya diorama kertas (gedung diekstrusi) untuk peta beranda.

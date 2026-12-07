@@ -18,10 +18,10 @@
   "c": {
    "speaker": "burung-pos",
    "portrait": "happy",
-   "text": "Bantu aku menggambarnya lagi. Ikuti arus, atau abadikan sosoknya utuh?",
+   "text": "Bantu aku mengisi suratnya lagi. Foto papan namanya, atau abadikan sosok {place} utuh dari jauh?",
    "choices": [
     {
-     "label": "Ukiran atau pola melengkung",
+     "label": "Papan nama atau prasasti",
      "next": "arus"
     },
     {
@@ -33,8 +33,8 @@
   "arus": {
    "speaker": "burung-pos",
    "portrait": "happy",
-   "text": "Cari pola lengkung di sekitarmu. Tetap di jalur aman, jangan mendekati air ya.",
-   "path": "arus"
+   "text": "Cari papan nama atau prasasti di sekitar {place}, potret cukup dekat sampai hurufnya terbaca. Tetap di jalur aman ya.",
+   "path": "aksara"
   },
   "tepian": {
    "speaker": "burung-pos",

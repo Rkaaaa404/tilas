@@ -27,7 +27,7 @@
    "text": "Bawalah satu jejak untukku.",
    "choices": [
     {
-     "label": "Ukiran atau pola melengkung",
+     "label": "Papan nama atau prasasti",
      "next": "p1"
     },
     {
@@ -39,8 +39,8 @@
   "p1": {
    "speaker": "penjaga",
    "portrait": "hopeful",
-   "text": "Ikuti lengkung arus di bawah jembatan, dari atas trotoar saja.",
-   "path": "arus"
+   "text": "Carilah papan nama atau prasasti di sekitar jembatan ini, dari atas trotoar saja. Nama yang terbaca menjaga ingatannya.",
+   "path": "aksara"
   },
   "p2": {
    "speaker": "penjaga",

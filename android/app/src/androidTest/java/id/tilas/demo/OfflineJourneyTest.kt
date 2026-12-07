@@ -132,7 +132,7 @@ class OfflineJourneyTest {
         click("Lewati")
         click("Tulisan atau prasasti")
         click("Mulai mengamati · Cap Aksara")
-        click("Ganti ke: Tiang, pilar, atau tugu")
+        click("Ganti ke: Seluruh landmark dari jauh")
         click("Pakai sketsa saja")
         repeat(3) { click("Lempar dadu") }
         click("Cap & simpan kartu")

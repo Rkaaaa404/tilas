@@ -28,8 +28,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 
 @pytest.mark.parametrize('place,path', [
-    ('tugu-pahlawan','aksara'), ('tugu-pahlawan','pilar'),
-    ('jembatan-merah','arus'), ('jembatan-merah','tepian'),
+    ('tugu-pahlawan','aksara'), ('tugu-pahlawan','tepian'),
+    ('jembatan-merah','aksara'), ('jembatan-merah','tepian'),
 ])
 @pytest.mark.parametrize('value,variant,rarity', [(1,'Terbalik + panah','Perunggu'),(3,'Rapi','Perak'),(6,'Sayap','Emas')])
 def test_each_demo_path_resolves_all_stamp_variants(tmp_path,place,path,value,variant,rarity):
@@ -59,7 +59,7 @@ def test_evidence_never_changes_the_roll_and_observation_locks(tmp_path,kind):
         assert 'diceBonus' not in c.post('/encounter/observe',json=observation,headers=h).json()
         assert c.post('/encounter/roll',json={'encounterId':eid},headers=h).json()['roll']==1
         assert c.post('/encounter/observe',json=observation,headers=h).status_code==200
-        assert c.post('/encounter/observe',json={**observation,'path':'pilar'},headers=h).status_code==409
+        assert c.post('/encounter/observe',json={**observation,'path':'tepian'},headers=h).status_code==409
         resolved=c.post('/encounter/resolve',data={'encounterId':eid,'shareToArchive':'false'},headers=h).json()
         assert resolved['card']['stampVariant']=='Terbalik + panah'
         assert resolved['card']['evidenceKind']==kind
