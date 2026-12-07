@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
                     val l = c.landmark(id)
                     LetterStage(l, c.regions[l.kecamatanId]!!.name, e.phase, { route = "map" }) {
                         when (e.phase) {
-                            Phase.OBSERVE.name -> Observation(c.chapter(e.chapterId), requireNotNull(e.path), busy, evidence, vm::choose, { route = "camera" }, vm::sketch)
+                            Phase.OBSERVE.name -> Observation(c.chapter(e.chapterId), l, requireNotNull(e.path), busy, evidence, vm::choose, { route = "camera" }, vm::sketch)
                             Phase.STAMP.name -> StampDesk(e, l, albumNumber(c, l), busy, shakeDebug.takeIf { debugTools }, shakes, addShake, vm::resolve)
                             else -> {}
                         }

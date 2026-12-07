@@ -375,6 +375,7 @@
    "source": "omt",
    "source-layer": "building",
    "minzoom": 14,
+   "maxzoom": 15,
    "paint": {
     "line-color": "#20333D",
     "line-opacity": 0.35,
@@ -443,7 +444,7 @@
      ],
      0
     ],
-    "fill-extrusion-opacity": 0.92,
+    "fill-extrusion-opacity": 1,
     "fill-extrusion-vertical-gradient": true
    }
   }

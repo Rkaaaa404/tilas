@@ -23,7 +23,8 @@ object PhotoCheck {
     /** Sobel magnitude counted as an edge. */
     const val EDGE_MAGNITUDE = 120
     const val PILAR_VERTICAL_SHARE = 0.5
-    const val TEPIAN_DOMINANT_SHARE = 0.45
+    /** Sosok (path id "tepian"): a whole structure in frame shows upright and level edges, each at least this share. */
+    const val SOSOK_MIN_AXIS_SHARE = 0.15
     const val ARUS_MAX_BIN_SHARE = 0.3
     const val MIN_EDGE_DENSITY = 0.02
     const val AKSARA_MIN_CHARS = 3
@@ -35,7 +36,7 @@ object PhotoCheck {
         require(width >= 3 && height >= 3 && gray.size == width * height)
         val brightness = gray.average()
         var lapSum = 0.0; var lapSq = 0.0; var interior = 0
-        var edges = 0; var vertical = 0
+        var edges = 0; var vertical = 0; var horizontal = 0
         val bins = IntArray(BINS)
         for (y in 1 until height - 1) for (x in 1 until width - 1) {
             val i = y * width + x
@@ -46,6 +47,7 @@ object PhotoCheck {
             if (abs(gx) + abs(gy) < EDGE_MAGNITUDE) continue
             edges++
             if (abs(gx) > 2 * abs(gy)) vertical++
+            if (abs(gy) > 2 * abs(gx)) horizontal++
             // Gradient direction folded to 0..180 degrees.
             var deg = Math.toDegrees(atan2(gy.toDouble(), gx.toDouble()))
             if (deg < 0) deg += 180.0
@@ -68,7 +70,7 @@ object PhotoCheck {
         val matched = when (path) {
             "aksara" -> (ocrText ?: "").count { it.isLetterOrDigit() } >= AKSARA_MIN_CHARS
             "pilar" -> enoughEdges && vertical >= PILAR_VERTICAL_SHARE * edges
-            "tepian" -> enoughEdges && maxShare >= TEPIAN_DOMINANT_SHARE
+            "tepian" -> enoughEdges && vertical >= SOSOK_MIN_AXIS_SHARE * edges && horizontal >= SOSOK_MIN_AXIS_SHARE * edges
             else -> enoughEdges && maxShare <= ARUS_MAX_BIN_SHARE
         }
         return PhotoVerdict(tier, reasons, matched)

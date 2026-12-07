@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 data class Prompt(val id: String, val label: String, val stamp: String, val instruction: String, val observation: String, val sketch: String)
 
-/** A chapter template (history: Aksara/Pilar, legend: Arus/Tepian). Several landmarks share one template. */
+/** A chapter template (history: Aksara/Pilar, legend: Arus/Sosok (path id "tepian")). Several landmarks share one template. */
 data class Chapter(val id: String, val kind: String, val title: String, val narration: String, val story: String,
                    val prompts: List<Prompt>, val sources: List<String>) {
     fun prompt(id: String) = prompts.single { it.id == id }

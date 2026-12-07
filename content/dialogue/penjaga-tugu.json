@@ -27,11 +27,11 @@
    "text": "Jejak apa yang mau kau titipkan?",
    "choices": [
     {
-     "label": "Foto tulisan",
+     "label": "Tulisan atau prasasti",
      "next": "p1"
     },
     {
-     "label": "Foto tiang atau pilar",
+     "label": "Tiang, pilar, atau tugu",
      "next": "p2"
     }
    ]

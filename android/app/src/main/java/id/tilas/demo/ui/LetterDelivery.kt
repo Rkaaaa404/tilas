@@ -17,9 +17,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.floor
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
@@ -33,11 +37,14 @@ import androidx.lifecycle.repeatOnLifecycle
 import id.tilas.demo.R
 
 /** Presentation only: the existing letter callback still owns progression. */
+private const val ENVELOPE_PX = 30
+
 @Composable fun LetterDelivery(keeperId: String?, placeName: String, onFinished: () -> Unit,
     animate: Boolean = motionOn()) {
     val progress = remember { Animatable(0f) }
-    val latestFinished by rememberUpdatedState(onFinished)
     val context = LocalContext.current
+    val envelope = remember(context) { context.assets.open("sprites/envelope.png").use { BitmapFactory.decodeStream(it).asImageBitmap() } }
+    val latestFinished by rememberUpdatedState(onFinished)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val settings = remember(context) { AppSettings.apply { init(context) } }
     // Sound is chosen in Pengaturan; the scene itself carries no buttons, a tap anywhere skips it.
@@ -82,21 +89,20 @@ import id.tilas.demo.R
                         translationY = (1f - arrival) * 24.dp.toPx()
                         scaleX = .94f + .06f * arrival; scaleY = scaleX
                     }
-                if (keeperId != null) KeeperPortrait(keeperId, character, "Penjaga mengantar surat") else Postbird(character)
-                Canvas(Modifier.size(160.dp, 108.dp)
-                    .align(Alignment.BottomCenter).graphicsLayer {
+                if (keeperId != null) KeeperPortrait(character, "Penjaga mengantar surat") else Postbird(character)
+                // Pixel envelope (content/sprites/envelope.png: closed, flap open, letter out). It grows in whole-pixel
+                // steps instead of a layer scale, which would blur it, and opens just before the closing wipe.
+                Canvas(Modifier.size(192.dp).align(Alignment.BottomCenter).graphicsLayer {
                         val delivery = FastOutSlowInEasing.transform(((progress.value - .3f) / .55f).coerceIn(0f, 1f))
                         alpha = (delivery * 5f).coerceIn(0f, 1f)
-                        scaleX = .55f + .65f * delivery; scaleY = scaleX
                         translationY = -delivery * 45.dp.toPx()
-                        rotationZ = -8f * (1f - delivery)
                     }) {
-                    drawRoundRect(PaperWhite, cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()))
-                    val flap = Path().apply {
-                        moveTo(0f, 0f); lineTo(size.width / 2, size.height * .55f); lineTo(size.width, 0f)
-                    }
-                    drawPath(flap, Gold, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
-                    drawCircle(Red, size.height * .13f, Offset(size.width / 2, size.height * .55f))
+                    val delivery = FastOutSlowInEasing.transform(((progress.value - .3f) / .55f).coerceIn(0f, 1f))
+                    val frame = when { progress.value < .74f -> 0; progress.value < .8f -> 1; else -> 2 }
+                    val cell = floor(size.width / ENVELOPE_PX * (.45f + .55f * delivery)).coerceAtLeast(1f).toInt()
+                    val side = ENVELOPE_PX * cell
+                    drawImage(envelope, IntOffset(frame * ENVELOPE_PX, 0), IntSize(ENVELOPE_PX, ENVELOPE_PX),
+                        IntOffset(((size.width - side) / 2).toInt(), (size.height - side).toInt()), IntSize(side, side), filterQuality = FilterQuality.None)
                 }
             }
         }

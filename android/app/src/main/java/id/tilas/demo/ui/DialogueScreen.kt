@@ -8,6 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,6 +69,9 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, ask: As
     LaunchedEffect(auto, complete, lineKey) { if (auto && complete && inDialogue && node.next != null) { delay(1300); runner = runner.advance() } }
     fun tap() { if (!complete) shown = line.length else if (inDialogue && node.next != null) runner = runner.advance() }
 
+    val density = LocalDensity.current
+    var panelHeight by remember { mutableStateOf(250.dp) }
+    val portraitBottom by animateDpAsState(panelHeight, label = "portrait")
     val bob = rememberInfiniteTransition(label = "bob").animateFloat(0f, if (animate) -6f else 0f, infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "y")
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFE9DDC2), Cream)))
         .clickable(remember { MutableInteractionSource() }, null) { tap() }) {
@@ -82,8 +88,10 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, ask: As
             Toggle("Log", showLog) { showLog = !showLog }
             Toggle("Lewati", false) { shown = Int.MAX_VALUE / 2; runner = runner.skip() }
         }
-        val portraitMod = Modifier.align(Alignment.BottomCenter).padding(bottom = 250.dp).size(230.dp).graphicsLayer { translationY = bob.value.dp.toPx() }
-        if (speaker == "penjaga") KeeperPortrait(l.keeperId ?: "penjaga-tugu", portraitMod, description = "Penjaga ${l.name}, tokoh orisinal", mood = if (inDialogue) node.portrait else "hopeful")
+        // The speaker stands on top of the dialogue panel, which grows with choices and the ask button.
+        val portraitMod = Modifier.align(Alignment.BottomCenter).padding(bottom = portraitBottom).size(230.dp).graphicsLayer { translationY = bob.value.dp.toPx() }
+        if (speaker == "penjaga") KeeperPortrait(portraitMod, description = "Penjaga ${l.name}, tokoh orisinal", mood = if (inDialogue) node.portrait else "hopeful",
+            talking = !complete, reaction = lineKey)
         // The Postbird sheet has idle/celebrate only; surprised and worried are posed with the same frames.
         else Postbird(portraitMod.graphicsLayer {
             when (if (inDialogue) node.portrait else null) {
@@ -91,7 +99,8 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, ask: As
                 "worried" -> { rotationZ = -7f; translationX = -6.dp.toPx() }
             }
         }, celebrate = inDialogue && node.portrait == "happy", reaction = lineKey)
-        Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).onSizeChanged { panelHeight = with(density) { it.height.toDp() } }
+            .navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PaperCard(Modifier.fillMaxWidth()) {
                 AirmailStripe(Modifier.fillMaxWidth().height(6.dp))
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

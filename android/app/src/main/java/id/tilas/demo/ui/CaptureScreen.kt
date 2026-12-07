@@ -287,7 +287,7 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
         AirmailStripe(Modifier.fillMaxWidth().height(if (compact) 5.dp else 7.dp))
         if (!back) {
             Box(Modifier.weight(1f).padding(horizontal = if (compact) 6.dp else 10.dp, vertical = if (compact) 5.dp else 8.dp)) {
-                CardPicture(captured.card, name, Modifier.fillMaxSize().background(PaperWhite).border(1.dp, Ink.copy(alpha = .6f)).padding(1.dp))
+                CardPicture(captured.card, l, Modifier.fillMaxSize().background(PaperWhite).border(1.dp, Ink.copy(alpha = .6f)).padding(1.dp))
             }
             if (!compact) Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {

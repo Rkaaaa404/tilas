@@ -27,11 +27,11 @@
    "text": "Bawalah satu jejak untukku.",
    "choices": [
     {
-     "label": "Foto pola lengkung",
+     "label": "Ukiran atau pola melengkung",
      "next": "p1"
     },
     {
-     "label": "Foto garis pertemuan",
+     "label": "Seluruh landmark dari jauh",
      "next": "p2"
     }
    ]
@@ -45,7 +45,7 @@
   "p2": {
    "speaker": "penjaga",
    "portrait": "hopeful",
-   "text": "Tandai batas antara besi dan batu. Di situ dua zaman bertemu.",
+   "text": "Menyeberanglah sedikit, lalu potret jembatanku utuh dari ujung ke ujung. Biar orang ingat rupanya.",
    "path": "tepian"
   }
  }

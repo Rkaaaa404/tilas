@@ -38,12 +38,12 @@ Setiap surat meminta pemain memperhatikan sesuatu di lokasi nyata melalui kamera
 
 ## 3. Bab Surat Edisi Surabaya & Kandidat Lokasi Survei
 
-Dua bab bertokoh di bawah menjadi inti cerita. Bab ketiga, **Jejak Sudut Kota** (`sudut-kota`, jalur Aksara/Tepian), dipakai landmark sehari-hari tanpa tokoh ([ADR-0003](adr/0003-landmark-catalog-and-regions.md)). Kandidat lokasi survei untuk mode live:
+Dua bab bertokoh di bawah menjadi inti cerita. Bab ketiga, **Jejak Sudut Kota** (`sudut-kota`, jalur Aksara/Sosok), dipakai landmark sehari-hari tanpa tokoh ([ADR-0003](adr/0003-landmark-catalog-and-regions.md)). Kandidat lokasi survei untuk mode live:
 
 | Bab & Tokoh | Kandidat Lokasi Survei | Dua Jalur Pengamatan (`OBSERVE`) | Hasil Kartu Pos & Tera Cap (`STAMP` → `CARD`) |
 |---|---|---|---|
 | **Bab 1 (Sejarah):** *Suara yang Tertinggal* — **Bung Tomo** | **Kandidat Pusat Kota:** Area pejalan kaki kompleks Tugu Pahlawan / Museum 10 Nopember.<br/>**Kandidat Area ITS:** Plasa Dr. Angka / Graha Sepuluh Nopember / Jl. Ir. Soekarno (MERR). | 1. **Jalur Aksara (*Simpan kata*):** Memotret tulisan publik pada prasasti/plang penanda (diverifikasi dengan On-Device OCR).<br/>2. **Jalur Pilar (*Simpan bentuk*):** Memotret garis tegak/siluet monumen atau pilar bangunan (diverifikasi dengan analisis kontur/tepi). | Kartu berlatar siluet monumen dengan motif **Cap Aksara** atau **Cap Pilar**. Sisi belakang memisahkan fakta sejarah tokoh dan konteks lokasi beserta sumbernya. |
-| **Bab 2 (Legenda):** *Dua Bayang di Satu Kota* — **Sura dan Baya** | **Kandidat Pusat Kota:** Taman Sejarah Surabaya.<br/>**Kandidat Area ITS:** Danau Rektorat/Fasor ITS atau Taman Alumni ITS. | 1. **Jalur Arus (*Ikuti arus*):** Memotret pola melengkung atau riak permukaan air/taman.<br/>2. **Jalur Tepian (*Cari tepian*):** Memotret batas pertemuan dua permukaan (tepi air/batu/dinding). | Kartu dengan motif **Cap Arus** atau **Cap Tepian** berlabel *"Adaptasi legenda di lokasi ini"*. Ketika Bab 1 & Bab 2 selesai, kedua kartu menyambung menjadi satu ilustrasi panorama Surabaya. |
+| **Bab 2 (Legenda):** *Dua Bayang di Satu Kota* — **Sura dan Baya** | **Kandidat Pusat Kota:** Taman Sejarah Surabaya.<br/>**Kandidat Area ITS:** Danau Rektorat/Fasor ITS atau Taman Alumni ITS. | 1. **Jalur Arus (*Ikuti arus*):** Memotret pola melengkung atau riak permukaan air/taman.<br/>2. **Jalur Sosok (id `tepian`):** Memotret landmark utuh dari jauh; HP mencari garis tegak dan mendatar sekaligus. | Kartu dengan motif **Cap Arus** atau **Cap Sosok** berlabel *"Adaptasi legenda di lokasi ini"*. Ketika Bab 1 & Bab 2 selesai, kedua kartu menyambung menjadi satu ilustrasi panorama Surabaya. |
 
 ### Aturan Survei & Batas Area
 - **Katalog Terkurasi (`content/places/surabaya-live.json`):** Hanya titik di Kota Surabaya yang sudah disurvei lapangan (koordinat berdiri aman, akurasi GPS, akses publik, dua objek permanen terlihat, batas poligon kota di `SurveyCatalog.kt`) yang diterbitkan ke mode `live`.
@@ -154,7 +154,7 @@ sequenceDiagram
 |---|---|---|
 | **Karakter AR/2D** | Burung Pos `32×32 px` (3 frame); Bung Tomo & komposit Sura–Baya masing-masing `64×64 px` (2 frame diam + 1 reaksi). | PNG transparan, filter *nearest-neighbor* (`FilterQuality.None`), kaki pada baseline yang konsisten, siluet terbaca di luar ruangan. |
 | **Halimun & Bayangan** | Sprite kabut `32×32 px` (3 frame) + 1 bidang bayangan elips semi-transparan di lantai. | Dapat dipakai ulang di kedua bab tanpa menutupi keterbacaan teks UI. |
-| **UI & Cap Pos** | Amplop tertutup/terbuka, dadu 6 sisi, 2 pin peta, 4 motif cap (*Aksara, Pilar, Arus, Tepian*) × 3 tier kelangkaan (*Perunggu/Terbalik, Perak/Rapi, Emas/Sayap*). | Status dibedakan dengan warna, bentuk, dan label teks Compose yang mendukung penskalaan ukuran huruf. |
+| **UI & Cap Pos** | Amplop tertutup/terbuka, dadu 6 sisi, 2 pin peta, 4 motif cap (*Aksara, Pilar, Arus, Sosok*) × 3 tier kelangkaan (*Perunggu/Terbalik, Perak/Rapi, Emas/Sayap*). | Status dibedakan dengan warna, bentuk, dan label teks Compose yang mendukung penskalaan ukuran huruf. |
 | **Kartu Pos & Watermark** | Bingkai kartu pos `320×200 px` (rasio `8:5`), 4 sketsa fallback, template overlay watermark `TILAS · KANTOR POS HALIMUN`, dan 1 komposisi panorama gabungan 2 kartu. | Kompresi akhir kartu pos foto `≤ 50 KB` (WebP/JPEG) dengan watermark dan cap terbaca jelas. |
 
 Aset lapisan Jelajah & Tangkap (sprite landmark per kategori, Penjaga, kabut peta): [design/exploration-and-capture.md](design/exploration-and-capture.md#aset-visual).

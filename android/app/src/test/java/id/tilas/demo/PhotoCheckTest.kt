@@ -35,8 +35,13 @@ class PhotoCheckTest {
         assertFalse(PhotoCheck.analyze(rings, w, h, "pilar").signalMatched)
     }
 
-    @Test fun oneDominantEdgeDirectionMatchesTepian() {
-        assertTrue(PhotoCheck.analyze(horizontalStripes, w, h, "tepian").signalMatched)
+    /** A whole building in frame: walls and columns (vertical edges) plus roof, floors and steps (horizontal edges). */
+    private val facade = image { x, y -> if (((x / 16) % 2 == 0) xor ((y / 16) % 2 == 0)) 40 else 200 }
+
+    @Test fun uprightAndLevelEdgesTogetherMatchSosok() {
+        assertTrue(PhotoCheck.analyze(facade, w, h, "tepian").signalMatched)
+        assertFalse(PhotoCheck.analyze(horizontalStripes, w, h, "tepian").signalMatched)
+        assertFalse(PhotoCheck.analyze(verticalStripes, w, h, "tepian").signalMatched)
         assertFalse(PhotoCheck.analyze(rings, w, h, "tepian").signalMatched)
     }
 
