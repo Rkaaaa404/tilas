@@ -37,9 +37,9 @@ class PersistenceTest {
         val id = db.game().encounter(tugu)!!.id
         db.close(); reopen()
         assertEquals(Phase.ARRIVED.name, db.game().encounter(tugu)!!.phase)
-        arriveAndOpen(); repo.choose(tugu, "aksara"); repo.choose(tugu, "pilar")
+        arriveAndOpen(); repo.choose(tugu, "aksara"); repo.choose(tugu, "tepian")
         db.close(); reopen()
-        assertEquals("pilar", db.game().encounter(tugu)!!.path)
+        assertEquals("tepian", db.game().encounter(tugu)!!.path)
         repo.useSketch(tugu)
         coroutineScope { (1..10).map { async { repo.roll(tugu) } }.awaitAll().forEach { assertEquals(6, it) } }
         assertEquals(1, calls)
@@ -69,7 +69,7 @@ class PersistenceTest {
         capture(tugu, "aksara")
         // Same chapter template and path at another landmark must not collide (v1 had a unique (chapter, path) index).
         capture("kantor-gubernur", "aksara")
-        capture("jembatan-merah", "arus")
+        capture("jembatan-merah", "aksara")
         val captured = repo.captured.first()
         assertEquals(setOf(tugu, "kantor-gubernur", "jembatan-merah"), captured.map { it.placeId }.toSet())
         val progress = Progress.of(content.regions, content.catalog, captured.associate { it.placeId to it.card.stampVariant }).associateBy { it.region.id }
@@ -95,7 +95,7 @@ class PersistenceTest {
 
     @Test fun pathMustBelongToTheLandmarkChapter() = runBlocking {
         arriveAndOpen("jembatan-merah")
-        try { repo.choose("jembatan-merah", "aksara"); fail("Legend landmark has no Aksara path") } catch (_: NoSuchElementException) { }
+        try { repo.choose("jembatan-merah", "arus"); fail("Legend landmark has no Arus path") } catch (_: NoSuchElementException) { }
     }
 
     @Test fun separateDatabaseHasNoDemoProgress() = runBlocking {
@@ -129,7 +129,7 @@ class PersistenceTest {
     }
 
     @Test fun clearPhotoIsKeptAndLeavesTheRollAlone() = runBlocking {
-        arriveAndOpen(); repo.choose(tugu, "pilar")
+        arriveAndOpen(); repo.choose(tugu, "tepian")
         repo.usePhoto(tugu, PhotoVerdict(emptyList()), "/dev/null")
         val e = db.game().encounter(tugu)!!
         assertEquals("photo", e.evidenceKind)
@@ -140,7 +140,7 @@ class PersistenceTest {
     @Test fun unclearPhotoIsRefusedUntilRetaken() = runBlocking {
         db.close(); context.deleteDatabase(name)
         db = TilasDatabase.open(context, name); repo = GameRepository(db, content) { 3 }
-        arriveAndOpen(); repo.choose(tugu, "pilar")
+        arriveAndOpen(); repo.choose(tugu, "tepian")
         try { repo.usePhoto(tugu, PhotoVerdict(listOf(PhotoCheck.BLURRY)), "/dev/null"); fail() } catch (_: IllegalArgumentException) {}
         assertEquals(Phase.OBSERVE.name, db.game().encounter(tugu)!!.phase)
         repo.usePhoto(tugu, PhotoVerdict(emptyList()), "/dev/null")

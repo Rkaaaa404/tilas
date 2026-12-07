@@ -40,7 +40,7 @@ class FakeEncounterApi : EncounterApi {
     }
     override suspend fun observe(deviceId: String, request: ObserveRequest) = lock.withLock {
         val state = get(deviceId, request.encounterId)
-        val paths = if (state.start.chapterId == "suara-tertinggal") setOf("aksara", "pilar") else setOf("arus", "tepian")
+        val paths = setOf("aksara", "tepian")
         if (request.path !in paths || request.evidenceKind !in setOf("sketch", "photo")) fail(422, "invalid_request")
         if (state.roll != null && state.observation != request) fail(409, "already_rolled")
         state.observation = request

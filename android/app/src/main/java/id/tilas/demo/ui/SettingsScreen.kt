@@ -18,10 +18,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.tilas.demo.AppSettings
 import id.tilas.demo.BuildConfig
-import id.tilas.demo.DemoContent
 
 /** Pengaturan: player toggles, the guide, credits, and a guarded progress reset. */
-@Composable fun SettingsScreen(content: DemoContent, busy: Boolean, onGuide: () -> Unit, onReset: () -> Unit, onClose: () -> Unit) {
+@Composable fun SettingsScreen(busy: Boolean, onGuide: () -> Unit, onReset: () -> Unit, onClose: () -> Unit) {
     val sound by AppSettings.sound.collectAsState()
     val animations by AppSettings.animations.collectAsState()
     val haptics by AppSettings.haptics.collectAsState()
@@ -52,10 +51,9 @@ import id.tilas.demo.DemoContent
                 }
                 LetterPaper {
                     Text("Kredit & sumber", fontWeight = FontWeight.Bold, color = Ink)
-                    Text("Peta © OpenFreeMap · © OpenMapTiles · © OpenStreetMap kontributor (ODbL) ↗", Modifier.clickable { uri.openUri("https://www.openstreetmap.org/copyright") },
-                        fontSize = 12.sp, color = AirBlue)
-                    content.chapters.values.flatMap { it.sources }.distinct().forEach { Text("· ${it.substringBefore('\n')}", fontSize = 12.sp, color = Ink.copy(alpha = .8f)) }
-                    Text("Titik landmark adalah perkiraan dari OpenStreetMap, bukan petunjuk navigasi. Cerita bersifat fiksi.", fontSize = 12.sp, color = Ink.copy(alpha = .8f))
+                    Text("Peta OpenFreeMap · OpenMapTiles ↗", Modifier.clickable { uri.openUri("https://openfreemap.org") }, fontSize = 12.sp, color = AirBlue)
+                    Text("© OpenStreetMap kontributor (ODbL) ↗", Modifier.clickable { uri.openUri("https://www.openstreetmap.org/copyright") }, fontSize = 12.sp, color = AirBlue)
+                    Text("Tim Tilas", fontSize = 12.sp, color = Ink.copy(alpha = .8f))
                     Text("Tilas · Kantor Pos Halimun · versi ${BuildConfig.VERSION_NAME}", fontSize = 11.sp, color = Green)
                 }
                 LetterPaper {

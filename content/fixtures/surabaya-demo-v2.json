@@ -23,12 +23,12 @@
           "sketch": "sign"
         },
         {
-          "id": "pilar",
-          "label": "Tiang, pilar, atau tugu",
-          "stamp": "Pilar",
-          "instruction": "Potret benda tegak seperti tiang, pilar, atau tugu. Pegang HP lurus agar bentuk tegaknya tidak miring di foto.",
-          "observation": "Pada sketsa, saya menemukan garis tegak pada siluet monumen.",
-          "sketch": "pillar"
+          "id": "tepian",
+          "label": "Seluruh landmark dari jauh",
+          "stamp": "Sosok",
+          "instruction": "Mundur sampai seluruh monumen atau gedung bersejarahnya masuk foto, dari bawah sampai puncaknya.",
+          "observation": "Pada sketsa, saya menggambar sosok utuh monumen dari kejauhan.",
+          "sketch": "sosok"
         }
       ]
     },
@@ -40,16 +40,16 @@
       "sourceIds": [
         "blueprint"
       ],
-      "localNarration": "Fiksi: Burung Pos menemukan surat dengan dua garis yang saling bersisian. Satu mengikuti arus, satu menyimpan sosok utuhnya. Jejak mana yang akan kamu titipkan?",
+      "localNarration": "Fiksi: Burung Pos menemukan surat dengan dua jejak yang saling melengkapi. Satu menyimpan namanya pada papan, satu menyimpan sosok utuhnya. Jejak mana yang akan kamu titipkan?",
       "story": "Adaptasi fiksi terinspirasi motif Sura–Baya dari Surabaya. Dua bayang belajar berbagi ruang. Versi cerita dan sumber lokal masih menunggu audit; ini bukan kutipan legenda terverifikasi.",
       "prompts": [
         {
-          "id": "arus",
-          "label": "Ukiran atau pola melengkung",
-          "stamp": "Arus",
-          "instruction": "Potret pola melengkung seperti ukiran, riak air, atau taman bundar, dan isi layar dengan lengkungannya. Jangan mendekati air untuk mengambil foto.",
-          "observation": "Pada sketsa, saya menemukan garis lengkung yang mengikuti arus.",
-          "sketch": "flow"
+          "id": "aksara",
+          "label": "Papan nama atau prasasti",
+          "stamp": "Aksara",
+          "instruction": "Cari papan nama atau prasasti di sekitar tempat ini, lalu potret cukup dekat sampai hurufnya terbaca.",
+          "observation": "Pada sketsa, saya menemukan nama tempat pada sebuah papan.",
+          "sketch": "sign"
         },
         {
           "id": "tepian",

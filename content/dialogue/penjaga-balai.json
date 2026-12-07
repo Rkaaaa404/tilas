@@ -31,7 +31,7 @@
      "next": "p1"
     },
     {
-     "label": "Tiang, pilar, atau tugu",
+     "label": "Seluruh landmark dari jauh",
      "next": "p2"
     }
    ]
@@ -45,8 +45,8 @@
   "p2": {
    "speaker": "penjaga",
    "portrait": "hopeful",
-   "text": "Lihat pilar dan jendela tinggi. Bentuk gedung ini juga sebuah kalimat.",
-   "path": "pilar"
+   "text": "Mundurlah sampai seluruh gedung Balai Pemuda masuk foto, dari halaman sampai atapnya. Sosok gedung ini juga sebuah cerita.",
+   "path": "tepian"
   }
  }
 }

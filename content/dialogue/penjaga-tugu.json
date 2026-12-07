@@ -31,7 +31,7 @@
      "next": "p1"
     },
     {
-     "label": "Tiang, pilar, atau tugu",
+     "label": "Seluruh landmark dari jauh",
      "next": "p2"
     }
    ]
@@ -45,8 +45,8 @@
   "p2": {
    "speaker": "penjaga",
    "portrait": "hopeful",
-   "text": "Lihat tugu yang menjulang. Garis tegaknya adalah caraku berdiri tegak selama ini.",
-   "path": "pilar"
+   "text": "Mundurlah sedikit, lalu potret seluruh Tugu Pahlawan dari bawah sampai puncaknya. Biar orang ingat sosoknya utuh.",
+   "path": "tepian"
   }
  }
 }

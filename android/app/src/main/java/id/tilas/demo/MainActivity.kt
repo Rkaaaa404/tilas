@@ -130,7 +130,7 @@ class MainActivity : ComponentActivity() {
                     onExplore = { route = "map"; vm.select(null); camera = CameraRequest(c.regions[c.landmark(id).kecamatanId]!!.center, 14.2) })
                 r == "album" -> AlbumScreen(c, state, albumOpen, { albumOpen = it },
                     onLandmark = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS_ZOOM); route = "map" }, onNote = vm::saveNote) { route = "map" }
-                r == "settings" -> SettingsScreen(c, busy, onGuide = { guide = true },
+                r == "settings" -> SettingsScreen(busy, onGuide = { guide = true },
                     onReset = { vm.resetProgress(); albumOpen = null; route = "map"; camera = CameraRequest(c.catalog.center, HOME_ZOOM) }) { route = "map" }
                 else -> Spacer(Modifier)
             }

@@ -25,3 +25,22 @@ node_modules/
 .wrangler/
 .dev.vars
 .dev.vars.*
+
+# Internal docs, agent files and working notes: kept locally, not published
+CLAUDE.md
+AGENTS.md
+.claude/
+docs/agents/
+docs/tickets/
+docs/design/
+docs/adr/
+docs/BLUEPRINT.md
+docs/data-contract.md
+docs/test-results.md
+docs/free-stack.md
+GLOSSARY.md
+PRODUCT.md
+idea-en.md
+idea-id.md
+art/asset-prompts.md
+design/

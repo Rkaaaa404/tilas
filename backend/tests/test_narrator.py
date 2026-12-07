@@ -43,8 +43,8 @@ def test_invalid_generation_falls_back_without_changing_outcome(tmp_path,respons
         eid=str(uuid4()); h={'X-Device-Id':str(uuid4())}
         start=c.post('/encounter/start',json={'encounterId':eid,'placeId':'tugu-pahlawan'},headers=h)
         assert start.status_code==200 and 'Burung pos mematuk' in start.json()['narration']
-        observed=c.post('/encounter/observe',json={'encounterId':eid,'path':'pilar','evidenceKind':'sketch'},headers=h)
-        assert observed.json()['comment']=='Pada sketsa, saya menemukan garis tegak pada siluet monumen.'
+        observed=c.post('/encounter/observe',json={'encounterId':eid,'path':'tepian','evidenceKind':'sketch'},headers=h)
+        assert observed.json()['comment']=='Pada sketsa, saya menggambar sosok utuh monumen dari kejauhan.'
         assert c.post('/encounter/roll',json={'encounterId':eid},headers=h).json()['roll']==1
         assert c.post('/encounter/resolve',data={'encounterId':eid,'shareToArchive':'false'},headers=h).status_code==200
 
@@ -92,7 +92,7 @@ def test_slow_observation_cannot_overwrite_a_roll_that_finished_while_waiting(tm
     async def scenario():
         waiting=asyncio.Event(); release=asyncio.Event()
         async def provider(context):
-            if context.get('path')=='pilar':
+            if context.get('path')=='tepian':
                 waiting.set()
                 await release.wait()
             return '{"text":"Jejak Demo tersimpan."}'
@@ -102,7 +102,7 @@ def test_slow_observation_cannot_overwrite_a_roll_that_finished_while_waiting(tm
             await c.post('/encounter/start',json={'encounterId':eid,'placeId':'tugu-pahlawan'})
             observation={'encounterId':eid,'path':'aksara','evidenceKind':'sketch'}
             await c.post('/encounter/observe',json=observation)
-            pending=asyncio.create_task(c.post('/encounter/observe',json={**observation,'path':'pilar'}))
+            pending=asyncio.create_task(c.post('/encounter/observe',json={**observation,'path':'tepian'}))
             await asyncio.wait_for(waiting.wait(),1)
             try:
                 roll=await asyncio.wait_for(c.post('/encounter/roll',json={'encounterId':eid}),1)

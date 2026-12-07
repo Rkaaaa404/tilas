@@ -1,6 +1,6 @@
 # Worker Tanya Penjaga
 
-Cloudflare Worker `tilas-ask` yang menjawab pertanyaan pemain di Dialog VN lewat Gemini dengan Google Search ([ADR-0007](../docs/adr/0007-tanya-penjaga-ai-worker.md), kontrak di [data-contract](../docs/data-contract.md)). Hanya Worker ini yang memegang key Gemini; APK cukup tahu URL-nya (`ASK_URL` di `android/app/build.gradle.kts`).
+Cloudflare Worker `tilas-ask` yang menjawab pertanyaan pemain di Dialog VN lewat Gemini dengan Google Search. Hanya Worker ini yang memegang key Gemini; APK cukup tahu URL-nya (`ASK_URL` di `android/app/build.gradle.kts`).
 
 ```bash
 cd worker
