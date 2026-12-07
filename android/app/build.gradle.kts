@@ -20,12 +20,15 @@ android {
     }
     // ADR-0005: the Demo (local outcomes, Teleport) runs in `debug` and the optimized `demo`; `release` (live) never does.
     buildTypes {
-        debug { buildConfigField("boolean", "DEMO", "true"); buildConfigField("boolean", "DEBUG_TOOLS_DEFAULT", "true") }
-        release { buildConfigField("boolean", "DEMO", "false"); buildConfigField("boolean", "DEBUG_TOOLS_DEFAULT", "false") }
+        // ADR-0007: Tanya Penjaga's Worker URL. Not a secret (the Gemini key lives only in the Worker); empty hides the feature.
+        val askUrl = "\"https://tilas-ask.tilas-ask.workers.dev\""
+        debug { buildConfigField("boolean", "DEMO", "true"); buildConfigField("boolean", "DEBUG_TOOLS_DEFAULT", "true"); buildConfigField("String", "ASK_URL", askUrl) }
+        release { buildConfigField("boolean", "DEMO", "false"); buildConfigField("boolean", "DEBUG_TOOLS_DEFAULT", "false"); buildConfigField("String", "ASK_URL", "\"\"") }
         create("demo") {
             initWith(getByName("release"))
             buildConfigField("boolean", "DEMO", "true")
             buildConfigField("boolean", "DEBUG_TOOLS_DEFAULT", "false")
+            buildConfigField("String", "ASK_URL", askUrl)
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
@@ -45,6 +48,7 @@ ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 dependencies {
     implementation("org.maplibre.gl:android-sdk:13.7.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0")
     val camerax = "1.4.2"
     implementation("androidx.camera:camera-camera2:$camerax")
     implementation("androidx.camera:camera-lifecycle:$camerax")

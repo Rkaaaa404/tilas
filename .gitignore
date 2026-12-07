@@ -19,3 +19,9 @@ key.properties
 .pytest_cache/
 .venv/
 docs/evidence/
+
+# Worker (Tanya Penjaga)
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*

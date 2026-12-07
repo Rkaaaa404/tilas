@@ -1,6 +1,7 @@
 package id.tilas.demo
 
 import id.tilas.demo.card.StampFace
+import id.tilas.demo.net.AskApi
 import id.tilas.demo.card.stampDate
 import id.tilas.demo.ui.LandmarkSprites
 import id.tilas.demo.ui.albumNumber
@@ -168,6 +169,34 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         AppSettings.setGuideSeen(false)
     }
     fun clearError() { _error.value = null }
+
+    /** Tanya Penjaga (ADR-0007). Null API = no Worker URL in this build, so the button is hidden. */
+    private val askApi = BuildConfig.ASK_URL.takeIf { it.isNotBlank() }?.let { AskApi(it) }
+    val askEnabled: Boolean get() = askApi != null
+    private val _asks = MutableStateFlow<Map<String, AskState>>(emptyMap())
+    val asks = _asks.asStateFlow()
+    /** An installation UUID for the Worker's rate limit; not tied to the player or the device hardware. */
+    private val deviceId: String by lazy {
+        prefs.getString(DEVICE_ID_KEY, null) ?: java.util.UUID.randomUUID().toString().also { prefs.edit().putString(DEVICE_ID_KEY, it).apply() }
+    }
+
+    fun ask(placeId: String, raw: String) {
+        val api = askApi ?: return
+        val question = raw.trim()
+        val now = _asks.value[placeId] ?: AskState()
+        if (AskRules.problem(question) != null || now.pending != null || now.remaining == 0) return
+        _asks.update { it + (placeId to now.copy(pending = question)) }
+        viewModelScope.launch {
+            val l = content.landmark(placeId)
+            val turn = try {
+                api.ask(deviceId, placeId, question, now.turns).let { AskTurn(question, it.answer, it.sources, it.suggestionHtml) }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                Log.w("TilasAsk", "ask failed, local line shown", e)
+                AskTurn(question, AskRules.fallback(l.keeperId != null, l.blurb), local = true)
+            }
+            _asks.update { m -> m + (placeId to (m[placeId] ?: AskState()).let { it.copy(turns = it.turns + turn, pending = null) }) }
+        }
+    }
     override fun onCleared() { db.close() }
-    private companion object { const val DEBUG_TOOLS_KEY = "debugTools" }
+    private companion object { const val DEBUG_TOOLS_KEY = "debugTools"; const val DEVICE_ID_KEY = "askDeviceId" }
 }

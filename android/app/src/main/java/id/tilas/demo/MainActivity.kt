@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
     val selected by vm.selected.collectAsStateWithLifecycle()
     val debugTools by vm.debugTools.collectAsStateWithLifecycle()
     val evidence by vm.evidence.collectAsStateWithLifecycle()
+    val asks by vm.asks.collectAsStateWithLifecycle()
     val haptics by AppSettings.haptics.collectAsStateWithLifecycle()
     var guide by remember { mutableStateOf(false) }
     var route by rememberSaveable { mutableStateOf("map") }
@@ -111,7 +112,7 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(id) { if (e?.phase == Phase.ARRIVED.name) vm.openLetter() }
                     EnvelopeScene(c.landmark(id), onOpen = { route = "dialogue" }) { route = "map" }
                 }
-                r == "dialogue" && id != null -> DialogueScreen(c, id, busy, vm::choose) { route = "map" }
+                r == "dialogue" && id != null -> DialogueScreen(c, id, busy, if (vm.askEnabled) asks[id] ?: AskState() else null, { q -> vm.ask(id, q) }, vm::choose) { route = "map" }
                 r == "letter" && id != null && e != null -> {
                     val l = c.landmark(id)
                     LetterStage(l, c.regions[l.kecamatanId]!!.name, e.phase, { route = "map" }) {
