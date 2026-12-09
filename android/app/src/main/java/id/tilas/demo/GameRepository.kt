@@ -86,4 +86,10 @@ class GameRepository(private val db: TilasDatabase, val content: DemoContent, pr
 
     /** Stores the cleaned note ([CardNote.clean]); a blank note removes it. */
     suspend fun saveNote(cardId: String, raw: String) = dao.setNote(cardId, CardNote.clean(raw))
+
+    /** Marks every landmark card in [regionId] as fog-cleared (Tiup Halimun). */
+    suspend fun clearFog(regionId: String) = db.withTransaction {
+        val ids = content.catalog.landmarks.filter { it.kecamatanId == regionId }.map { it.id }
+        if (ids.isNotEmpty()) dao.clearFog(ids)
+    }
 }

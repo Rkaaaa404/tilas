@@ -21,7 +21,8 @@ import id.tilas.demo.BuildConfig
 
 /** Pengaturan: player toggles, the guide, credits, and a guarded progress reset. */
 @Composable fun SettingsScreen(busy: Boolean, onGuide: () -> Unit, onReset: () -> Unit, onClose: () -> Unit) {
-    val sound by AppSettings.sound.collectAsState()
+    val music by AppSettings.music.collectAsState()
+    val effects by AppSettings.effects.collectAsState()
     val animations by AppSettings.animations.collectAsState()
     val haptics by AppSettings.haptics.collectAsState()
     var confirm by remember { mutableIntStateOf(0) }
@@ -36,7 +37,8 @@ import id.tilas.demo.BuildConfig
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 LetterPaper {
-                    Toggle("Suara", "Musik latar dan musik pengantar surat", sound, AppSettings::setSound)
+                    Toggle("Musik", "Lagu latar dan musik pengantar surat", music, AppSettings::setMusic)
+                    Toggle("Efek suara", "Bunyi tombol, kamera, cap, kartu, dan kabut", effects, AppSettings::setEffects)
                     Toggle("Animasi", "Mati: surat langsung terbuka, peta dan kartu tidak bergerak", animations, AppSettings::setAnimations)
                     Toggle("Getaran", "Getar saat kocok cap, memilih landmark, dan kabut terangkat", haptics, AppSettings::setHaptics)
                 }
@@ -54,6 +56,7 @@ import id.tilas.demo.BuildConfig
                     Text("Peta OpenFreeMap · OpenMapTiles ↗", Modifier.clickable { uri.openUri("https://openfreemap.org") }, fontSize = 12.sp, color = AirBlue)
                     Text("© OpenStreetMap kontributor (ODbL) ↗", Modifier.clickable { uri.openUri("https://www.openstreetmap.org/copyright") }, fontSize = 12.sp, color = AirBlue)
                     Text("Tim Tilas", fontSize = 12.sp, color = Ink.copy(alpha = .8f))
+                    Text("Musik: Google Lyria · Efek suara: ElevenLabs", fontSize = 12.sp, color = Ink.copy(alpha = .8f))
                     Text("Tilas · Kantor Pos Halimun · versi ${BuildConfig.VERSION_NAME}", fontSize = 11.sp, color = Green)
                 }
                 LetterPaper {

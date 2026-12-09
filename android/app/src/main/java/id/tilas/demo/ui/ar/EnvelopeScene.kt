@@ -128,6 +128,7 @@ import kotlin.coroutines.resume
     // Pokémon GO style: the shutter freezes the scene into a framed preview; the player keeps (✓) or bins it.
     var photo by remember { mutableStateOf<Bitmap?>(null) }
     val shoot: () -> Unit = {
+        Sfx.play(Sfx.Cue.SHUTTER)
         scope.launch {
             photo = if (ar) arView?.let { pixelCopy(it) } else flatLayer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
             if (photo == null) { toast = "Foto gagal diambil"; delay(2200); toast = null }
@@ -155,7 +156,7 @@ import kotlin.coroutines.resume
             drawLayer(flatLayer)
         })
         val shot = photo
-        if (shot == null) EnvelopeHud(ar, checking, canOpen = !ar || placed, note, toast, setAr, shoot, onClose, onOpen = { delivering = true })
+        if (shot == null) EnvelopeHud(ar, checking, canOpen = !ar || placed, note, toast, setAr, shoot, onClose, onOpen = { Sfx.play(Sfx.Cue.ENVELOPE_OPEN); delivering = true })
         else PhotoReview(shot, onDelete = { photo = null }, onSave = { keep(shot) })
     }
 }

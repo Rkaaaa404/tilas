@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         AppSettings.init(this)
+        Sfx.init(this)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
         setContent { PostalTheme {
             if (BuildConfig.DEMO) TilasApp()
@@ -55,7 +56,8 @@ class MainActivity : ComponentActivity() {
     var albumOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var camera by remember { mutableStateOf<CameraRequest?>(null) }
     var shakeDebug by remember { mutableStateOf("Sensor belum aktif") }
-    ThemeMusic(allowed = route != "camera" && route != "envelope")
+    val track = if (guide || route in CALM_ROUTES) "audio/theme_calm.ogg" else "audio/theme_map.ogg"
+    ThemeMusic(track = track, allowed = route != "camera" && route != "envelope")
     val e = selected?.let { state.encounters[it] }
 
     // Phase changes drive the route: arriving opens the envelope scene, choosing a path opens the letter, resolving opens the capture.
@@ -77,6 +79,7 @@ class MainActivity : ComponentActivity() {
         if (shakes < ShakeDetector.SHAKES) {
             shakes++
             shakeBuzz(context, shakes)
+            Sfx.play(Sfx.Cue.SHAKE_RATTLE, rate = when (shakes) { 1 -> 1f; 2 -> 1.12f; else -> 1.25f })
             if (shakes == ShakeDetector.SHAKES) vm.roll()
         }
     }
@@ -101,7 +104,8 @@ class MainActivity : ComponentActivity() {
             },
             onOpenCard = { id -> albumOpen = id; route = "album" },
             onAlbum = { albumOpen = null; route = "album" }, showSuggestions = route == "map",
-            debugTools = debugTools, onToggleDebugTools = vm::toggleDebugTools, onSettings = { route = "settings" })
+            debugTools = debugTools, onToggleDebugTools = vm::toggleDebugTools, onSettings = { route = "settings" },
+            onClearFog = vm::clearFog)
         AnimatedContent(route, transitionSpec = { routeTransition(initialState, targetState) }, label = "route") { r ->
             val id = selected
             // Overlay screens are drawn over the map in this Box, and a background alone lets taps through:
@@ -146,6 +150,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private val PAPER_ROUTES = setOf("envelope", "dialogue", "letter", "capture", "settings")
+private val CALM_ROUTES = setOf("album", "dialogue", "letter")
 
 private object NoHaptics : androidx.compose.ui.hapticfeedback.HapticFeedback {
     override fun performHapticFeedback(hapticFeedbackType: androidx.compose.ui.hapticfeedback.HapticFeedbackType) = Unit

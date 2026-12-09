@@ -48,6 +48,23 @@ class LandmarksTest {
         assertEquals("Emas", Progress.stampTier("Sayap"))
     }
 
+    @Test fun capturedRegionWithoutClearedCardAwaitsBlow() {
+        val c = LandmarkCatalog.parse(catalog(landmark("x", "a", 0.5, 0.5), landmark("z", "b", 0.5, 2.5)), regions)
+        val p = Progress.of(regions, c, mapOf("x" to "Rapi"), cleared = emptySet()).associateBy { it.region.id }
+        assertFalse(p["a"]!!.fogged)
+        assertFalse(p["a"]!!.cleared)
+        assertTrue(p["a"]!!.awaitingBlow)
+        assertTrue(p["b"]!!.fogged)
+        assertFalse(p["b"]!!.awaitingBlow)
+    }
+
+    @Test fun regionWithAnyClearedCardIsNotAwaitingBlow() {
+        val c = LandmarkCatalog.parse(catalog(landmark("x", "a", 0.5, 0.5), landmark("y", "a", 0.2, 0.2)), regions)
+        val p = Progress.of(regions, c, mapOf("x" to "Rapi", "y" to "Sayap"), cleared = setOf("x")).associateBy { it.region.id }
+        assertTrue(p["a"]!!.cleared)
+        assertFalse(p["a"]!!.awaitingBlow)
+    }
+
     @Test fun realContentLoadsAndCrossReferencesResolve() {
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "content/places").isDirectory }
         fun read(p: String) = File(root, "content/$p").readText()

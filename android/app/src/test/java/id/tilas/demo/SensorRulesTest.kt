@@ -59,8 +59,11 @@ class SensorRulesTest {
         for (k in 5 downTo 1) d.sample(0f, 0f, 9.8f, t - k * 50L)
         return d.sample(24f, 0f, 9.8f, t)
     }
+    private fun settle(d: ShakeDetector, startMs: Long) {
+        for (t in startMs..startMs + 300L step 50L) d.sample(0f, 0f, 0f, t)
+    }
     @Test fun linearSensorCountsThreeSeparateShakesThenStops() {
-        val d = ShakeDetector(linearSensor = true); d.arm()
+        val d = ShakeDetector(linearSensor = true); d.arm(); settle(d, 650)
         assertEquals(1, d.sample(18f, 0f, 0f, 1000))
         assertEquals(2, d.sample(18f, 0f, 0f, 1600))
         assertEquals(3, d.sample(18f, 0f, 0f, 2200))
@@ -72,12 +75,12 @@ class SensorRulesTest {
         assertEquals(1, jolt(d, 1000)); assertEquals(2, jolt(d, 1600)); assertEquals(3, jolt(d, 2200))
     }
     @Test fun continuousShakingIsOneShake() {
-        val d = ShakeDetector(linearSensor = true); d.arm()
+        val d = ShakeDetector(linearSensor = true); d.arm(); settle(d, 600)
         val counts = (0 until 12).map { i -> d.sample(10f, 0f, 0f, 1000 + i * 120L - 60); d.sample(20f, 0f, 0f, 1000 + i * 120L) }
         assertEquals(listOf(1) + List(11) { 0 }, counts)
     }
     @Test fun nextShakeNeedsACalmGap() {
-        val d = ShakeDetector(linearSensor = true); d.arm()
+        val d = ShakeDetector(linearSensor = true); d.arm(); settle(d, 650)
         assertEquals(1, d.sample(18f, 0f, 0f, 1000))
         assertEquals(0, d.sample(18f, 0f, 0f, 1200))
         assertEquals(2, d.sample(18f, 0f, 0f, 1700))
@@ -89,9 +92,17 @@ class SensorRulesTest {
     @Test fun disarmedSensorIgnoresShakesAndArmResetsCount() {
         val d = ShakeDetector(linearSensor = true)
         assertEquals(0, d.sample(18f, 0f, 0f, 1000))
-        d.arm(); d.sample(18f, 0f, 0f, 2000); d.disarm()
+        d.arm(); settle(d, 1650); d.sample(18f, 0f, 0f, 2000); d.disarm()
         assertEquals(0, d.sample(18f, 0f, 0f, 3000))
-        d.arm(); assertEquals(1, d.sample(18f, 0f, 0f, 4000))
+        d.arm(); settle(d, 3650); assertEquals(1, d.sample(18f, 0f, 0f, 4000))
+    }
+    @Test fun motionRightAfterArmingWaitsForCalm() {
+        val d = ShakeDetector(linearSensor = true); d.arm()
+        for (t in 0L..200L step 50L) assertEquals(0, d.sample(18f, 0f, 0f, t))
+        assertEquals(0, d.count)
+        for (t in 250L..550L step 50L) assertEquals(0, d.sample(0f, 0f, 0f, t))
+        assertEquals(1, d.sample(18f, 0f, 0f, 600L))
+        assertEquals(1, d.count)
     }
     @Test fun aliasesNormalizeButAmbiguityIsRetained() {
         assertEquals("tugu pahlawan", AliasMatcher.normalize(" MONUMEN Tugu-Pahlawan! "))

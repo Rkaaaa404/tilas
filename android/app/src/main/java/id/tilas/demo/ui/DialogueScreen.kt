@@ -69,7 +69,16 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, ask: As
     val lineKey = when { pending != null -> "ask-pending"; turn != null -> "ask-$viewing-$page"; else -> runner.current }
     val animate = remember { motionOn() }
     var shown by remember(lineKey) { mutableIntStateOf(if (animate) 0 else line.length) }
-    LaunchedEffect(lineKey) { while (shown < line.length) { delay(18); shown++ } }
+    LaunchedEffect(lineKey) {
+        while (shown < line.length) {
+            delay(18)
+            if (shown < line.length) {
+                val ch = line[shown]
+                shown++
+                if (shown % 4 == 0 && !ch.isWhitespace()) Sfx.play(Sfx.Cue.DIALOGUE_BLIP)
+            }
+        }
+    }
     val complete = shown >= line.length
     val inDialogue = pending == null && turn == null
     val viewingAnswer = pending == null && turn != null

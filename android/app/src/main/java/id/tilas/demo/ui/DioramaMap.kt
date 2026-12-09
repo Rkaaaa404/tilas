@@ -4,13 +4,11 @@ import android.app.Activity
 import android.content.Context
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.graphics.Bitmap
@@ -125,14 +123,13 @@ private fun playerBitmap(context: Context): Bitmap {
 fun DioramaMap(
     content: DemoContent, fogged: Set<String>, captured: Set<String>, selected: String?, position: PositionFix?,
     camera: CameraRequest?, onSelect: (String?) -> Unit, onCenterRegion: (Region?) -> Unit, modifier: Modifier = Modifier,
-    reveal: String? = null, playReveal: Boolean = false, onRevealDone: () -> Unit = {},
+    lift: String? = null, liftProgress: Float = 0f,
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val uri = LocalUriHandler.current
     val select by rememberUpdatedState(onSelect)
     val centerRegion by rememberUpdatedState(onCenterRegion)
-    val revealDone by rememberUpdatedState(onRevealDone)
     var style by remember { mutableStateOf<Style?>(null) }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     val mapView = remember {
@@ -195,7 +192,10 @@ fun DioramaMap(
                 m.uiSettings.isCompassEnabled = false
                 m.addOnMapClickListener { ll ->
                     val id = m.queryRenderedFeatures(m.projection.toScreenLocation(ll), "landmarks").firstOrNull()?.getStringProperty("id")
-                    if (id != null && AppSettings.haptics.value) mapView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    if (id != null) {
+                        if (AppSettings.haptics.value) mapView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        Sfx.play(Sfx.Cue.PIN_SELECT)
+                    }
                     select(id)
                     true
                 }
@@ -213,8 +213,13 @@ fun DioramaMap(
                     ready.addLayer(FillLayer("clear-fill", "kecamatan").withProperties(fillColor(open.fill), fillOpacity(open.fillOpacity)))
                     ready.addLayer(FillLayer("fog-fill", "kecamatan").withProperties(fillColor(fog.fill), fillOpacity(fog.fillOpacity)))
                     ready.addLayer(LineLayer("fog-edge", "kecamatan").withProperties(lineColor(fog.line), lineOpacity(0.6f), lineWidth(fog.lineWidth), lineDasharray(arrayOf(3f, 2f))))
-                    ready.addLayer(LineLayer("clear-halo", "kecamatan").withProperties(lineColor("#FFFAEE"), lineOpacity(0.85f), lineWidth(RegionLook.HALO_WIDTH)))
-                    ready.addLayer(LineLayer("clear-edge", "kecamatan").withProperties(lineColor(open.line), lineWidth(open.lineWidth)))
+                    ready.addSource(GeoJsonSource("clear-outline", EMPTY))
+                    ready.addLayer(LineLayer("clear-halo", "clear-outline").withProperties(
+                        lineColor("#FFFAEE"), lineOpacity(0.85f), lineWidth(RegionLook.HALO_WIDTH),
+                        lineJoin(Property.LINE_JOIN_ROUND), lineCap(Property.LINE_CAP_ROUND)))
+                    ready.addLayer(LineLayer("clear-edge", "clear-outline").withProperties(
+                        lineColor(open.line), lineWidth(open.lineWidth),
+                        lineJoin(Property.LINE_JOIN_ROUND), lineCap(Property.LINE_CAP_ROUND)))
                     // Fog-lift: the newly unlocked kecamatan keeps its fog here, above the clear look, until it fades on the map.
                     ready.addLayer(FillLayer("fog-lift", "kecamatan").withProperties(fillColor(fog.fill), fillOpacity(fog.fillOpacity)).withFilter(NONE))
                     ready.addLayer(LineLayer("fog-lift-edge", "kecamatan").withProperties(lineColor(fog.line), lineOpacity(0.6f), lineWidth(fog.lineWidth),
@@ -243,12 +248,21 @@ fun DioramaMap(
     LaunchedEffect(fogged, style) {
         val s = style ?: return@LaunchedEffect
         val ids = Expression.literal(fogged.toTypedArray())
-        val clear = Expression.literal(content.regions.list.map { it.id }.filter { it !in fogged }.toTypedArray())
+        val clearRegions = content.regions.list.filter { it.id !in fogged }
+        val clear = Expression.literal(clearRegions.map { it.id }.toTypedArray())
         s.getLayerAs<FillLayer>("fog-fill")?.setFilter(Expression.`in`(Expression.get("id"), ids))
         s.getLayerAs<LineLayer>("fog-edge")?.setFilter(Expression.`in`(Expression.get("id"), ids))
-        s.getLayerAs<LineLayer>("clear-edge")?.setFilter(Expression.`in`(Expression.get("id"), clear))
-        s.getLayerAs<LineLayer>("clear-halo")?.setFilter(Expression.`in`(Expression.get("id"), clear))
         s.getLayerAs<FillLayer>("clear-fill")?.setFilter(Expression.`in`(Expression.get("id"), clear))
+        val outlineJson = withContext(Dispatchers.Default) {
+            val lines = RegionOutline.of(clearRegions)
+            if (lines.isEmpty()) EMPTY else {
+                val coords = lines.joinToString(",") { line ->
+                    "[${line.joinToString(",") { "[${it.lon},${it.lat}]" }}]"
+                }
+                """{"type":"MultiLineString","coordinates":[$coords]}"""
+            }
+        }
+        s.getSourceAs<GeoJsonSource>("clear-outline")?.setGeoJson(outlineJson)
     }
     LaunchedEffect(captured, selected, style) {
         val s = style ?: return@LaunchedEffect
@@ -283,24 +297,19 @@ fun DioramaMap(
             }
         }
     }
-    // The reveal kecamatan is held under fog while the capture screen covers the map, then fades once the map is visible.
-    LaunchedEffect(reveal, playReveal, style) {
+    // Tiup Halimun: the active kecamatan stays on fog-lift and thins directly with liftProgress.
+    LaunchedEffect(lift, style) {
         val s = style ?: return@LaunchedEffect
-        val lift = s.getLayerAs<FillLayer>("fog-lift"); val edge = s.getLayerAs<LineLayer>("fog-lift-edge")
-        val fog = RegionLook.FOGGED
-        if (reveal == null) { lift?.setFilter(NONE); edge?.setFilter(NONE); return@LaunchedEffect }
-        val only = Expression.eq(Expression.get("id"), Expression.literal(reveal))
-        lift?.setFilter(only); edge?.setFilter(only)
-        lift?.setProperties(fillOpacity(fog.fillOpacity)); edge?.setProperties(lineOpacity(0.6f))
-        if (!playReveal) return@LaunchedEffect
-        if (motionOn()) {
-            delay(950) // let the camera arrive over the kecamatan first
-            Animatable(1f).animateTo(0f, tween(1300, easing = FastOutSlowInEasing)) {
-                lift?.setProperties(fillOpacity(fog.fillOpacity * value)); edge?.setProperties(lineOpacity(0.6f * value))
-            }
-        }
-        lift?.setFilter(NONE); edge?.setFilter(NONE)
-        revealDone()
+        val fill = s.getLayerAs<FillLayer>("fog-lift"); val edge = s.getLayerAs<LineLayer>("fog-lift-edge")
+        val filter = if (lift == null) NONE else Expression.eq(Expression.get("id"), Expression.literal(lift))
+        fill?.setFilter(filter); edge?.setFilter(filter)
+    }
+    LaunchedEffect(lift, liftProgress, style) {
+        val s = style ?: return@LaunchedEffect
+        if (lift == null) return@LaunchedEffect
+        val alpha = (1f - liftProgress).coerceIn(0f, 1f)
+        s.getLayerAs<FillLayer>("fog-lift")?.setProperties(fillOpacity(RegionLook.FOGGED.fillOpacity * alpha))
+        s.getLayerAs<LineLayer>("fog-lift-edge")?.setProperties(lineOpacity(0.6f * alpha))
     }
     LaunchedEffect(position, style) {
         style?.getSourceAs<GeoJsonSource>("device")?.setGeoJson(position?.let { """{"type":"Point","coordinates":[${it.point.lon},${it.point.lat}]}""" } ?: EMPTY)

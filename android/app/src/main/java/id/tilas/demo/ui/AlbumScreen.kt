@@ -65,6 +65,7 @@ fun AlbumScreen(content: DemoContent, state: GameState, open: String?, onOpen: (
         if (k == null) RegionList(content, state, { kecamatan = it }, onClose)
         else DexGrid(content, state, k, { kecamatan = null }, onOpen, onLandmark)
         val c = open?.let { state.cardFor(it) }
+        LaunchedEffect(c?.card?.id) { if (c != null) Sfx.play(Sfx.Cue.ALBUM_FLIP) }
         if (c != null) Box(Modifier.fillMaxSize().background(Ink).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { }) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(content.landmark(c.placeId).name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Cream)

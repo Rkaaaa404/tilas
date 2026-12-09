@@ -93,20 +93,27 @@ class LandmarkCatalog(val landmarks: List<Landmark>) {
     }
 }
 
-data class RegionProgress(val region: Region, val landmarks: List<Landmark>, val captured: List<Landmark>, val bestStamp: String?) {
+data class RegionProgress(
+    val region: Region,
+    val landmarks: List<Landmark>,
+    val captured: List<Landmark>,
+    val bestStamp: String?,
+    val cleared: Boolean = captured.isNotEmpty()
+) {
     val got get() = captured.size
     val total get() = landmarks.size
     /** Fog lifts with the first capture in the kecamatan. */
     val fogged get() = captured.isEmpty()
+    val awaitingBlow get() = captured.isNotEmpty() && !cleared
 }
 
 object Progress {
-    /** [captured] maps placeId → stamp variant, derived from saved postcards (no separate flag). */
-    fun of(regions: Regions, catalog: LandmarkCatalog, captured: Map<String, String>): List<RegionProgress> =
+    /** [captured] maps placeId → stamp variant; [cleared] holds placeIds whose card cleared its kecamatan fog. */
+    fun of(regions: Regions, catalog: LandmarkCatalog, captured: Map<String, String>, cleared: Set<String> = captured.keys): List<RegionProgress> =
         regions.list.map { r ->
             val here = catalog.landmarks.filter { it.kecamatanId == r.id }
             val got = here.filter { it.id in captured }
-            RegionProgress(r, here, got, got.mapNotNull { captured[it.id] }.maxByOrNull { GameRules.VARIANTS.indexOf(it) })
+            RegionProgress(r, here, got, got.mapNotNull { captured[it.id] }.maxByOrNull { GameRules.VARIANTS.indexOf(it) }, got.any { it.id in cleared })
         }.sortedWith(compareByDescending<RegionProgress> { it.got }.thenByDescending { it.total }.thenBy { it.region.name })
 
     fun stampTier(variant: String) = GameRules.tier(variant)

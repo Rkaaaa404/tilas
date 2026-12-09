@@ -54,8 +54,8 @@ private const val ENVELOPE_PX = 30
     val latestFinished by rememberUpdatedState(onFinished)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val settings = remember(context) { AppSettings.apply { init(context) } }
-    // Sound is chosen in Pengaturan; the scene itself carries no buttons, a tap anywhere skips it.
-    val sound by settings.sound.collectAsState()
+    // Music is chosen in Pengaturan; the scene itself carries no buttons, a tap anywhere skips it.
+    val music by settings.music.collectAsState()
     var finished by remember { mutableStateOf(false) }
     fun finish() { if (!finished) { finished = true; latestFinished() } }
     LaunchedEffect(animate, lifecycle) {
@@ -64,8 +64,8 @@ private const val ENVELOPE_PX = 30
             finish()
         }
     }
-    DisposableEffect(lifecycle, sound, animate, finished) {
-        val audio = if (sound && animate && !finished) DeliveryAudio(context) else null
+    DisposableEffect(lifecycle, music, animate, finished) {
+        val audio = if (music && animate && !finished) DeliveryAudio(context) else null
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> audio?.playAt((progress.value * 4200).toInt())
