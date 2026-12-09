@@ -16,7 +16,7 @@ Banyak bangunan ikonik dan landmark Surabaya perlahan memudar dari ingatan sehar
 
 ## Solusi
 
-Tilas mengubah penjelajahan kota menjadi cara merawat sejarahnya. Di game Android berbasis lokasi ini, kamu berperan sebagai **Lelana** yang berjalan langsung mendatangi landmark nyata di Surabaya. Di tiap tempat, kamu menyimak kisahnya, mengamati satu detail sungguhan, lalu menyimpan kartu pos sebagai bukti bahwa tempat itu masih diingat. Setiap landmark yang tertangkap menyibak kabut di kecamatannya.
+Tilas mengubah penjelajahan kota menjadi cara merawat sejarahnya. Di game Android berbasis lokasi ini, kamu berperan sebagai **Lelana** yang berjalan langsung mendatangi landmark nyata di Surabaya. Di tiap tempat, kamu menyimak kisahnya, mengamati satu detail sungguhan, lalu menyimpan kartu pos sebagai bukti bahwa tempat itu masih diingat. Setelah landmark pertama di sebuah kecamatan tertangkap, kamu meniup mikrofon untuk menyibak kabut kecamatan itu.
 
 ## Cara bermain
 
@@ -39,7 +39,7 @@ Setelah kartu pertama di sebuah kecamatan, **tiup mikrofon** untuk mengusir Hali
   <img src="docs/readme/card-front.png" alt="Sisi depan kartu pos #15 Monumen Titik Nol ITS dengan sketsa papan nama" width="49%">
   <img src="docs/readme/card-back.png" alt="Sisi belakang kartu pos #15 dengan cerita, catatan, dan cap pos" width="49%">
 </p>
-<p align="center"><sub>Kartu #15 dari HP uji memakai sketsa cadangan; baris koordinat dikosongkan untuk README.</sub></p>
+<p align="center"><sub>Kartu #15 dari HP uji memakai sketsa (mode debug); baris koordinat dikosongkan untuk README.</sub></p>
 
 <img src="docs/readme/burung-pos.gif" alt="Burung Pos, maskot pixel art Tilas" width="120" align="right">
 
