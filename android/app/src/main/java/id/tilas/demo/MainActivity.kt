@@ -121,13 +121,13 @@ class MainActivity : ComponentActivity() {
                     val l = c.landmark(id)
                     LetterStage(l, c.regions[l.kecamatanId]!!.name, e.phase, { route = "map" }) {
                         when (e.phase) {
-                            Phase.OBSERVE.name -> Observation(c.chapter(e.chapterId), l, requireNotNull(e.path), busy, evidence, vm::choose, { route = "camera" }, vm::sketch)
+                            Phase.OBSERVE.name -> Observation(c.chapter(e.chapterId), l, requireNotNull(e.path), busy, evidence, debugTools, vm::choose, { route = "camera" }, vm::sketch)
                             Phase.STAMP.name -> StampDesk(e, l, albumNumber(c, l), busy, shakeDebug.takeIf { debugTools }, shakes, addShake, vm::resolve)
                             else -> {}
                         }
                     }
                 }
-                r == "camera" && id != null && e?.phase == Phase.OBSERVE.name -> CameraObserve(c.chapter(e.chapterId).prompt(requireNotNull(e.path)), id, busy,
+                r == "camera" && id != null && e?.phase == Phase.OBSERVE.name -> CameraObserve(c.chapter(e.chapterId).prompt(requireNotNull(e.path)), id, busy, debugTools,
                     onUse = { verdict, file -> vm.usePhoto(verdict, file); route = "letter" }) { route = "letter" }
                 r == "capture" && id != null && state.cardFor(id) != null -> CaptureScreen(c, state.cardFor(id)!!, state.capturedIds, onNote = { vm.saveNote(state.cardFor(id)!!.card.id, it) },
                     onAlbum = { albumOpen = id; route = "album" },
