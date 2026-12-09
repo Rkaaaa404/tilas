@@ -5,6 +5,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.layout.onSizeChanged
 import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.SystemClock
@@ -52,8 +55,8 @@ import java.io.File
 
 private class Shot(val bitmap: Bitmap, val verdict: PhotoVerdict, val file: File)
 
-/** Full-screen OBSERVE camera. Denying the permission or closing returns to the sketch fallback. */
-@Composable fun CameraObserve(prompt: Prompt, placeId: String, busy: Boolean, onUse: (PhotoVerdict, File) -> Unit, onClose: () -> Unit) {
+/** Full-screen OBSERVE camera. Closing returns to the letter; the sketch fallback there exists only in debug mode. */
+@Composable fun CameraObserve(prompt: Prompt, placeId: String, busy: Boolean, debug: Boolean, onUse: (PhotoVerdict, File) -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     var granted by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     var asked by remember { mutableStateOf(false) }
@@ -77,9 +80,13 @@ private class Shot(val bitmap: Bitmap, val verdict: PhotoVerdict, val file: File
             !granted -> Column(Modifier.align(Alignment.Center).padding(24.dp).background(Cream, RoundedCornerShape(14.dp)).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Kamera belum diizinkan", style = MaterialTheme.typography.titleLarge, color = Ink)
-                Text("Foto hanya diperiksa di HP ini. Tanpa kamera, sketsa tetap bisa dipakai.", color = Ink)
+                Text(if (debug) "Foto hanya diperiksa di HP ini. Tanpa kamera, sketsa tetap bisa dipakai." else "Izinkan kamera untuk memotret jejak di lokasi.", color = Ink)
                 if (asked) PostalAction("Izinkan kamera") { launcher.launch(Manifest.permission.CAMERA) }
-                OutlinedButton(onClose, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Kembali ke sketsa") }
+                // A permanently denied permission can only be changed in the system settings.
+                if (asked && !debug) OutlinedButton(onClick = {
+                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+                }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Pengaturan izin") }
+                OutlinedButton(onClose, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (debug) "Kembali ke sketsa" else "Kembali") }
             }
             current != null -> ShotResult(current, busy, retake = { current.bitmap.recycle(); shot = null }, use = { onUse(current.verdict, current.file) })
             else -> {
@@ -89,7 +96,7 @@ private class Shot(val bitmap: Bitmap, val verdict: PhotoVerdict, val file: File
                     Text(prompt.instruction, color = PaperWhite, style = MaterialTheme.typography.bodyMedium)
                     failure?.let { Text(it, color = Gold, style = MaterialTheme.typography.bodySmall) }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                        TextButton(onClose, Modifier.heightIn(min = 48.dp)) { Text("Pakai sketsa", color = PaperWhite) }
+                        TextButton(onClose, Modifier.heightIn(min = 48.dp)) { Text(if (debug) "Pakai sketsa" else "Kembali", color = PaperWhite) }
                         Button(
                             onClick = {
                                 working = true; failure = null

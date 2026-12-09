@@ -96,20 +96,20 @@ import id.tilas.demo.*
     }
 }
 
-@Composable fun Observation(c: Chapter, l: Landmark, path: String, busy: Boolean, gate: EvidenceStatus, choose: (String) -> Unit, camera: () -> Unit, sketch: () -> Unit) {
+@Composable fun Observation(c: Chapter, l: Landmark, path: String, busy: Boolean, gate: EvidenceStatus, debug: Boolean, choose: (String) -> Unit, camera: () -> Unit, sketch: () -> Unit) {
     val p = c.prompt(path)
     PostalHeading(if (path == "tepian") "Foto sosok utuhnya." else "Foto satu detail.")
     Text(p.instruction, color = Ink)
-    LetterPaper { PostalSketch(p.sketch, l); Text(p.observation, color = Ink); Text("Contoh sketsa · cap ${p.stamp}", color = Green, style = MaterialTheme.typography.labelMedium) }
+    LetterPaper { PostalSketch(p.sketch, l) }
     // ADR-0006: the evidence is taken at the place, even when the letter was opened earlier.
     if (!gate.allowed) Text(gate.message, Modifier.fillMaxWidth().background(Vellum, RoundedCornerShape(8.dp)).padding(12.dp),
         color = Red, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
     PostalAction("Ambil foto", enabled = !busy && gate.allowed, action = camera)
-    OutlinedButton(onClick = sketch, enabled = !busy && gate.allowed, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Pakai sketsa saja") }
+    // The sketch shortcut is a debug tool; normal play needs a photo taken on site.
+    if (debug) OutlinedButton(onClick = sketch, enabled = !busy && gate.allowed, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Pakai sketsa saja") }
     c.prompts.filter { it.id != path }.forEach { other ->
         OutlinedButton(onClick = { choose(other.id) }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) { Text("Ganti ke: ${other.label}") }
     }
-    Text("Foto diperiksa di HP ini saja: harus cukup terang dan tidak buram. Kalau belum jelas, ambil ulang.", style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = .7f))
 }
 
 @Composable fun StampDesk(e: Encounter, l: Landmark, number: String, busy: Boolean, debug: String?, shakes: Int, tap: () -> Unit, resolve: () -> Unit) {

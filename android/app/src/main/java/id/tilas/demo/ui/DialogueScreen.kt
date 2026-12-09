@@ -146,7 +146,6 @@ fun DialogueScreen(content: DemoContent, placeId: String, busy: Boolean, ask: As
             val left = ask?.remaining ?: 0
             val askLabel = if (left > 0) "Tanya $who · sisa $left" else "Kabut menutup suaranya lagi"
             if (complete && viewingAnswer && !hasMorePages) {
-                if (turn.local) Text("Pertanyaan ini tidak dihitung.", fontSize = 12.sp, color = Ink.copy(alpha = .6f))
                 if (turn.sources.isNotEmpty()) AskSources(turn.sources)
                 if (turn.suggestionHtml.isNotBlank()) SearchSuggestions(turn.suggestionHtml)
                 ChoiceButton(askLabel, !busy && left > 0) { asking = true }

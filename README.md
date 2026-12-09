@@ -25,7 +25,7 @@ Satu perjalanan membawa pulang satu kartu pos lewat enam langkah singkat:
 1. Pilih satu dari 44 landmark di 31 kecamatan pada peta diorama kertas Surabaya lalu berjalan ke sana; GPS memastikan kamu benar-benar tiba.
 2. Surat terbuka di adegan amplop (2D dengan opsi AR). Ketuk **Terima surat**, lalu **Burung Pos** atau **Penjaga** menyerahkan amplop pixel dan dialog visual novel dimulai.
 3. Sebelum memilih tugas, kamu bisa memakai **Tanya Penjaga** (opsional) untuk mengajukan pertanyaan bebas; jawabannya disusun Gemini dengan Google Search, tampil satu kalimat per halaman, maksimal tiga pertanyaan per kunjungan.
-4. Pilih jalur pengamatan: **Aksara** (foto plakat, papan nama, atau tulisan) atau **Sosok** (foto keseluruhan landmark). HP hanya memeriksa apakah foto cukup terang dan tajam, kalau tidak ambil ulang; sketsa tersedia sebagai cadangan.
+4. Pilih jalur pengamatan: **Aksara** (foto plakat, papan nama, atau tulisan) atau **Sosok** (foto keseluruhan landmark). HP hanya memeriksa apakah foto cukup terang dan tajam, kalau tidak ambil ulang; sketsa hanya tersedia di mode debug.
 5. Di tahap **Tera Cap**, kocok HP tiga kali (atau ketuk tombolnya) untuk melempar dadu enam sisi: 1–2 **Perunggu**, 3–4 **Perak**, dan 5–6 **Emas**.
 6. Landmark tertangkap sebagai **Kartu Pos** dua sisi (foto di depan, cerita dan catatanmu di belakang) lalu tersimpan ke **Album**.
 
@@ -58,7 +58,7 @@ Beberapa aturan menjaga permainan tetap adil, aman, dan bisa dimainkan di HP apa
 - **Dadu adil.** Undian 1–6 tidak bisa dipengaruhi pemain; cek foto dan kekuatan kocokan tidak pernah mengubah hasilnya.
 - **Tanpa rahasia di APK.** Kunci Gemini hanya ada di Cloudflare Worker (`worker/`). AI hanya menulis teks, tidak pernah menyentuh dadu atau kartu.
 - **Foto tetap privat.** Foto dikodekan ulang tanpa EXIF dan hanya tinggal di HP.
-- **Sensor bermakna, selalu ada cadangan.** GPS, kamera, dan akselerometer mengubah status permainan; cadangannya mode 2D, sketsa, dan tombol ketuk.
+- **Sensor bermakna, selalu ada cadangan.** GPS, kamera, dan akselerometer mengubah status permainan; cadangannya mode 2D dan tombol ketuk (sketsa hanya di mode debug).
 - **Teruji.** Logika murni (`GameRules`, `PhotoCheck`, `ArrivalGate`, `EvidenceGate`, `ShakeDetector`) punya unit test; sensor, kamera, dan AR diuji di HP fisik.
 
 | Lapisan | Teknologi |
@@ -84,7 +84,7 @@ Kamu bisa langsung mencoba seluruh alur Tilas di HP Android tanpa perlu menyiapk
 3. Ketuk **Mulai menjelajah**, lalu pilih landmark di peta (atau buka lewat Album).
 4. Ketuk **Aktifkan lokasi** untuk GPS sungguhan, atau **Teleport · debug** di build `debug`. Mode debug dinyalakan atau dimatikan dengan tiga ketukan di tengah atas peta, dan tersembunyi secara bawaan di build `demo`.
 5. Ketuk **Buka surat** (pil **AR** di kanan atas butuh *Google Play Services for AR*), lalu ketuk **Terima surat**.
-6. Ikuti dialognya, ambil foto atau pilih sketsa cadangan, lalu kocok HP tiga kali atau ketuk **Lempar dadu**.
+6. Ikuti dialognya, ambil foto (sketsa hanya di mode debug), lalu kocok HP tiga kali atau ketuk **Lempar dadu**.
 7. Ketuk **Cap & simpan kartu** untuk menyimpan kartu pos ke Album.
 
 Perhatian: `OfflineJourneyTest` menghapus database Demo, jadi jangan jalankan suite tes instrumented penuh di HP yang menyimpan koleksi penting.

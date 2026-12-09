@@ -50,7 +50,7 @@ private class GuidePage(val title: String, val body: String)
     val pages = remember(total) { listOf(
         GuidePage("Sepucuk surat untukmu.", "Psst, Lelana! Cerita Surabaya mulai menghilang di balik Halimun. Aku Burung Pos. Bantu aku mengantarnya pulang, ya?"),
         GuidePage("Kota tertutup kabut.", "Ketuk miniatur Tugu Pahlawan di atas, lalu pilih Lanjut. Saat bermain, pilih salah satu dari $total landmark di peta dan berjalan mendekatinya untuk membuka surat."),
-        GuidePage("Sampai? Ngobrol & foto.", "Sentuh papan SURABAYA di atas untuk latihan mengamati. Saat bermain, baca surat lalu foto detail yang diminta di lokasi. Kamera tidak tersedia? Pilih sketsa."),
+        GuidePage("Sampai? Ngobrol & foto.", "Sentuh papan SURABAYA di atas untuk latihan mengamati. Saat bermain, baca surat lalu foto detail yang diminta di lokasi."),
         GuidePage("Kocok untuk cap.", "Pegang HP dengan aman. Kocok sekali, diamkan sebentar, lalu ulangi hingga tiga. Atau tekan tombol Lempar dadu tiga kali. Getaran menandai kocokan yang masuk jika Getaran aktif."),
     ) }
     var page by rememberSaveable { mutableIntStateOf(0) }
@@ -113,7 +113,6 @@ private class GuidePage(val title: String, val body: String)
                     if (page > 0) TextButton(onClick = { page-- }, Modifier.align(Alignment.CenterHorizontally)) { Text("Sebelumnya", color = Ink) }
                 }
             }
-            Text("Latihan cerita · tidak memakai lokasi atau menyimpan kartu", color = Ink, fontSize = 11.sp)
         }
     }
 }
@@ -194,7 +193,5 @@ private class GuidePage(val title: String, val body: String)
                 }
             }
         }
-        if (page == 3) Text("Dadu latihan: 4 · bukan hadiah", Modifier.align(Alignment.BottomEnd).padding(4.dp),
-            fontSize = 9.sp, color = Ink)
     }
 }

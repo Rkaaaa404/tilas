@@ -91,6 +91,8 @@ fun HomeScreen(
 
     val haptics = LocalHapticFeedback.current
     var opened by remember { mutableStateOf<RegionProgress?>(null) }
+    var debugToast by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(debugToast) { if (debugToast != null) { kotlinx.coroutines.delay(1600); debugToast = null } }
     LaunchedEffect(opened) {
         if (opened != null) {
             Sfx.play(Sfx.Cue.FOG_WHOOSH)
@@ -154,20 +156,29 @@ fun HomeScreen(
                         Text("/$total landmark", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink)
                     }
                 }
-                DebugToggleTarget(debugTools, onToggleDebugTools, Modifier.weight(1f))
+                DebugToggleTarget(debugTools, { debugToast = !debugTools; onToggleDebugTools() }, Modifier.weight(1f))
                 PaperChip(position?.let { "±${it.accuracyM.toInt()} m" + if (it.mock) " · simulasi" else "" } ?: if (granted) "Mencari GPS…" else "Lokasi mati", color = PaperWhite)
                 RoundPaperButton("Pengaturan", size = 44.dp, onClick = onSettings) { Glyph("gear") }
             }
-            // Fog-lift payoff: a short pop, then it settles back into the normal region chip.
-            AnimatedVisibility(opened != null, enter = scaleIn(spring(dampingRatio = .45f, stiffness = 400f), initialScale = .6f) + fadeIn(),
-                exit = fadeOut() + shrinkVertically()) {
-                val o = opened ?: return@AnimatedVisibility
-                PaperChip("Kec. ${o.region.name} terbuka · ${o.got}/${o.total}", color = Green, textColor = PaperWhite)
-            }
-            if (opened == null) region?.let { r ->
-                val p = state.progress.firstOrNull { it.region.id == r.id }
-                PaperChip("Kec. ${r.name}" + when { p == null -> ""; !p.cleared -> " · berkabut"; else -> " · ${p.got}/${p.total}" },
-                    color = if (p?.cleared == true) Green else FogInk, textColor = PaperWhite)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                // Fog-lift payoff: a short pop, then it settles back into the normal region chip.
+                AnimatedVisibility(opened != null, enter = scaleIn(spring(dampingRatio = .45f, stiffness = 400f), initialScale = .6f) + fadeIn(),
+                    exit = fadeOut() + shrinkVertically()) {
+                    val o = opened ?: return@AnimatedVisibility
+                    PaperChip("Kec. ${o.region.name} terbuka · ${o.got}/${o.total}", color = Green, textColor = PaperWhite)
+                }
+                if (opened == null) region?.let { r ->
+                    val p = state.progress.firstOrNull { it.region.id == r.id }
+                    PaperChip("Kec. ${r.name}" + when { p == null -> ""; !p.cleared -> " · berkabut"; else -> " · ${p.got}/${p.total}" },
+                        color = if (p?.cleared == true) Green else FogInk, textColor = PaperWhite)
+                }
+                Spacer(Modifier.weight(1f))
+                // Shown at once with a quick pop (a slow fade read as lag), on the right of the kecamatan row.
+                AnimatedVisibility(debugToast != null,
+                    enter = fadeIn(androidx.compose.animation.core.tween(50)) + scaleIn(spring(dampingRatio = .5f, stiffness = 900f), initialScale = .7f),
+                    exit = fadeOut()) {
+                    PaperChip(if (debugToast == true) "Mode debug aktif" else "Mode debug nonaktif", color = Ink, textColor = PaperWhite)
+                }
             }
         }
         if (showSuggestions && selected == null) {
@@ -266,9 +277,8 @@ private fun LandmarkSheet(
                     Text(if (granted) "Menunggu lokasi…" else "Mulai dari lokasimu", fontWeight = FontWeight.Bold, color = Ink)
                     Text(gpsStatus ?: if (debugTools) "Aktifkan lokasi untuk mengukur jarak, atau pakai Teleport (debug)." else "Aktifkan lokasi untuk mengukur jarak ke landmark.",
                         fontSize = 12.sp, lineHeight = 17.sp, color = Ink.copy(alpha = .85f))
-                } else DistanceBar(arrival, l.radiusM, true)
+                } else DistanceBar(arrival, l.radiusM, true, debugTools)
             }
-            Text("Titik perkiraan dari OpenStreetMap · cek kondisi sekitar", fontSize = 11.sp, color = Ink.copy(alpha = .75f))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!granted) PostalAction("Aktifkan lokasi", Modifier.weight(1f), action = askLocation)
                 else OutlinedButton(onClick = onFocus, Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp)) { Text("Lihat di peta") }
@@ -279,7 +289,7 @@ private fun LandmarkSheet(
     }
 }
 
-@Composable private fun DistanceBar(a: ArrivalStatus, radius: Double, hasFix: Boolean) {
+@Composable private fun DistanceBar(a: ArrivalStatus, radius: Double, hasFix: Boolean, debug: Boolean) {
     val d = a.distanceM
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row {
@@ -291,7 +301,7 @@ private fun LandmarkSheet(
         Box(Modifier.fillMaxWidth().height(8.dp).background(Track, RoundedCornerShape(50))) {
             Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(if (d != null && d <= radius) Green else Red, RoundedCornerShape(50)))
         }
-        Text("${a.message} · ${a.count}/2 bacaan", fontSize = 11.sp, color = Ink.copy(alpha = .7f))
+        Text(a.message + if (debug) " · ${a.count}/2 bacaan" else "", fontSize = 11.sp, color = Ink.copy(alpha = .7f))
     }
 }
 
@@ -341,25 +351,15 @@ private fun LandmarkSheet(
 @Composable private fun DebugToggleTarget(on: Boolean, onToggle: () -> Unit, modifier: Modifier) {
     val haptics = LocalHapticFeedback.current
     val toggle by rememberUpdatedState(onToggle)
-    val current by rememberUpdatedState(on)
-    var toast by remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(toast) { if (toast != null) { kotlinx.coroutines.delay(1600); toast = null } }
     Box(modifier.height(48.dp).testTag("debug-toggle").pointerInput(Unit) {
         var taps = 0; var last = 0L
         detectTapGestures { _ ->
             val now = System.currentTimeMillis()
             taps = if (now - last <= 600) taps + 1 else 1
             last = now
-            if (taps == 3) { taps = 0; haptics.performHapticFeedback(HapticFeedbackType.LongPress); toast = !current; toggle() }
+            if (taps == 3) { taps = 0; haptics.performHapticFeedback(HapticFeedbackType.LongPress); toggle() }
         }
-    }, contentAlignment = Alignment.Center) {
-        // Shown at once with a quick pop (a slow fade read as lag), below the top row so the gap doesn't clip the text.
-        AnimatedVisibility(toast != null, Modifier.wrapContentWidth(unbounded = true).offset(y = 92.dp),
-            enter = fadeIn(androidx.compose.animation.core.tween(50)) + scaleIn(spring(dampingRatio = .5f, stiffness = 900f), initialScale = .7f),
-            exit = fadeOut()) {
-            PaperChip(if (toast == true) "Mode debug aktif" else "Mode debug nonaktif", color = Ink, textColor = PaperWhite)
-        }
-    }
+    })
 }
 
 /** The capture counter: a new number slides up into place; reduce-motion swaps it instantly. */
