@@ -44,7 +44,7 @@ import id.tilas.demo.*
 @Composable fun PostalAction(text: String, modifier: Modifier = Modifier.fillMaxWidth(), enabled: Boolean = true, color: Color = Red, action: () -> Unit) {
     val shape = RoundedCornerShape(10.dp)
     val interaction = remember { MutableInteractionSource() }
-    Button(onClick = action, enabled = enabled, interactionSource = interaction,
+    Button(onClick = { Sfx.play(Sfx.Cue.TAP); action() }, enabled = enabled, interactionSource = interaction,
         modifier = modifier.heightIn(min = 54.dp).paperPress(interaction, enabled).paperShadow(shape, 2.dp), shape = shape,
         colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = if (color == Gold) Ink else Color.White),
         border = androidx.compose.foundation.BorderStroke(1.5.dp, Ink), contentPadding = PaddingValues(14.dp)) {

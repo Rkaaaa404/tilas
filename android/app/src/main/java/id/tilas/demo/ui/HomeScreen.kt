@@ -52,6 +52,7 @@ fun HomeScreen(
     camera: CameraRequest?, onCamera: (CameraRequest) -> Unit, onSelect: (String?) -> Unit, onFix: (PositionFix) -> Unit,
     onTeleport: () -> Unit, onContinue: (String) -> Unit, onOpenCard: (String) -> Unit, onAlbum: () -> Unit,
     showSuggestions: Boolean = true, debugTools: Boolean = false, onToggleDebugTools: () -> Unit = {}, onSettings: () -> Unit = {},
+    onClearFog: (String) -> Unit = {},
 ) {
     val position by positionFlow.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -70,21 +71,76 @@ fun HomeScreen(
     var gpsStatus by remember { mutableStateOf<String?>(null) }
     ObservePosition(permissionVersion, onStatus = { gpsStatus = it }, onFix = onFix)
 
-    val fogged = remember(state.progress) { state.progress.filter { it.fogged }.map { it.region.id }.toSet() }
-    val total = content.catalog.landmarks.size
-    // A kecamatan that just left the fog is revealed on the map once the map is visible again (after the capture).
-    var lastFogged by remember { mutableStateOf(fogged) }
-    var reveal by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(fogged) { (lastFogged - fogged).firstOrNull()?.let { reveal = it }; lastFogged = fogged }
-    var opened by remember { mutableStateOf<RegionProgress?>(null) }
+    val target = if (showSuggestions && selected == null) state.progress.firstOrNull { it.awaitingBlow } else null
+    val targetId = target?.region?.id
+    LaunchedEffect(targetId) { target?.let { onCamera(CameraRequest(it.region.center, 14.2)) } }
+
+    val hasMicHardware = remember(context) { context.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE) }
+    var micGranted by remember { mutableStateOf(hasMicPermission(context)) }
+    var micRequested by remember { mutableStateOf(false) }
+    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        micGranted = ok || hasMicPermission(context)
+    }
+    LaunchedEffect(target != null) {
+        if (target != null && hasMicHardware && !micGranted && !micRequested) {
+            micRequested = true
+            micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+    val micActive = hasMicHardware && micGranted
+
     val haptics = LocalHapticFeedback.current
-    LaunchedEffect(opened) { if (opened != null) { haptics.performHapticFeedback(HapticFeedbackType.Confirm); kotlinx.coroutines.delay(2600); opened = null } }
+    var opened by remember { mutableStateOf<RegionProgress?>(null) }
+    LaunchedEffect(opened) {
+        if (opened != null) {
+            Sfx.play(Sfx.Cue.FOG_WHOOSH)
+            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            kotlinx.coroutines.delay(250)
+            Sfx.play(Sfx.Cue.FOG_CHIME)
+            kotlinx.coroutines.delay(2350)
+            opened = null
+        }
+    }
+
+    val detector = remember(targetId) { BlowDetector() }
+    var liftProgress by remember(targetId) { mutableFloatStateOf(0f) }
+    var blowLevel by remember(targetId) { mutableFloatStateOf(0f) }
+    var lastTickStep by remember(targetId) { mutableIntStateOf(0) }
+    var completedId by remember(targetId) { mutableStateOf<String?>(null) }
+    fun syncBlow() {
+        val t = target ?: return
+        val p = detector.progress
+        liftProgress = p
+        blowLevel = detector.level
+        val step = (p * 10f).toInt()
+        if (step > lastTickStep && !detector.done) {
+            lastTickStep = step
+            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+        } else if (step < lastTickStep) {
+            lastTickStep = step
+        }
+        if (detector.done && completedId != t.region.id) {
+            completedId = t.region.id
+            onClearFog(t.region.id)
+            opened = t.copy(cleared = true)
+        }
+    }
+    ObserveBlow(enabled = target != null && micActive && completedId != targetId) { db ->
+        detector.sample(db)
+        syncBlow()
+    }
+
+    val fogged = remember(state.progress, targetId) {
+        state.progress.filter { it.fogged || it.awaitingBlow }.map { it.region.id }.toSet() - setOfNotNull(targetId)
+    }
+    val total = content.catalog.landmarks.size
+    val animationsOn by AppSettings.animations.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxSize().background(Cream)) {
         DioramaMap(content, fogged, state.capturedIds, selected, position, camera, onSelect, { region = it }, Modifier.fillMaxSize(),
-            reveal = reveal, playReveal = showSuggestions, onRevealDone = {
-                opened = state.progress.firstOrNull { it.region.id == reveal }
-                reveal = null
-            })
+            lift = targetId, liftProgress = liftProgress)
+        if (target != null && animationsOn && motionOn()) {
+            WindOverlay(blowLevel, liftProgress, Modifier.fillMaxSize())
+        }
         // Cream vignette so the diorama reads as a paper sheet and the chips stay legible.
         Box(Modifier.fillMaxWidth().height(96.dp).background(Brush.verticalGradient(listOf(Cream.copy(alpha = .85f), Cream.copy(alpha = 0f)))))
         Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -110,14 +166,26 @@ fun HomeScreen(
             }
             if (opened == null) region?.let { r ->
                 val p = state.progress.firstOrNull { it.region.id == r.id }
-                PaperChip("Kec. ${r.name}" + when { p == null -> ""; p.fogged -> " · berkabut"; else -> " · ${p.got}/${p.total}" },
-                    color = if (p?.fogged == false) Green else FogInk, textColor = PaperWhite)
+                PaperChip("Kec. ${r.name}" + when { p == null -> ""; !p.cleared -> " · berkabut"; else -> " · ${p.got}/${p.total}" },
+                    color = if (p?.cleared == true) Green else FogInk, textColor = PaperWhite)
             }
         }
-        if (showSuggestions && selected == null) ExploreTray(content.catalog.landmarks, state.capturedIds, position,
-            Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start=16.dp, end=16.dp, bottom=96.dp)) { id ->
-            onSelect(id)
-            onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM))
+        if (showSuggestions && selected == null) {
+            if (target != null) {
+                BlowPrompt(
+                    region = target.region,
+                    progress = liftProgress,
+                    micState = if (micActive) MicState.ACTIVE else MicState.INACTIVE,
+                    onGust = { detector.gust(); syncBlow() },
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
+                )
+            } else {
+                ExploreTray(content.catalog.landmarks, state.capturedIds, position,
+                    Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start=16.dp, end=16.dp, bottom=96.dp)) { id ->
+                    onSelect(id)
+                    onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM))
+                }
+            }
         }
         // Bottom bar: Pusatkan (the map is home) · Album (kecamatan list and the #01–#44 grid).
         Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp),

@@ -8,22 +8,25 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Player settings (Pengaturan): sound, animation, haptics, and whether the how-to-play guide was seen.
+ * Player settings (Pengaturan): music, sound effects, animation, haptics, and whether the how-to-play guide was seen.
  * Process-wide so non-Compose code (shake buzz, MapView haptics) can read it; [init] is idempotent.
  */
 object AppSettings {
     const val PREFS = "tilas-presentation"
-    private const val SOUND = "delivery-sound"
+    private const val MUSIC = "delivery-sound"
+    private const val EFFECTS = "effects"
     private const val ANIMATIONS = "animations"
     private const val HAPTICS = "haptics"
     private const val GUIDE_SEEN = "guide-seen"
 
     private var prefs: SharedPreferences? = null
-    private val _sound = MutableStateFlow(true)
+    private val _music = MutableStateFlow(true)
+    private val _effects = MutableStateFlow(true)
     private val _animations = MutableStateFlow(true)
     private val _haptics = MutableStateFlow(true)
     private val _guideSeen = MutableStateFlow(false)
-    val sound: StateFlow<Boolean> = _sound.asStateFlow()
+    val music: StateFlow<Boolean> = _music.asStateFlow()
+    val effects: StateFlow<Boolean> = _effects.asStateFlow()
     val animations: StateFlow<Boolean> = _animations.asStateFlow()
     val haptics: StateFlow<Boolean> = _haptics.asStateFlow()
     val guideSeen: StateFlow<Boolean> = _guideSeen.asStateFlow()
@@ -31,14 +34,17 @@ object AppSettings {
     @Synchronized fun init(context: Context) {
         if (prefs != null) return
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        _sound.value = p.getBoolean(SOUND, true)
+        val musicOn = p.getBoolean(MUSIC, true)
+        _music.value = musicOn
+        _effects.value = p.getBoolean(EFFECTS, musicOn)
         _animations.value = p.getBoolean(ANIMATIONS, true)
         _haptics.value = p.getBoolean(HAPTICS, true)
         _guideSeen.value = p.getBoolean(GUIDE_SEEN, false)
         prefs = p
     }
 
-    fun setSound(on: Boolean) = put(_sound, SOUND, on)
+    fun setMusic(on: Boolean) = put(_music, MUSIC, on)
+    fun setEffects(on: Boolean) = put(_effects, EFFECTS, on)
     fun setAnimations(on: Boolean) = put(_animations, ANIMATIONS, on)
     fun setHaptics(on: Boolean) = put(_haptics, HAPTICS, on)
     fun setGuideSeen(seen: Boolean) = put(_guideSeen, GUIDE_SEEN, seen)

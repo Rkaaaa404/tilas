@@ -32,16 +32,16 @@ class LetterDeliveryTest {
         val prefs = context.getSharedPreferences(AppSettings.PREFS, 0)
         AppSettings.init(context)
         try {
-            // Sound now lives in Pengaturan; the letter scene only reads it.
-            AppSettings.setSound(false)
+            // Music now lives in Pengaturan; the letter scene only reads it.
+            AppSettings.setMusic(false)
             ui.setContent { LetterDelivery("penjaga-tugu", "Tugu Pahlawan", {}, animate = false) }
-            AppSettings.setSound(true)
+            AppSettings.setMusic(true)
             ui.waitForIdle()
             assertTrue(prefs.getBoolean("delivery-sound", false))
             val player = MediaPlayer.create(context, R.raw.letter_delivery)
             try { assertTrue(player.duration in 4190..4210) } finally { player.release() }
             val audio = DeliveryAudio(context)
             audio.pause(); audio.release(); audio.release(); audio.pause()
-        } finally { AppSettings.setSound(true) }
+        } finally { AppSettings.setMusic(true) }
     }
 }

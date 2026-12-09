@@ -102,6 +102,7 @@ fun DiceStage(shakes: Int, roll: Int?, onLanded: () -> Unit, modifier: Modifier 
             face = roll
             launch { tilt.animateTo((tilt.value / 360f).toInt() * 360f + 360f, spring(dampingRatio = .5f, stiffness = 200f)); tilt.snapTo(0f) }
             shakeBuzz(context, 0)
+            Sfx.play(Sfx.Cue.STAMP_THUD)
             landed = true
             if (animate) burst.animateTo(1f, spring(dampingRatio = .4f, stiffness = 220f)) else burst.snapTo(1f)
         }

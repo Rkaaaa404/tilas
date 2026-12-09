@@ -42,6 +42,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.round
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -138,15 +139,33 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, capturedIds: Set
     }
 }
 
+private val REVEAL_GLITTER = List(18) { i ->
+    Triple(Offset(((i * 53 + 17) % 89) / 89f, ((i * 37 + 29) % 83) / 83f), (6f + (i % 5) * 1.8f) to (i * 1.1f), i % 2 == 0)
+}
+
 @Composable private fun Reveal(content: DemoContent, captured: CapturedCard, l: Landmark, onSlam: () -> Unit) {
+    val tier = cardTier(captured.card.stampVariant)
+    val animate = remember { motionOn() }
     val spin = rememberInfiniteTransition(label = "rays").animateFloat(0f, 360f, infiniteRepeatable(tween(14000, easing = LinearEasing)), label = "r")
     val card = remember { Animatable(0.3f) }
     val stamp = remember { Animatable(3.2f) }
     val fall = rememberInfiniteTransition(label = "confetti").animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "c")
     val confetti = remember { List(26) { Triple(Random.nextFloat(), Random.nextFloat(), Random.nextInt(4)) } }
+    var slamElapsedMs by remember { mutableLongStateOf(-1L) }
     LaunchedEffect(Unit) {
+        Sfx.play(Sfx.Cue.CARD_REVEAL, if (tier == 2) 1.1f else 1f)
         launch { card.animateTo(1f, spring(dampingRatio = .55f, stiffness = 260f)) }
-        delay(900); stamp.animateTo(1f, tween(260, easing = FastOutLinearInEasing)); onSlam()
+        delay(900); stamp.animateTo(1f, tween(260, easing = FastOutLinearInEasing)); Sfx.play(Sfx.Cue.CARD_SLAM); onSlam()
+        if (animate) {
+            val totalMs = 1600L + RevealJuice.glitterMs(tier)
+            val startNanos = withFrameNanos { it }
+            slamElapsedMs = 0L
+            while (true) {
+                val ms = (withFrameNanos { it } - startNanos) / 1_000_000L
+                slamElapsedMs = ms
+                if (ms >= totalMs) break
+            }
+        }
     }
     Box(Modifier.fillMaxSize().background(Ink)) {
         Canvas(Modifier.fillMaxSize()) {
@@ -163,20 +182,74 @@ fun CaptureScreen(content: DemoContent, captured: CapturedCard, capturedIds: Set
                 drawRect(listOf(Red, Gold, AirBlue, Cream)[col], Offset(px, py), Size(10f, 16f))
             }
         }
-        Column(Modifier.fillMaxSize().statusBarsPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().graphicsLayer {
+            if (animate) {
+                val (sx, sy) = RevealJuice.shake(slamElapsedMs)
+                translationX = sx.dp.toPx()
+                translationY = sy.dp.toPx()
+            }
+        }.statusBarsPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(36.dp))
             Text("LANDMARK TERTANGKAP", color = Gold, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 3.sp)
             Text(l.name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Cream, textAlign = TextAlign.Center, lineHeight = 36.sp)
             Text("Kec. ${content.regions[l.kecamatanId]!!.name}", color = Cream.copy(alpha = .75f), fontSize = 14.sp)
             Spacer(Modifier.height(28.dp))
             Box(Modifier.fillMaxWidth().graphicsLayer { scaleX = card.value; scaleY = card.value; rotationZ = (1 - card.value) * -14f }) {
-                CardFace(content, captured, l, back = false)
+                Box {
+                    CardFace(content, captured, l, back = false)
+                    if (animate) {
+                        Canvas(Modifier.matchParentSize().clip(RoundedCornerShape(10.dp))) {
+                            val ms = slamElapsedMs
+                            if (ms < 0L) return@Canvas
+                            val sweepTotalMs = RevealJuice.sweeps(tier) * RevealJuice.SWEEP_MS
+                            if (ms < sweepTotalMs) {
+                                val p = (ms % RevealJuice.SWEEP_MS) / RevealJuice.SWEEP_MS.toFloat()
+                                val cx = RevealJuice.sweepX(p) * size.width
+                                val cy = size.height * .5f
+                                val half = size.width * .11f
+                                val rad = Math.toRadians(20.0)
+                                val nx = cos(rad).toFloat() * half
+                                val ny = sin(rad).toFloat() * half
+                                drawRect(Brush.linearGradient(
+                                    listOf(Color.Transparent, Color.White.copy(alpha = .45f), Color.Transparent),
+                                    Offset(cx - nx, cy - ny),
+                                    Offset(cx + nx, cy + ny)
+                                ))
+                            }
+                            val glitterTotalMs = RevealJuice.glitterMs(tier).toLong()
+                            if (glitterTotalMs > 0L && ms < glitterTotalMs) {
+                                val t = ms / 1000f
+                                val dot = 3.dp.toPx()
+                                REVEAL_GLITTER.forEach { (pos, timing, gold) ->
+                                    val a = abs(sin(t * timing.first + timing.second))
+                                    drawRect((if (gold) Gold else Color.White).copy(alpha = a), Offset(pos.x * size.width, pos.y * size.height), Size(dot, dot))
+                                }
+                            }
+                        }
+                    }
+                }
+                if (animate) {
+                    Canvas(Modifier.matchParentSize()) {
+                        val ms = slamElapsedMs
+                        if (ms !in 0L until RevealJuice.DUST_MS) return@Canvas
+                        val p = ms / RevealJuice.DUST_MS.toFloat()
+                        val originX = size.width - 33.dp.toPx()
+                        val originY = 21.dp.toPx()
+                        val sq = 6.dp.toPx()
+                        for (i in 0 until RevealJuice.DUST_COUNT) {
+                            val (dx, dy, a) = RevealJuice.dust(i, p)
+                            val sx = round(dx / 2f) * 2f
+                            val sy = round(dy / 2f) * 2f
+                            drawRect(Cream.copy(alpha = a), Offset(originX + sx.dp.toPx() - sq / 2f, originY + sy.dp.toPx() - sq / 2f), Size(sq, sq))
+                        }
+                    }
+                }
                 Box(Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-18).dp).graphicsLayer { scaleX = stamp.value; scaleY = stamp.value; alpha = if (stamp.value > 3f) 0f else 1f }) {
                     PostalStampBadge(content, captured.card, l)
                 }
             }
             Spacer(Modifier.height(22.dp))
-            Text("★ Kartu ${Progress.stampTier(captured.card.stampVariant)}" + listOf("", " · kilau", " · holo")[cardTier(captured.card.stampVariant)],
+            Text("★ Kartu ${Progress.stampTier(captured.card.stampVariant)}" + listOf("", " · kilau", " · holo")[tier],
                 Modifier.background(Gold, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 8.dp), fontWeight = FontWeight.Bold, color = Ink)
             Spacer(Modifier.weight(1f))
             Text("Ketuk untuk melihat kartu", color = Cream.copy(alpha = .6f), fontSize = 12.sp)
@@ -249,7 +322,7 @@ fun CardInspector(content: DemoContent, captured: CapturedCard, l: Landmark, mod
             scope.launch { ry.snapTo(ry.value + d.x * .4f) }
         }
     }.pointerInput(Unit) {
-        detectTapGestures(onDoubleTap = { scope.launch { ry.animateTo(CardPose.settle(ry.value) + 180f, spring(dampingRatio = .7f, stiffness = 180f)) } })
+        detectTapGestures(onDoubleTap = { Sfx.play(Sfx.Cue.ALBUM_FLIP); scope.launch { ry.animateTo(CardPose.settle(ry.value) + 180f, spring(dampingRatio = .7f, stiffness = 180f)) } })
     }, contentAlignment = Alignment.Center) {
         val x = rx.value; val y = ry.value + wobble
         CardShadow(x, y, Modifier.matchParentSize())

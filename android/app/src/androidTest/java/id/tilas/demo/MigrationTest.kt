@@ -66,4 +66,21 @@ class MigrationTest {
             db.query("SELECT note FROM cards").use { c -> assertTrue(c.moveToFirst()); assertEquals("catatan", c.getString(0)) }
         }
     }
+
+    @Test fun v5CardBecomesFogClearedAndNewCardsStartFogged() {
+        helper.createDatabase("migration-test-6", 5).use { db ->
+            db.execSQL("INSERT INTO encounters (id, mode, placeId, chapterId, phase, path, evidenceKind, roll, rollOrigin, resolvedAt, diceBonus, evidenceLat, evidenceLon, evidenceAccuracyM) VALUES ('e1','demo','tugu-pahlawan','suara-tertinggal','CARD','pilar','sketch',6,'local',1,0,-7.245,112.737,8.0)")
+            db.execSQL("INSERT INTO cards (id, encounterId, mode, chapterId, path, stampVariant, evidenceKind, observation, createdAt, archiveState, note) VALUES ('e1','e1','demo','suara-tertinggal','pilar','Sayap','sketch','obs',1,'NONE','catatan')")
+        }
+        helper.runMigrationsAndValidate("migration-test-6", 6, true, TilasDatabase.MIGRATION_5_6).use { db ->
+            db.query("SELECT fogCleared FROM cards WHERE id = 'e1'").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0))
+            }
+            db.execSQL("INSERT INTO encounters (id, mode, placeId, chapterId, phase, diceBonus) VALUES ('e2','demo','kantor-gubernur','suara-tertinggal','CARD',0)")
+            db.execSQL("INSERT INTO cards (id, encounterId, mode, chapterId, path, stampVariant, evidenceKind, observation, createdAt, archiveState) VALUES ('e2','e2','demo','suara-tertinggal','pilar','Rapi','sketch','obs',2,'NONE')")
+            db.query("SELECT fogCleared FROM cards WHERE id = 'e2'").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0))
+            }
+        }
+    }
 }

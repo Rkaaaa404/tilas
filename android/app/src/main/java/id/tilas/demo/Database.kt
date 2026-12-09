@@ -48,7 +48,9 @@ data class Postcard(
     @ColumnInfo(defaultValue = "NONE") val archiveState: String = ArchiveState.NONE.name,
     /** v4: the player's own note on the back ([CardNote]); null = none. */
     val note: String? = null,
-    val archiveId: String? = null
+    val archiveId: String? = null,
+    /** v6: the player blew this card's kecamatan fog away (Tiup Halimun). */
+    @ColumnInfo(defaultValue = "0") val fogCleared: Boolean = false
 )
 
 enum class ArchiveState { NONE, PENDING, SHARED, DECLINED }
@@ -69,12 +71,14 @@ interface GameDao {
     @Insert suspend fun insert(card: Postcard)
     @Query("UPDATE cards SET imagePath = :path WHERE id = :id") suspend fun setImage(id: String, path: String)
     @Query("UPDATE cards SET note = :note WHERE id = :id") suspend fun setNote(id: String, note: String?)
+    @Query("UPDATE cards SET fogCleared = 1 WHERE mode = 'demo' AND encounterId IN (SELECT id FROM encounters WHERE mode = 'demo' AND placeId IN (:placeIds))")
+    suspend fun clearFog(placeIds: List<String>)
     /** Reset progres: cards first (they reference encounters). */
     @Query("DELETE FROM cards WHERE mode = 'demo'") suspend fun clearCards()
     @Query("DELETE FROM encounters WHERE mode = 'demo'") suspend fun clearEncounters()
 }
 
-@Database(entities = [Encounter::class, Postcard::class], version = 5, exportSchema = true)
+@Database(entities = [Encounter::class, Postcard::class], version = 6, exportSchema = true)
 abstract class TilasDatabase : RoomDatabase() {
     abstract fun game(): GameDao
     companion object {
@@ -113,7 +117,15 @@ abstract class TilasDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE encounters ADD COLUMN evidenceAccuracyM REAL")
             }
         }
+        /** v6 tracks Tiup Halimun fog clearing; existing cards count as cleared so old fog never returns. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE cards ADD COLUMN fogCleared INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE cards SET fogCleared = 1")
+            }
+        }
         fun open(context: Context, name: String = DEMO_NAME): TilasDatabase =
-            Room.databaseBuilder(context.applicationContext, TilasDatabase::class.java, name).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
+            Room.databaseBuilder(context.applicationContext, TilasDatabase::class.java, name)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
     }
 }

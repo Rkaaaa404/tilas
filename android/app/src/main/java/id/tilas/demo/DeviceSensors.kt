@@ -10,6 +10,9 @@ import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
 import android.os.Bundle
 import android.os.Looper
 import androidx.compose.runtime.*
@@ -17,10 +20,22 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.log10
+import kotlin.math.sqrt
 
 fun hasLocationPermission(context: Context) =
     context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
         context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+fun hasMicPermission(context: Context) =
+    context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
 @Composable
 fun ObservePosition(permissionVersion: Int, onStatus: (String) -> Unit, onFix: (PositionFix) -> Unit) {
@@ -88,6 +103,74 @@ fun ObserveShake(enabled: Boolean, onDebug: (String) -> Unit, onShake: () -> Uni
             detector.arm()
             if (!manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)) debug("Sensor tidak dapat diaktifkan • gunakan tombol")
             else debug("Siap • kocok HP, berhenti sejenak, ulangi tiga kali")
+        }
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) { Lifecycle.Event.ON_RESUME -> start(); Lifecycle.Event.ON_PAUSE -> stop(); else -> Unit }
+        }
+        lifecycle.addObserver(observer)
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) start()
+        onDispose { lifecycle.removeObserver(observer); stop() }
+    }
+}
+
+private fun openAudioRecord(context: Context, source: Int, bufBytes: Int): AudioRecord? {
+    if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return null
+    val r = try {
+        AudioRecord(source, 16_000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufBytes)
+    } catch (_: SecurityException) { return null } catch (_: IllegalArgumentException) { return null }
+    if (r.state == AudioRecord.STATE_INITIALIZED) return r
+    r.release()
+    return null
+}
+
+/** Streams 20 ms microphone loudness frames (dBFS); audio is never written to disk or sent over the network. */
+@Composable
+fun ObserveBlow(enabled: Boolean, onFrame: (Float) -> Unit) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val deliver by rememberUpdatedState(onFrame)
+    val scope = rememberCoroutineScope()
+    DisposableEffect(enabled, lifecycle) {
+        var job: Job? = null
+        val active = AtomicReference<AudioRecord?>(null)
+        fun stop() {
+            job?.cancel()
+            active.getAndSet(null)?.let { try { it.stop() } catch (_: IllegalStateException) {} }
+        }
+        fun start() {
+            stop()
+            if (!enabled || !hasMicPermission(context)) return
+            val minBuf = AudioRecord.getMinBufferSize(16_000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            if (minBuf <= 0) return
+            val bufBytes = maxOf(minBuf, 320 * 2 * 4)
+            val prev = job
+            job = scope.launch(Dispatchers.IO) {
+                prev?.cancelAndJoin()
+                val rec = openAudioRecord(context, MediaRecorder.AudioSource.VOICE_RECOGNITION, bufBytes)
+                    ?: openAudioRecord(context, MediaRecorder.AudioSource.MIC, bufBytes) ?: return@launch
+                active.set(rec)
+                try {
+                    if (!isActive) return@launch
+                    rec.startRecording()
+                    val frame = ShortArray(320)
+                    while (isActive) {
+                        val n = rec.read(frame, 0, frame.size)
+                        if (n < 0) break
+                        if (n == 0) continue
+                        var sumSq = 0.0
+                        for (i in 0 until n) { val s = frame[i].toDouble(); sumSq += s * s }
+                        val rms = sqrt(sumSq / n)
+                        val db = if (rms <= 0.0) -90f else (20.0 * log10(rms / 32768.0)).toFloat().coerceIn(-90f, 0f)
+                        withContext(Dispatchers.Main) { if (isActive) deliver(db) }
+                    }
+                } catch (_: SecurityException) {
+                } catch (_: IllegalStateException) {
+                } finally {
+                    active.compareAndSet(rec, null)
+                    try { rec.stop() } catch (_: IllegalStateException) {}
+                    rec.release()
+                }
+            }
         }
         val observer = LifecycleEventObserver { _, event ->
             when (event) { Lifecycle.Event.ON_RESUME -> start(); Lifecycle.Event.ON_PAUSE -> stop(); else -> Unit }

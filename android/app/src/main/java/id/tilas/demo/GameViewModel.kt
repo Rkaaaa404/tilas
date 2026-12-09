@@ -47,7 +47,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         loadedContent = content
         emitAll(combine(repo.encounters, repo.captured) { e, c ->
             GameState(true, e.associateBy { it.placeId }, c,
-                Progress.of(content.regions, content.catalog, c.associate { it.placeId to it.card.stampVariant }))
+                Progress.of(content.regions, content.catalog, c.associate { it.placeId to it.card.stampVariant },
+                    c.filter { it.card.fogCleared }.mapTo(HashSet()) { it.placeId }))
         })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GameState())
 
@@ -161,6 +162,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w("TilasCard", "card image not rendered", e) }
     }
     fun saveNote(cardId: String, raw: String) { viewModelScope.launch { repo().saveNote(cardId, raw) } }
+    /** Not gated by busy: a finished blow must never be dropped. */
+    fun clearFog(regionId: String) {
+        viewModelScope.launch {
+            try { repo().clearFog(regionId) }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { _error.value = "Belum tersimpan. Coba lagi. (${e.javaClass.simpleName})" }
+        }
+    }
     /** Reset progres (Pengaturan): every card and letter is removed, the fog returns, and the guide shows again. */
     fun resetProgress() = action {
         repo().reset()

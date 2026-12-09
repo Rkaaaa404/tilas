@@ -73,7 +73,7 @@ fun Modifier.paperShadow(shape: Shape, elevation: Dp = 3.dp) = this.shadow(eleva
     val interaction = remember { MutableInteractionSource() }
     Box(modifier.size(size).paperPress(interaction).paperShadow(CircleShape, 3.dp).background(color, CircleShape).border(1.5.dp, Ink, CircleShape)
         .clip(CircleShape).clickable(interactionSource = interaction, indication = LocalIndication.current,
-            role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { icon() }
+            role = Role.Button, onClick = { Sfx.play(Sfx.Cue.TAP); onClick() }).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { icon() }
 }
 
 /** Red/blue airmail stripes along an edge. */

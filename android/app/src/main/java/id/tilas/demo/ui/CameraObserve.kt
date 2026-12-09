@@ -93,6 +93,7 @@ private class Shot(val bitmap: Bitmap, val verdict: PhotoVerdict, val file: File
                         Button(
                             onClick = {
                                 working = true; failure = null
+                                Sfx.play(Sfx.Cue.SHUTTER)
                                 capture.takePicture(ContextCompat.getMainExecutor(context), object : ImageCapture.OnImageCapturedCallback() {
                                     override fun onCaptureSuccess(image: ImageProxy) {
                                         val rotation = image.imageInfo.rotationDegrees
@@ -145,6 +146,7 @@ private class Shot(val bitmap: Bitmap, val verdict: PhotoVerdict, val file: File
 
 @Composable private fun ShotResult(shot: Shot, busy: Boolean, retake: () -> Unit, use: () -> Unit) {
     val v = shot.verdict
+    LaunchedEffect(shot) { Sfx.play(if (v.usable) Sfx.Cue.PHOTO_OK else Sfx.Cue.PHOTO_RETAKE) }
     Column(Modifier.fillMaxSize().background(Cream).statusBarsPadding().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Image(shot.bitmap.asImageBitmap(), "Foto jejak yang baru diambil", Modifier.fillMaxWidth().weight(1f).background(Ink, RoundedCornerShape(10.dp)), contentScale = ContentScale.Fit)
         Text(when {

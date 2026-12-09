@@ -24,7 +24,7 @@ class OfflineJourneyTest {
             AppSettings.init(context); AppSettings.setGuideSeen(false)
         }
     }
-    @get:Rule val rules: RuleChain = RuleChain.outerRule(GrantPermissionRule.grant(android.Manifest.permission.CAMERA)).around(cleanDatabase).around(ui)
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(GrantPermissionRule.grant(android.Manifest.permission.CAMERA, android.Manifest.permission.RECORD_AUDIO)).around(cleanDatabase).around(ui)
 
     private fun waitText(text: String, substring: Boolean = false) =
         ui.waitUntil(15000) { ui.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
@@ -140,6 +140,8 @@ class OfflineJourneyTest {
         waitText("Putar kartu")
         snapshot("08-capture-inspect")
         click("Lanjut jelajah")
+        waitText("Kibas kabut")
+        repeat(4) { click("Kibas kabut") }
         ui.waitUntil(15000) { exists(hasTestTag("explore-tray")) }
         ui.activityRule.scenario.recreate()
         waitText("1/${DemoContent.load(ApplicationProvider.getApplicationContext()).catalog.landmarks.size} landmark", substring = true)
