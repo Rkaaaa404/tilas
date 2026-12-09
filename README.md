@@ -29,6 +29,8 @@ Satu perjalanan membawa pulang satu kartu pos lewat enam langkah singkat:
 5. Di tahap **Tera Cap**, kocok HP tiga kali (atau ketuk tombolnya) untuk melempar dadu enam sisi: 1–2 **Perunggu**, 3–4 **Perak**, dan 5–6 **Emas**.
 6. Landmark tertangkap sebagai **Kartu Pos** dua sisi (foto di depan, cerita dan catatanmu di belakang) lalu tersimpan ke **Album**.
 
+Setelah kartu pertama di sebuah kecamatan, **tiup mikrofon** untuk mengusir Halimun dari kecamatan itu (atau ketuk **Kibas kabut** 4 kali). HP hanya membaca kerasnya suara; tidak ada yang direkam.
+
 <p align="center">
   <img src="docs/readme/stamps.png" alt="Enam cap pos Tilas dalam tiga tier: Perunggu, Perak, dan Emas" width="100%">
 </p>
@@ -58,17 +60,17 @@ Beberapa aturan menjaga permainan tetap adil, aman, dan bisa dimainkan di HP apa
 - **Dadu adil.** Undian 1–6 tidak bisa dipengaruhi pemain; cek foto dan kekuatan kocokan tidak pernah mengubah hasilnya.
 - **Tanpa rahasia di APK.** Kunci Gemini hanya ada di Cloudflare Worker (`worker/`). AI hanya menulis teks, tidak pernah menyentuh dadu atau kartu.
 - **Foto tetap privat.** Foto dikodekan ulang tanpa EXIF dan hanya tinggal di HP.
-- **Sensor bermakna, selalu ada cadangan.** GPS, kamera, dan akselerometer mengubah status permainan; cadangannya mode 2D dan tombol ketuk (sketsa hanya di mode debug).
-- **Teruji.** Logika murni (`GameRules`, `PhotoCheck`, `ArrivalGate`, `EvidenceGate`, `ShakeDetector`) punya unit test; sensor, kamera, dan AR diuji di HP fisik.
+- **Empat sensor bermakna, selalu ada cadangan.** GPS, kamera, akselerometer, dan mikrofon mengubah status permainan; cadangannya mode 2D, tombol ketuk, dan Kibas kabut (sketsa hanya di mode debug).
+- **Teruji.** Logika murni (`GameRules`, `PhotoCheck`, `ArrivalGate`, `EvidenceGate`, `ShakeDetector`, `BlowDetector`) punya unit test; sensor, kamera, dan AR diuji di HP fisik.
 
 | Lapisan | Teknologi |
 |---|---|
 | UI | Kotlin, Jetpack Compose, Material 3, Fraunces |
 | Peta | MapLibre Android 13.7.1, tile OpenFreeMap, GeoJSON 31 kecamatan OpenStreetMap |
-| Data lokal | Room 2.7.2 (skema v5) di `tilas-demo.db` |
+| Data lokal | Room 2.7.2 (skema v6) di `tilas-demo.db` |
 | Kamera & cek foto | CameraX 1.4.2, `PhotoCheck` (pencahayaan + buram, tanpa library) |
 | AR | ARCore lewat SceneView 2.3.3, fallback 2D |
-| Sensor | `LocationManager` GPS + jaringan (`ArrivalGate`, `EvidenceGate`), akselerometer (`ShakeDetector`) |
+| Sensor | `LocationManager` GPS + jaringan (`ArrivalGate`, `EvidenceGate`), akselerometer (`ShakeDetector`), mikrofon (`BlowDetector`, hanya kerasnya suara) |
 | AI | Gemini + Grounding with Google Search lewat Cloudflare Worker (TypeScript, Wrangler) |
 | Backend | FastAPI (Demo) dengan tes kontrak |
 | Target | Android 8.0 (API 26) sampai API 36 |
