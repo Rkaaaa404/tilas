@@ -19,16 +19,23 @@ import java.io.File
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
+data class ViewResult(val placeId: String, val sector: Int, val newSide: Boolean, val count: Int, val full: Boolean)
+
 data class GameState(
     val loaded: Boolean = false,
     val encounters: Map<String, Encounter> = emptyMap(),
     val captured: List<CapturedCard> = emptyList(),
-    val progress: List<RegionProgress> = emptyList()
+    val progress: List<RegionProgress> = emptyList(),
+    val views: List<SurveyView> = emptyList(),
 ) {
     // Stored once per state: these are read many times per frame.
     val capturedIds: Set<String> = captured.mapTo(HashSet()) { it.placeId }
     private val byPlace = captured.associateBy { it.placeId }
+    private val sectorsByPlace: Map<String, Set<Int>> = views.groupBy({ it.placeId }, { it.sector }).mapValues { it.value.toSet() }
+    val fullCircleIds: Set<String> = sectorsByPlace.filterValues { it.size == ViewSector.COUNT }.keys
+    val sidesTotal: Int = sectorsByPlace.values.sumOf { it.size }
     fun cardFor(placeId: String) = byPlace[placeId]
+    fun sectorsFor(placeId: String): Set<Int> = sectorsByPlace[placeId].orEmpty()
 }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
@@ -45,10 +52,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     val state = flow {
         val (content, repo) = setup.await()
         loadedContent = content
-        emitAll(combine(repo.encounters, repo.captured) { e, c ->
+        emitAll(combine(repo.encounters, repo.captured, repo.views) { e, c, v ->
             GameState(true, e.associateBy { it.placeId }, c,
                 Progress.of(content.regions, content.catalog, c.associate { it.placeId to it.card.stampVariant },
-                    c.filter { it.card.fogCleared }.mapTo(HashSet()) { it.placeId }))
+                    c.filter { it.card.fogCleared }.mapTo(HashSet()) { it.placeId }), v)
         })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GameState())
 
@@ -72,6 +79,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     val busy = _busy.asStateFlow()
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
+    private val _viewResult = MutableStateFlow<ViewResult?>(null)
+    val viewResult = _viewResult.asStateFlow()
+    fun clearViewResult() { _viewResult.value = null }
 
     /** Real GPS never accepts mock providers; the debug teleport uses its own gate that does. */
     private var gate: ArrivalGate? = null
@@ -147,7 +157,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun choose(path: String) = action { repo().choose(requireNotNull(_selected.value), path) }
     fun sketch() = atPlace { fix -> repo().useSketch(requireNotNull(_selected.value), fix) }
     fun roll() = action { repo().roll(requireNotNull(_selected.value)) }
-    fun usePhoto(verdict: PhotoVerdict, file: File) = atPlace { fix -> repo().usePhoto(requireNotNull(_selected.value), verdict, file.path, fix) }
+    fun usePhoto(verdict: PhotoVerdict, file: File, view: NewView? = null) = atPlace { fix -> repo().usePhoto(requireNotNull(_selected.value), verdict, file.path, fix, view) }
+    fun addView(view: NewView, fix: PositionFix?) = action {
+        val id = requireNotNull(_selected.value)
+        val before = state.value.sectorsFor(id)
+        repo().addView(id, view, fix)
+        val count = (before + view.sector).size
+        _viewResult.value = ViewResult(
+            placeId = id,
+            sector = view.sector,
+            newSide = view.sector !in before,
+            count = count,
+            full = count == ViewSector.COUNT && before.size < ViewSector.COUNT,
+        )
+    }
     fun resolve() = action {
         val id = requireNotNull(_selected.value)
         val repo = repo()
@@ -175,6 +198,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         repo().reset()
         withContext(Dispatchers.IO) { EvidenceFiles.clearAll(getApplication()) }
         _selected.value = null
+        _viewResult.value = null
         AppSettings.setGuideSeen(false)
     }
     fun clearError() { _error.value = null }

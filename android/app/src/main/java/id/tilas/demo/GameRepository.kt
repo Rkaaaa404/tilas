@@ -10,6 +10,7 @@ class GameRepository(private val db: TilasDatabase, val content: DemoContent, pr
     private val dao = db.game()
     val encounters = dao.observeEncounters()
     val captured = dao.observeCaptured()
+    val views = dao.observeViews()
 
     suspend fun encounter(placeId: String) = requireNotNull(dao.encounter(placeId)) { "Belum ada surat untuk $placeId" }
 
@@ -43,13 +44,27 @@ class GameRepository(private val db: TilasDatabase, val content: DemoContent, pr
     }
 
     /** Camera evidence: only a clear photo (PhotoVerdict.usable) is accepted. It never changes the dice. */
-    suspend fun usePhoto(placeId: String, verdict: PhotoVerdict, photoPath: String, at: PositionFix? = null) = db.withTransaction {
+    suspend fun usePhoto(
+        placeId: String,
+        verdict: PhotoVerdict,
+        photoPath: String,
+        at: PositionFix? = null,
+        view: NewView? = null,
+    ) = db.withTransaction {
         val e = encounter(placeId)
         if (e.phase == Phase.STAMP.name) return@withTransaction
         GameRules.requirePhase(e.phase, Phase.OBSERVE)
         require(verdict.usable) { "Foto ditolak tidak bisa dipakai" }
         content.chapter(e.chapterId).prompt(requireNotNull(e.path))
         dao.update(e.copy(evidenceKind = "photo", photoPath = photoPath, phase = Phase.STAMP.name).at(at))
+        if (view != null) dao.insert(surveyView(placeId, view, at))
+    }
+
+    /** Records an extra Sudut Pandang viewpoint photo for an already-captured landmark. */
+    suspend fun addView(placeId: String, view: NewView, at: PositionFix? = null): SurveyView = db.withTransaction {
+        val enc = dao.encounter(placeId)
+        check(enc != null && dao.card(enc.id) != null) { "Landmark belum tertangkap" }
+        surveyView(placeId, view, at).also { dao.insert(it) }
     }
 
     suspend fun roll(placeId: String): Int = db.withTransaction {
@@ -78,8 +93,32 @@ class GameRepository(private val db: TilasDatabase, val content: DemoContent, pr
     /** The card image is rendered after resolve and attached; the card itself never depends on it. */
     suspend fun attachImage(cardId: String, imagePath: String) = dao.setImage(cardId, imagePath)
 
-    /** Reset progres: every Demo card and encounter is removed; the caller deletes the files. */
-    suspend fun reset() = db.withTransaction { dao.clearCards(); dao.clearEncounters() }
+    /** Reset progres: every Demo view, card and encounter is removed; the caller deletes the files. */
+    suspend fun reset() = db.withTransaction { dao.clearViews(); dao.clearCards(); dao.clearEncounters() }
+
+    private fun surveyView(placeId: String, view: NewView, fix: PositionFix?): SurveyView {
+        require(view.sector in 0 until ViewSector.COUNT) { "Sektor sudut pandang tidak valid: ${view.sector}" }
+        return SurveyView(
+            id = UUID.randomUUID().toString(),
+            placeId = placeId,
+            sector = view.sector,
+            photoPath = view.photoPath,
+            lat = fix?.point?.lat,
+            lon = fix?.point?.lon,
+            accuracyM = fix?.accuracyM,
+            azimuthDeg = view.pose?.azimuthDeg,
+            pitchDeg = view.pose?.pitchDeg,
+            rollDeg = view.pose?.rollDeg,
+            headingAccuracy = view.pose?.accuracy,
+            headingSource = view.pose?.source ?: "none",
+            focalLengthMm = view.lens?.focalLengthMm,
+            sensorWidthMm = view.lens?.sensorWidthMm,
+            sensorHeightMm = view.lens?.sensorHeightMm,
+            imageW = view.imageW,
+            imageH = view.imageH,
+            takenAt = System.currentTimeMillis(),
+        )
+    }
 
     private fun Encounter.at(fix: PositionFix?) = if (fix == null) this
         else copy(evidenceLat = fix.point.lat, evidenceLon = fix.point.lon, evidenceAccuracyM = fix.accuracyM)

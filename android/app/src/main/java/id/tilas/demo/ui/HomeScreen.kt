@@ -52,7 +52,7 @@ fun HomeScreen(
     camera: CameraRequest?, onCamera: (CameraRequest) -> Unit, onSelect: (String?) -> Unit, onFix: (PositionFix) -> Unit,
     onTeleport: () -> Unit, onContinue: (String) -> Unit, onOpenCard: (String) -> Unit, onAlbum: () -> Unit,
     showSuggestions: Boolean = true, debugTools: Boolean = false, onToggleDebugTools: () -> Unit = {}, onSettings: () -> Unit = {},
-    onClearFog: (String) -> Unit = {},
+    onClearFog: (String) -> Unit = {}, onNewView: (String) -> Unit = {},
 ) {
     val position by positionFlow.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -138,7 +138,7 @@ fun HomeScreen(
     val total = content.catalog.landmarks.size
     val animationsOn by AppSettings.animations.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxSize().background(Cream)) {
-        DioramaMap(content, fogged, state.capturedIds, selected, position, camera, onSelect, { region = it }, Modifier.fillMaxSize(),
+        DioramaMap(content, fogged, state.capturedIds, fullCircle = state.fullCircleIds, selected, position, camera, onSelect, { region = it }, Modifier.fillMaxSize(),
             lift = targetId, liftProgress = liftProgress)
         if (target != null && animationsOn && motionOn()) {
             WindOverlay(blowLevel, liftProgress, Modifier.fillMaxSize())
@@ -210,7 +210,7 @@ fun HomeScreen(
         AnimatedVisibility(selected != null, Modifier.align(Alignment.BottomCenter), enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
             val id = selected ?: return@AnimatedVisibility
             LandmarkSheet(content, content.landmark(id), state, position, arrival, gpsStatus, busy, granted, debugTools, ::askLocation,
-                { onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM)) }, onTeleport, { onContinue(id) }, { onOpenCard(id) }, { onSelect(null) })
+                { onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM)) }, onTeleport, { onContinue(id) }, { onOpenCard(id) }, { onNewView(id) }, { onSelect(null) })
         }
     }
     val guideSeen by AppSettings.guideSeen.collectAsStateWithLifecycle()
@@ -226,7 +226,7 @@ fun HomeScreen(
 private fun LandmarkSheet(
     content: DemoContent, l: Landmark, state: GameState, position: PositionFix?, arrival: ArrivalStatus, gpsStatus: String?, busy: Boolean, granted: Boolean,
     debugTools: Boolean,
-    askLocation: () -> Unit, onFocus: () -> Unit, onTeleport: () -> Unit, onContinue: () -> Unit, onOpenCard: () -> Unit, onClose: () -> Unit,
+    askLocation: () -> Unit, onFocus: () -> Unit, onTeleport: () -> Unit, onContinue: () -> Unit, onOpenCard: () -> Unit, onNewView: () -> Unit, onClose: () -> Unit,
 ) {
     val captured = l.id in state.capturedIds
     val phase = state.encounters[l.id]?.phase
@@ -260,9 +260,28 @@ private fun LandmarkSheet(
         if (captured) {
             val card = state.cardFor(l.id)!!.card
             Text("Tertangkap · Kartu ${Progress.stampTier(card.stampVariant)}", fontWeight = FontWeight.Bold, color = Green)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PostalAction("Lihat kartu", Modifier.weight(1f), action = onOpenCard)
-                OutlinedButton(onClick = onClose, Modifier.heightIn(min = 52.dp)) { Text("Tutup") }
+            val sectors = state.sectorsFor(l.id)
+            val n = sectors.size
+            Row(
+                Modifier.fillMaxWidth().background(Vellum.copy(alpha = .55f), RoundedCornerShape(10.dp)).padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MawarAngin(sectors, Modifier.size(56.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Sudut pandang $n/${ViewSector.COUNT}", fontWeight = FontWeight.Bold, color = Ink)
+                    Text(
+                        if (n < ViewSector.COUNT) "Berdiri di sisi lain landmark dan potret ke arahnya." else "Lingkar Penuh ✓",
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        color = if (n < ViewSector.COUNT) Ink.copy(alpha = .85f) else Green,
+                        fontWeight = if (n < ViewSector.COUNT) FontWeight.Normal else FontWeight.SemiBold,
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                PostalAction("Foto sisi baru", Modifier.weight(1f), action = onNewView)
+                OutlinedButton(onClick = onOpenCard, Modifier.heightIn(min = 52.dp)) { Text("Lihat kartu") }
             }
         } else if (phase != null && phase != Phase.MAP.name) {
             Text("Progres tersimpan. Foto hanya bisa diambil di lokasi.", fontSize = 13.sp, color = Green)

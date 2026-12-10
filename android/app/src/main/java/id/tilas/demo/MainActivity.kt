@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
     val debugTools by vm.debugTools.collectAsStateWithLifecycle()
     val evidence by vm.evidence.collectAsStateWithLifecycle()
     val asks by vm.asks.collectAsStateWithLifecycle()
+    val viewResult by vm.viewResult.collectAsStateWithLifecycle()
     val haptics by AppSettings.haptics.collectAsStateWithLifecycle()
     var guide by remember { mutableStateOf(false) }
     var route by rememberSaveable { mutableStateOf("map") }
@@ -57,7 +58,7 @@ class MainActivity : ComponentActivity() {
     var camera by remember { mutableStateOf<CameraRequest?>(null) }
     var shakeDebug by remember { mutableStateOf("Sensor belum aktif") }
     val track = if (guide || route in CALM_ROUTES) "audio/theme_calm.ogg" else "audio/theme_map.ogg"
-    ThemeMusic(track = track, allowed = route != "camera" && route != "envelope")
+    ThemeMusic(track = track, allowed = route != "camera" && route != "view" && route != "envelope")
     val e = selected?.let { state.encounters[it] }
 
     // Phase changes drive the route: arriving opens the envelope scene, choosing a path opens the letter, resolving opens the capture.
@@ -105,7 +106,7 @@ class MainActivity : ComponentActivity() {
             onOpenCard = { id -> albumOpen = id; route = "album" },
             onAlbum = { albumOpen = null; route = "album" }, showSuggestions = route == "map",
             debugTools = debugTools, onToggleDebugTools = vm::toggleDebugTools, onSettings = { route = "settings" },
-            onClearFog = vm::clearFog)
+            onClearFog = vm::clearFog, onNewView = { id -> vm.select(id); route = "view" })
         AnimatedContent(route, transitionSpec = { routeTransition(initialState, targetState) }, label = "route") { r ->
             val id = selected
             // Overlay screens are drawn over the map in this Box, and a background alone lets taps through:
@@ -127,8 +128,40 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
-                r == "camera" && id != null && e?.phase == Phase.OBSERVE.name -> CameraObserve(c.chapter(e.chapterId).prompt(requireNotNull(e.path)), id, busy, debugTools,
-                    onUse = { verdict, file -> vm.usePhoto(verdict, file); route = "letter" }) { route = "letter" }
+                r == "camera" && id != null && e?.phase == Phase.OBSERVE.name -> {
+                    val pos by vm.position.collectAsStateWithLifecycle()
+                    val l = c.landmark(id)
+                    CameraObserve(
+                        instruction = c.chapter(e.chapterId).prompt(requireNotNull(e.path)).instruction,
+                        placeId = id,
+                        landmark = l.point,
+                        radiusM = l.radiusM,
+                        position = pos,
+                        doneSectors = emptySet(),
+                        surveyMode = false,
+                        busy = busy,
+                        debug = debugTools,
+                        onUse = { verdict, file, view, _ -> vm.usePhoto(verdict, requireNotNull(file), view); route = "letter" },
+                        onClose = { route = "letter" },
+                    )
+                }
+                r == "view" && id != null && state.cardFor(id) != null -> {
+                    val pos by vm.position.collectAsStateWithLifecycle()
+                    val l = c.landmark(id)
+                    CameraObserve(
+                        instruction = "Foto landmark dari sisi yang belum tercatat",
+                        placeId = id,
+                        landmark = l.point,
+                        radiusM = l.radiusM,
+                        position = pos,
+                        doneSectors = state.sectorsFor(id),
+                        surveyMode = true,
+                        busy = busy,
+                        debug = debugTools,
+                        onUse = { _, _, view, fix -> if (view != null) vm.addView(view, fix); route = "map" },
+                        onClose = { route = "map" },
+                    )
+                }
                 r == "capture" && id != null && state.cardFor(id) != null -> CaptureScreen(c, state.cardFor(id)!!, state.capturedIds, onNote = { vm.saveNote(state.cardFor(id)!!.card.id, it) },
                     onAlbum = { albumOpen = id; route = "album" },
                     onExplore = { route = "map"; vm.select(null); camera = CameraRequest(c.regions[c.landmark(id).kecamatanId]!!.center, 14.2) })
@@ -145,6 +178,14 @@ class MainActivity : ComponentActivity() {
                 .background(Red, MaterialTheme.shapes.small).clickable { vm.clearError() }.padding(12.dp), color = PaperWhite)
         }
         if (guide) HowToPlay(c) { guide = false }
+        viewResult?.let { res ->
+            ViewResultDialog(
+                result = res,
+                doneSectors = state.sectorsFor(res.placeId) + res.sector,
+                landmarkName = c.landmark(res.placeId).name,
+                onClose = vm::clearViewResult,
+            )
+        }
     }
     }
 }
@@ -162,7 +203,7 @@ private fun routeTransition(from: String, to: String): ContentTransform {
     val enter = tween<androidx.compose.ui.unit.IntOffset>(300, easing = FastOutSlowInEasing)
     val exit = tween<androidx.compose.ui.unit.IntOffset>(240)
     return when {
-        from == "camera" || to == "camera" -> fadeIn(fade) togetherWith fadeOut(fade)
+        from == "camera" || to == "camera" || from == "view" || to == "view" -> fadeIn(fade) togetherWith fadeOut(fade)
         to == "album" -> (slideInHorizontally(enter) { it / 3 } + fadeIn(fade)) togetherWith fadeOut(fade)
         from == "album" -> fadeIn(fade) togetherWith (slideOutHorizontally(exit) { it / 3 } + fadeOut(fade))
         to in PAPER_ROUTES -> (slideInVertically(enter) { it / 4 } + fadeIn(fade)) togetherWith fadeOut(fade)

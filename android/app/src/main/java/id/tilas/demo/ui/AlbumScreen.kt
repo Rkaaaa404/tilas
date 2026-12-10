@@ -69,6 +69,16 @@ fun AlbumScreen(content: DemoContent, state: GameState, open: String?, onOpen: (
         if (c != null) Box(Modifier.fillMaxSize().background(Ink).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { }) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(content.landmark(c.placeId).name, fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Cream)
+                val sectors = state.sectorsFor(c.placeId)
+                val full = c.placeId in state.fullCircleIds
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MawarAngin(sectors, Modifier.size(48.dp))
+                    Text(
+                        if (full) "Lingkar Penuh ✓" else "Sudut pandang ${sectors.size}/${ViewSector.COUNT}",
+                        color = Cream,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
                 Text("Seret untuk memutar · lepas = menetap di sisi terdekat", color = Cream.copy(alpha = .7f), fontSize = 12.sp)
                 CardInspector(content, c, content.landmark(c.placeId), Modifier.weight(1f).paperEntrance(c.card.id))
                 NoteButton(c.card, { onNote(c.card.id, it) })
@@ -85,7 +95,9 @@ fun AlbumScreen(content: DemoContent, state: GameState, open: String?, onOpen: (
             Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("ALBUM", Modifier.weight(1f), fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Red, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(12.dp))
-                Text("Tertangkap: ${state.captured.size}", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ink)
+                Text("Tertangkap: ${state.captured.size}", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.width(10.dp))
+                Text("Sisi: ${state.sidesTotal}/${content.catalog.landmarks.size * ViewSector.COUNT}", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 170.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val rows = state.progress.filter { query == null || it.region.name.contains(query!!, ignoreCase = true) }
@@ -141,7 +153,13 @@ fun albumNumber(content: DemoContent, l: Landmark) = "#%02d".format(content.cata
                 span = { _, it -> GridItemSpan(if (it is DexItem.Heading) maxLineSpan else 1) }) { _, item ->
                 when (item) {
                     is DexItem.Heading -> RegionHeading(item.region)
-                    is DexItem.Entry -> DexCell(item.number, item.landmark, item.landmark.id in state.capturedIds) {
+                    is DexItem.Entry -> DexCell(
+                        item.number,
+                        item.landmark,
+                        item.landmark.id in state.capturedIds,
+                        state.sectorsFor(item.landmark.id),
+                        item.landmark.id in state.fullCircleIds,
+                    ) {
                         if (item.landmark.id in state.capturedIds) onOpen(item.landmark.id) else onLandmark(item.landmark.id)
                     }
                 }
@@ -161,16 +179,18 @@ fun albumNumber(content: DemoContent, l: Landmark) = "#%02d".format(content.cata
     }
 }
 
-@Composable private fun DexCell(number: Int, l: Landmark, captured: Boolean, onClick: () -> Unit) {
+@Composable private fun DexCell(number: Int, l: Landmark, captured: Boolean, sectors: Set<Int>, fullCircle: Boolean, onClick: () -> Unit) {
     val name = l.name.substringBefore(" (")
     val touch = remember(l.id) { MutableInteractionSource() }
     Column(Modifier.paperPress(touch).clickable(interactionSource = touch, indication = LocalIndication.current, role = Role.Button, onClick = onClick).semantics(mergeDescendants = true) {
-            contentDescription = "#%02d $name".format(number); stateDescription = if (captured) "tertangkap" else "belum tertangkap"
+            contentDescription = "#%02d $name".format(number)
+            stateDescription = if (captured) "tertangkap, ${sectors.size} dari ${ViewSector.COUNT} sisi" + if (fullCircle) ", Lingkar Penuh" else "" else "belum tertangkap"
         }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.1f).background(if (captured) PaperWhite else Color(0xFFE9E1CF), RoundedCornerShape(10.dp))
-            .border(1.5.dp, Ink.copy(alpha = if (captured) .8f else .3f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            .border(if (fullCircle) 2.dp else 1.5.dp, if (fullCircle) Gold else Ink.copy(alpha = if (captured) .8f else .3f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
             LandmarkArt(l, Modifier.padding(10.dp).fillMaxSize(), mono = if (captured) null else Stone)
             Text("#%02d".format(number), Modifier.align(Alignment.TopStart).padding(5.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (captured) Red else FogInk)
+            if (captured) MawarAngin(sectors, Modifier.align(Alignment.TopEnd).padding(4.dp).size(20.dp))
         }
         Text(if (captured) name else "???", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
