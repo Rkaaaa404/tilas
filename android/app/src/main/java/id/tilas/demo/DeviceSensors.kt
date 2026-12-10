@@ -3,6 +3,7 @@ package id.tilas.demo
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -28,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.log10
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 fun hasLocationPermission(context: Context) =
@@ -170,6 +172,77 @@ fun ObserveBlow(enabled: Boolean, onFrame: (Float) -> Unit) {
                     try { rec.stop() } catch (_: IllegalStateException) {}
                     rec.release()
                 }
+            }
+        }
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) { Lifecycle.Event.ON_RESUME -> start(); Lifecycle.Event.ON_PAUSE -> stop(); else -> Unit }
+        }
+        lifecycle.addObserver(observer)
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) start()
+        onDispose { lifecycle.removeObserver(observer); stop() }
+    }
+}
+
+data class HeadingReading(
+    val azimuthDeg: Double,
+    val pitchDeg: Double,
+    val rollDeg: Double,
+    val accuracy: Int,
+)
+
+/** Compass heading where the back camera points in portrait, corrected for magnetic declination and smoothed. */
+@Composable
+fun ObserveHeading(enabled: Boolean, at: GeoPoint?, onUnavailable: () -> Unit, onReading: (HeadingReading) -> Unit) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val unavailable by rememberUpdatedState(onUnavailable)
+    val deliver by rememberUpdatedState(onReading)
+    val fieldKey = at?.let { (it.lat * 100.0).roundToInt() to (it.lon * 100.0).roundToInt() }
+    val declination = remember(fieldKey) {
+        at?.let { GeomagneticField(it.lat.toFloat(), it.lon.toFloat(), 0f, System.currentTimeMillis()).declination.toDouble() } ?: 0.0
+    }
+    val currentDeclination by rememberUpdatedState(declination)
+    DisposableEffect(enabled, lifecycle) {
+        val manager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val sensor = manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        val rotation = FloatArray(9)
+        val remapped = FloatArray(9)
+        val orientation = FloatArray(3)
+        var smoothedAzimuth: Double? = null
+        var lastEmitMs = Long.MIN_VALUE
+        val listener = object : SensorEventListener {
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+            override fun onSensorChanged(event: SensorEvent) {
+                SensorManager.getRotationMatrixFromVector(rotation, event.values)
+                // Remap so azimuth tracks the back camera axis when the phone is held upright in portrait.
+                SensorManager.remapCoordinateSystem(rotation, SensorManager.AXIS_X, SensorManager.AXIS_Z, remapped)
+                SensorManager.getOrientation(remapped, orientation)
+                val rawAzimuth = Math.toDegrees(orientation[0].toDouble()) + currentDeclination
+                val azimuth = HeadingCheck.smooth(smoothedAzimuth, rawAzimuth)
+                smoothedAzimuth = azimuth
+                val nowMs = event.timestamp / 1_000_000L
+                if (lastEmitMs != Long.MIN_VALUE && nowMs - lastEmitMs < 100L) return
+                lastEmitMs = nowMs
+                deliver(
+                    HeadingReading(
+                        azimuthDeg = azimuth,
+                        pitchDeg = Math.toDegrees(orientation[1].toDouble()),
+                        rollDeg = Math.toDegrees(orientation[2].toDouble()),
+                        accuracy = event.accuracy,
+                    )
+                )
+            }
+        }
+        fun stop() {
+            manager.unregisterListener(listener)
+            smoothedAzimuth = null
+            lastEmitMs = Long.MIN_VALUE
+        }
+        fun start() {
+            stop()
+            if (!enabled) return
+            if (sensor == null || !manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)) {
+                unavailable()
             }
         }
         val observer = LifecycleEventObserver { _, event ->

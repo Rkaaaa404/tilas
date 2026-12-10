@@ -121,7 +121,7 @@ private fun playerBitmap(context: Context): Bitmap {
  */
 @Composable
 fun DioramaMap(
-    content: DemoContent, fogged: Set<String>, captured: Set<String>, selected: String?, position: PositionFix?,
+    content: DemoContent, fogged: Set<String>, captured: Set<String>, fullCircle: Set<String> = emptySet(), selected: String?, position: PositionFix?,
     camera: CameraRequest?, onSelect: (String?) -> Unit, onCenterRegion: (Region?) -> Unit, modifier: Modifier = Modifier,
     lift: String? = null, liftProgress: Float = 0f,
 ) {
@@ -234,6 +234,11 @@ fun DioramaMap(
                     ready.addSource(GeoJsonSource("selected-pulse", EMPTY))
                     ready.addLayer(CircleLayer("selected-pulse", "selected-pulse").withProperties(circleRadius(0f), circleColor("#A23A35"), circleOpacity(0f),
                         circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP)))
+                    ready.addSource(GeoJsonSource("full-circle", EMPTY))
+                    ready.addLayer(CircleLayer("full-circle-halo", "full-circle").withProperties(
+                        circleRadius(16f), circleColor("#C8963E"), circleOpacity(0.35f),
+                        circleStrokeColor("#C8963E"), circleStrokeWidth(2.5f), circleStrokeOpacity(0.9f),
+                        circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP)))
                     ready.addSource(GeoJsonSource("landmark-points", EMPTY))
                     ready.addLayer(SymbolLayer("landmarks", "landmark-points").withProperties(
                         iconImage(Expression.get("icon")), iconAnchor("bottom"), iconAllowOverlap(true), iconIgnorePlacement(true),
@@ -273,6 +278,13 @@ fun DioramaMap(
         }
         s.getSourceAs<GeoJsonSource>("landmark-points")?.setGeoJson("""{"type":"FeatureCollection","features":[$features]}""")
         s.getSourceAs<GeoJsonSource>("unlock-ring")?.setGeoJson(selected?.let { content.catalog[it] }?.let { ring(it.point, it.radiusM) } ?: EMPTY)
+    }
+    LaunchedEffect(fullCircle, style) {
+        val s = style ?: return@LaunchedEffect
+        val features = content.catalog.landmarks.filter { it.id in fullCircle }.joinToString(",") { l ->
+            """{"type":"Feature","properties":{"id":"${l.id}"},"geometry":{"type":"Point","coordinates":[${l.point.lon},${l.point.lat}]}}"""
+        }
+        s.getSourceAs<GeoJsonSource>("full-circle")?.setGeoJson("""{"type":"FeatureCollection","features":[$features]}""")
     }
     // Selection feedback, all one-shot: the pin pops, the unlock ring fades in, and three pulses ring out, then stop.
     LaunchedEffect(selected, style) {

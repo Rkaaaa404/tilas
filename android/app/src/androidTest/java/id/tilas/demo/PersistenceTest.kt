@@ -146,4 +146,36 @@ class PersistenceTest {
         repo.usePhoto(tugu, PhotoVerdict(emptyList()), "/dev/null")
         assertEquals(3, repo.roll(tugu))
     }
+
+    @Test fun viewsNeedACaptureSurviveReopenAndResetClearsThem() = runBlocking {
+        val sample = NewView(4, "/x.jpg", 2048, 1536, ViewPose(10.0, 0.0, 0.0, 3, "compass"), LensInfo(4.2, 6.4, 4.8))
+        val fix = PositionFix(GeoPoint(-7.2462, 112.7378), 8.0, 1L)
+        try { repo.addView(tugu, sample, fix); fail("Uncaptured landmark must reject views") } catch (_: IllegalStateException) {}
+        capture(tugu, "aksara")
+        val first = repo.addView(tugu, sample, fix)
+        db.close(); reopen()
+        val stored = repo.views.first().single()
+        assertEquals(first.id, stored.id)
+        assertEquals(4, stored.sector)
+        assertEquals("compass", stored.headingSource)
+        assertEquals(10.0, stored.azimuthDeg!!, 0.0)
+        assertEquals(4.2, stored.focalLengthMm!!, 0.0)
+        val noPose = repo.addView(tugu, NewView(1, "/y.jpg", 2048, 1536, pose = null), fix)
+        assertEquals("none", noPose.headingSource)
+        assertEquals(2, repo.views.first().size)
+        try { repo.addView(tugu, NewView(8, "/bad.jpg", 2048, 1536), fix); fail("Sector 8 must be rejected") } catch (_: IllegalArgumentException) {}
+        repo.reset()
+        assertTrue(repo.views.first().isEmpty())
+    }
+
+    @Test fun usePhotoRecordsFirstViewOnce() = runBlocking {
+        arriveAndOpen(); repo.choose(tugu, "tepian")
+        val fix = PositionFix(GeoPoint(-7.2462, 112.7378), 8.0, 1L)
+        val firstView = NewView(2, "/v.jpg", 2048, 1536)
+        repo.usePhoto(tugu, PhotoVerdict(emptyList()), "/p.jpg", fix, firstView)
+        repo.usePhoto(tugu, PhotoVerdict(emptyList()), "/p.jpg", fix, firstView)
+        val saved = repo.views.first().single()
+        assertEquals(2, saved.sector)
+        assertEquals("none", saved.headingSource)
+    }
 }

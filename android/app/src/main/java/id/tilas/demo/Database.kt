@@ -53,6 +53,30 @@ data class Postcard(
     @ColumnInfo(defaultValue = "0") val fogCleared: Boolean = false
 )
 
+/** A posed photo of one side of a captured landmark (v7). */
+@Entity(tableName = "views", indices = [Index(value = ["mode", "placeId"])])
+data class SurveyView(
+    @PrimaryKey val id: String,
+    val mode: String = "demo",
+    val placeId: String,
+    val sector: Int,
+    val photoPath: String,
+    val lat: Double?,
+    val lon: Double?,
+    val accuracyM: Double?,
+    val azimuthDeg: Double?,
+    val pitchDeg: Double?,
+    val rollDeg: Double?,
+    val headingAccuracy: Int?,
+    val headingSource: String,
+    val focalLengthMm: Double?,
+    val sensorWidthMm: Double?,
+    val sensorHeightMm: Double?,
+    val imageW: Int,
+    val imageH: Int,
+    val takenAt: Long,
+)
+
 enum class ArchiveState { NONE, PENDING, SHARED, DECLINED }
 
 /** A saved postcard with its landmark. "Captured" is derived from this join (ADR-0003); there is no status column. */
@@ -73,12 +97,15 @@ interface GameDao {
     @Query("UPDATE cards SET note = :note WHERE id = :id") suspend fun setNote(id: String, note: String?)
     @Query("UPDATE cards SET fogCleared = 1 WHERE mode = 'demo' AND encounterId IN (SELECT id FROM encounters WHERE mode = 'demo' AND placeId IN (:placeIds))")
     suspend fun clearFog(placeIds: List<String>)
-    /** Reset progres: cards first (they reference encounters). */
+    @Query("SELECT * FROM views WHERE mode = 'demo' ORDER BY takenAt") fun observeViews(): Flow<List<SurveyView>>
+    @Insert suspend fun insert(view: SurveyView)
+    /** Reset progres: views and cards first (cards reference encounters). */
+    @Query("DELETE FROM views WHERE mode = 'demo'") suspend fun clearViews()
     @Query("DELETE FROM cards WHERE mode = 'demo'") suspend fun clearCards()
     @Query("DELETE FROM encounters WHERE mode = 'demo'") suspend fun clearEncounters()
 }
 
-@Database(entities = [Encounter::class, Postcard::class], version = 6, exportSchema = true)
+@Database(entities = [Encounter::class, Postcard::class, SurveyView::class], version = 7, exportSchema = true)
 abstract class TilasDatabase : RoomDatabase() {
     abstract fun game(): GameDao
     companion object {
@@ -124,8 +151,15 @@ abstract class TilasDatabase : RoomDatabase() {
                 db.execSQL("UPDATE cards SET fogCleared = 1")
             }
         }
+        /** v7 adds Sudut Pandang views; existing cards keep their data and start with no views. */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `views` (`id` TEXT NOT NULL, `mode` TEXT NOT NULL, `placeId` TEXT NOT NULL, `sector` INTEGER NOT NULL, `photoPath` TEXT NOT NULL, `lat` REAL, `lon` REAL, `accuracyM` REAL, `azimuthDeg` REAL, `pitchDeg` REAL, `rollDeg` REAL, `headingAccuracy` INTEGER, `headingSource` TEXT NOT NULL, `focalLengthMm` REAL, `sensorWidthMm` REAL, `sensorHeightMm` REAL, `imageW` INTEGER NOT NULL, `imageH` INTEGER NOT NULL, `takenAt` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_views_mode_placeId` ON `views` (`mode`, `placeId`)")
+            }
+        }
         fun open(context: Context, name: String = DEMO_NAME): TilasDatabase =
             Room.databaseBuilder(context.applicationContext, TilasDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build()
     }
 }

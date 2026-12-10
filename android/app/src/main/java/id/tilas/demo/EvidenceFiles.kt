@@ -10,10 +10,12 @@ import id.tilas.demo.card.StampFace
 import id.tilas.demo.card.renderCard
 import id.tilas.demo.ui.observationArt
 import java.io.File
+import java.util.UUID
 
 /** Local evidence files. Photos are re-encoded from pixels, so no camera EXIF (time, GPS, device) survives. */
 object EvidenceFiles {
     private const val PHOTO_MAX_SIDE = 1280
+    const val SURVEY_MAX_SIDE = 2048
 
     /** Rotates by [rotationDegrees] and scales down to [maxSide]. Recycles [raw] when a new bitmap is made. */
     fun upright(raw: Bitmap, rotationDegrees: Int, maxSide: Int = PHOTO_MAX_SIDE): Bitmap {
@@ -41,8 +43,15 @@ object EvidenceFiles {
         return file
     }
 
-    /** Reset progres: removes every saved photo and rendered card. */
-    fun clearAll(context: Context) { listOf("photos", "cards").forEach { File(context.filesDir, it).deleteRecursively() } }
+    /** Full uncropped frame for the 3D archive; kept on the phone only. */
+    fun saveSurveyPhoto(context: Context, bitmap: Bitmap, placeId: String): File {
+        val file = File(context.filesDir, "views/$placeId/${UUID.randomUUID()}.jpg").apply { parentFile?.mkdirs() }
+        file.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 92, it)) }
+        return file
+    }
+
+    /** Reset progres: removes every saved photo, view photo, and rendered card. */
+    fun clearAll(context: Context) { listOf("photos", "cards", "views").forEach { File(context.filesDir, it).deleteRecursively() } }
 
     /** The clean photo shown on the card in the app (EXIF-free, kept on the phone only); the archive JPEG is separate. */
     fun cardPhoto(context: Context, cardId: String) = File(context.filesDir, "cards/$cardId-photo.jpg")

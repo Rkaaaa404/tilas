@@ -83,4 +83,23 @@ class MigrationTest {
             }
         }
     }
+
+    @Test fun v6CardKeepsEverythingAndViewsTableStartsEmpty() {
+        helper.createDatabase("migration-test-7", 6).use { db ->
+            db.execSQL("INSERT INTO encounters (id, mode, placeId, chapterId, phase, path, evidenceKind, roll, rollOrigin, resolvedAt, diceBonus, evidenceLat, evidenceLon, evidenceAccuracyM) VALUES ('e1','demo','tugu-pahlawan','suara-tertinggal','CARD','pilar','sketch',6,'local',1,0,-7.245,112.737,8.0)")
+            db.execSQL("INSERT INTO cards (id, encounterId, mode, chapterId, path, stampVariant, evidenceKind, observation, createdAt, archiveState, note, fogCleared) VALUES ('e1','e1','demo','suara-tertinggal','pilar','Sayap','sketch','obs',1,'NONE','catatan',1)")
+        }
+        helper.runMigrationsAndValidate("migration-test-7", 7, true, TilasDatabase.MIGRATION_6_7).use { db ->
+            db.query("SELECT stampVariant, fogCleared FROM cards WHERE id = 'e1'").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals("Sayap", c.getString(0)); assertEquals(1, c.getInt(1))
+            }
+            db.query("SELECT COUNT(*) FROM views").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0))
+            }
+            db.execSQL("INSERT INTO views (id, mode, placeId, sector, photoPath, headingSource, imageW, imageH, takenAt) VALUES ('v1','demo','tugu-pahlawan',0,'/x.jpg','none',2048,1536,100)")
+            db.query("SELECT COUNT(*) FROM views").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0))
+            }
+        }
+    }
 }
