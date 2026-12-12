@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
     val evidence by vm.evidence.collectAsStateWithLifecycle()
     val asks by vm.asks.collectAsStateWithLifecycle()
     val viewResult by vm.viewResult.collectAsStateWithLifecycle()
+    val rankUp by vm.rankUp.collectAsStateWithLifecycle()
     val tera by vm.tera.collectAsStateWithLifecycle()
     val haptics by AppSettings.haptics.collectAsStateWithLifecycle()
     var guide by remember { mutableStateOf(false) }
@@ -219,6 +220,9 @@ class MainActivity : ComponentActivity() {
                 landmarkName = c.landmark(res.placeId).name,
                 onClose = vm::clearViewResult,
             )
+        }
+        if (route == "map" && viewResult == null) {
+            rankUp?.let { r -> RankUpDialog(r, state.rankProgress, onClose = vm::clearRankUp) }
         }
     }
     }

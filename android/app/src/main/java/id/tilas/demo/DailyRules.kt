@@ -69,6 +69,21 @@ object RantaiPos {
     }
 
     fun nextMilestone(length: Int): Int? = MILESTONES.firstOrNull { it > length }
+
+    fun best(completedDays: Set<LocalDate>): Int {
+        var longest = 0
+        for (day in completedDays) {
+            if (day.minusDays(1) in completedDays) continue
+            var run = 0
+            var cur = day
+            while (cur in completedDays) {
+                run++
+                cur = cur.plusDays(1)
+            }
+            if (run > longest) longest = run
+        }
+        return longest
+    }
 }
 
 /** Re-roll rule for upgrading a landmark's stamp variant on a strictly higher 1d6 tier. */

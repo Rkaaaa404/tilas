@@ -100,6 +100,10 @@ fun AlbumScreen(content: DemoContent, state: GameState, open: String?, onOpen: (
                 Text("Sisi: ${state.sidesTotal}/${content.catalog.landmarks.size * ViewSector.COUNT}", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 170.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (query == null) {
+                    item("lelana") { LelanaCard(state) }
+                    item("koleksi") { KoleksiSection(state, Modifier.padding(top = 4.dp, bottom = 4.dp)) }
+                }
                 val rows = state.progress.filter { query == null || it.region.name.contains(query!!, ignoreCase = true) }
                 items(rows, key = { it.region.id }) { p -> RegionCard(p, state.capturedIds) { onRegion(p.region.id) } }
             }

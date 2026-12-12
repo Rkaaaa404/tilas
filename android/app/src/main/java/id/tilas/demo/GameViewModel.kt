@@ -32,6 +32,7 @@ data class GameState(
     val views: List<SurveyView> = emptyList(),
     val daily: List<DailyLetter> = emptyList(),
     val today: LocalDate = LocalDate.now(),
+    val koleksiSets: List<KoleksiSet> = emptyList(),
 ) {
     // Stored once per state: these are read many times per frame.
     val capturedIds: Set<String> = captured.mapTo(HashSet()) { it.placeId }
@@ -40,7 +41,19 @@ data class GameState(
     val fullCircleIds: Set<String> = sectorsByPlace.filterValues { it.size == ViewSector.COUNT }.keys
     val sidesTotal: Int = sectorsByPlace.values.sumOf { it.size }
     val todayLetters: List<DailyLetter> = daily.filter { it.date == today.toString() }.sortedBy { it.slot }
-    val streak: Int = RantaiPos.length(daily.filter { it.completedAt != null }.mapTo(HashSet()) { LocalDate.parse(it.date) }, today)
+    private val completedDailyDates: Set<LocalDate> = daily.filter { it.completedAt != null }.mapTo(HashSet()) { LocalDate.parse(it.date) }
+    val streak: Int = RantaiPos.length(completedDailyDates, today)
+    val bestStreak: Int = RantaiPos.best(completedDailyDates)
+    val koleksiDone: List<KoleksiSet> = Koleksi.done(koleksiSets, capturedIds)
+    val xp: Int = Xp.total(
+        captures = captured.size,
+        sides = sidesTotal,
+        dailyDone = daily.count { it.completedAt != null },
+        fullCircles = fullCircleIds.size,
+        setsDone = koleksiDone.size,
+        bestStreak = bestStreak,
+    )
+    val rankProgress: RankProgress = RankProgress.of(xp)
     val teraWaiting: Boolean = daily.any { it.completedAt != null && it.rerollRoll == null }
     fun cardFor(placeId: String) = byPlace[placeId]
     fun sectorsFor(placeId: String): Set<Int> = sectorsByPlace[placeId].orEmpty()
@@ -78,12 +91,28 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     val state = flow {
         val (content, repo) = setup.await()
         loadedContent = content
+        val koleksiSets = Koleksi.sets(content.catalog.landmarks) { id -> content.chapters[id]?.title ?: id }
         emitAll(combine(repo.encounters, repo.captured, repo.views, repo.daily, todayFlow) { e, c, v, d, today ->
             GameState(true, e.associateBy { it.placeId }, c,
                 Progress.of(content.regions, content.catalog, c.associate { it.placeId to it.card.stampVariant },
-                    c.filter { it.card.fogCleared }.mapTo(HashSet()) { it.placeId }), v, d, today)
+                    c.filter { it.card.fogCleared }.mapTo(HashSet()) { it.placeId }), v, d, today, koleksiSets)
         })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GameState())
+
+    private val _rankUp = MutableStateFlow<Rank?>(null)
+    val rankUp = _rankUp.asStateFlow()
+    fun clearRankUp() { _rankUp.value = null }
+
+    init {
+        viewModelScope.launch {
+            var last: Rank? = null
+            state.filter { it.loaded }.map { it.rankProgress.rank }.distinctUntilChanged().collect { r ->
+                val prev = last
+                if (prev != null && r.ordinal > prev.ordinal) _rankUp.value = r
+                last = r
+            }
+        }
+    }
 
     /** Secret debug tools (Teleport, shake readout), toggled by a triple tap on the map. Demo builds only (ADR-0005). */
     private val prefs = application.getSharedPreferences("tilas-demo", android.content.Context.MODE_PRIVATE)
@@ -251,6 +280,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         withContext(Dispatchers.IO) { EvidenceFiles.clearAll(getApplication()) }
         _selected.value = null
         _viewResult.value = null
+        _rankUp.value = null
         _tera.value = null
         AppSettings.setGuideSeen(false)
     }
