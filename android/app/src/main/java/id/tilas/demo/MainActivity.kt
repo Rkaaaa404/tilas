@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
     val evidence by vm.evidence.collectAsStateWithLifecycle()
     val asks by vm.asks.collectAsStateWithLifecycle()
     val viewResult by vm.viewResult.collectAsStateWithLifecycle()
+    val tera by vm.tera.collectAsStateWithLifecycle()
     val haptics by AppSettings.haptics.collectAsStateWithLifecycle()
     var guide by remember { mutableStateOf(false) }
     var route by rememberSaveable { mutableStateOf("map") }
@@ -85,7 +86,15 @@ class MainActivity : ComponentActivity() {
         }
     }
     ObserveShake(route == "letter" && e?.phase == Phase.STAMP.name && e.roll == null && !busy && shakes < ShakeDetector.SHAKES, { shakeDebug = it }, addShake)
-    BackHandler(route != "map") { route = when { route == "album" && albumOpen != null -> { albumOpen = null; route }; route == "camera" -> "letter"; else -> "map" } }
+    BackHandler(route != "map") {
+        route = when {
+            route == "album" && albumOpen != null -> { albumOpen = null; route }
+            route == "camera" -> "letter"
+            route == "tera" -> { vm.closeTera(); "daily" }
+            route == "daily" -> "map"
+            else -> "map"
+        }
+    }
 
     if (!state.loaded) {
         Box(Modifier.fillMaxSize().background(Cream), contentAlignment = Alignment.Center) {
@@ -106,7 +115,7 @@ class MainActivity : ComponentActivity() {
             onOpenCard = { id -> albumOpen = id; route = "album" },
             onAlbum = { albumOpen = null; route = "album" }, showSuggestions = route == "map",
             debugTools = debugTools, onToggleDebugTools = vm::toggleDebugTools, onSettings = { route = "settings" },
-            onClearFog = vm::clearFog, onNewView = { id -> vm.select(id); route = "view" })
+            onClearFog = vm::clearFog, onNewView = { id -> vm.select(id); route = "view" }, onDaily = { route = "daily" })
         AnimatedContent(route, transitionSpec = { routeTransition(initialState, targetState) }, label = "route") { r ->
             val id = selected
             // Overlay screens are drawn over the map in this Box, and a background alone lets taps through:
@@ -164,9 +173,34 @@ class MainActivity : ComponentActivity() {
                 }
                 r == "capture" && id != null && state.cardFor(id) != null -> CaptureScreen(c, state.cardFor(id)!!, state.capturedIds, onNote = { vm.saveNote(state.cardFor(id)!!.card.id, it) },
                     onAlbum = { albumOpen = id; route = "album" },
-                    onExplore = { route = "map"; vm.select(null); camera = CameraRequest(c.regions[c.landmark(id).kecamatanId]!!.center, 14.2) })
+                    onExplore = {
+                        val l = c.landmark(id)
+                        val p = state.progress.firstOrNull { it.region.id == l.kecamatanId }
+                        route = "map"
+                        vm.select(null)
+                        camera = if (p?.awaitingBlow == true) CameraRequest(c.regions[l.kecamatanId]!!.center, 14.2) else CameraRequest(l.point, FOCUS_ZOOM)
+                    })
                 r == "album" -> AlbumScreen(c, state, albumOpen, { albumOpen = it },
                     onLandmark = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS_ZOOM); route = "map" }, onNote = vm::saveNote) { route = "map" }
+                r == "daily" -> {
+                    val pos by vm.position.collectAsStateWithLifecycle()
+                    DailyScreen(
+                        content = c,
+                        state = state,
+                        position = pos,
+                        onFocus = { lid -> vm.select(lid); camera = CameraRequest(c.landmark(lid).point, FOCUS_ZOOM); route = "map" },
+                        onTera = { row -> vm.openTera(row.date, row.slot); route = "tera" },
+                        onClose = { route = "map" },
+                    )
+                }
+                r == "tera" -> {
+                    val t = tera
+                    if (t == null) {
+                        LaunchedEffect(Unit) { route = "daily" }
+                    } else {
+                        TeraScreen(c, state, t, busy, onRoll = vm::rollTera, onDone = { vm.closeTera(); route = "daily" })
+                    }
+                }
                 r == "settings" -> SettingsScreen(busy, onGuide = { guide = true },
                     onReset = { vm.resetProgress(); albumOpen = null; route = "map"; camera = CameraRequest(c.catalog.center, HOME_ZOOM) }) { route = "map" }
                 else -> Spacer(Modifier)
@@ -190,8 +224,8 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val PAPER_ROUTES = setOf("envelope", "dialogue", "letter", "capture", "settings")
-private val CALM_ROUTES = setOf("album", "dialogue", "letter")
+private val PAPER_ROUTES = setOf("envelope", "dialogue", "letter", "capture", "settings", "daily", "tera")
+private val CALM_ROUTES = setOf("album", "dialogue", "letter", "daily", "tera")
 
 private object NoHaptics : androidx.compose.ui.hapticfeedback.HapticFeedback {
     override fun performHapticFeedback(hapticFeedbackType: androidx.compose.ui.hapticfeedback.HapticFeedbackType) = Unit

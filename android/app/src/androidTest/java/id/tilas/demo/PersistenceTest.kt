@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import org.junit.*
 import org.junit.Assert.*
 import org.junit.runner.RunWith
+import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 class PersistenceTest {
@@ -152,7 +153,7 @@ class PersistenceTest {
         val fix = PositionFix(GeoPoint(-7.2462, 112.7378), 8.0, 1L)
         try { repo.addView(tugu, sample, fix); fail("Uncaptured landmark must reject views") } catch (_: IllegalStateException) {}
         capture(tugu, "aksara")
-        val first = repo.addView(tugu, sample, fix)
+        val first = repo.addView(tugu, sample, fix).view
         db.close(); reopen()
         val stored = repo.views.first().single()
         assertEquals(first.id, stored.id)
@@ -160,7 +161,7 @@ class PersistenceTest {
         assertEquals("compass", stored.headingSource)
         assertEquals(10.0, stored.azimuthDeg!!, 0.0)
         assertEquals(4.2, stored.focalLengthMm!!, 0.0)
-        val noPose = repo.addView(tugu, NewView(1, "/y.jpg", 2048, 1536, pose = null), fix)
+        val noPose = repo.addView(tugu, NewView(1, "/y.jpg", 2048, 1536, pose = null), fix).view
         assertEquals("none", noPose.headingSource)
         assertEquals(2, repo.views.first().size)
         try { repo.addView(tugu, NewView(8, "/bad.jpg", 2048, 1536), fix); fail("Sector 8 must be rejected") } catch (_: IllegalArgumentException) {}
@@ -177,5 +178,83 @@ class PersistenceTest {
         val saved = repo.views.first().single()
         assertEquals(2, saved.sector)
         assertEquals("none", saved.headingSource)
+    }
+
+    @Test fun dailyLettersAreStableFinishOnCaptureAndGiveOneTeraUlang() = runBlocking {
+        var day = LocalDate.of(2026, 12, 10)
+        var nextRoll = 1
+        val dailyRepo = GameRepository(db, content, today = { day }) { nextRoll }
+
+        val first = dailyRepo.ensureDaily()
+        assertEquals(3, first.size)
+        assertEquals(first, dailyRepo.ensureDaily())
+        assertTrue(first.all { it.sector == null })
+
+        val slot0 = first[0]
+        val date = slot0.date
+        nextRoll = 3
+        val path = content.chapter(content.landmark(slot0.placeId).chapterId).prompts.first().id
+        dailyRepo.arrive(slot0.placeId, ArrivalStatus(unlocked = true))
+        dailyRepo.openLetter(slot0.placeId)
+        dailyRepo.choose(slot0.placeId, path)
+        dailyRepo.useSketch(slot0.placeId)
+        dailyRepo.roll(slot0.placeId)
+        assertEquals("Rapi", dailyRepo.resolve(slot0.placeId).stampVariant)
+
+        val afterCapture = dailyRepo.ensureDaily()
+        assertNotNull(afterCapture[0].completedAt)
+        assertNull(afterCapture[1].completedAt)
+        assertNull(afterCapture[2].completedAt)
+
+        try {
+            dailyRepo.teraUlang(date, 1)
+            fail("Unfinished daily letter must reject Tera Ulang")
+        } catch (_: IllegalStateException) {}
+
+        nextRoll = 5
+        val reroll = dailyRepo.teraUlang(date, 0)
+        assertEquals(TeraUlangResult(5, "Rapi", "Sayap"), reroll)
+        assertTrue(reroll.upgraded)
+        assertEquals("Sayap", db.game().cardByPlace(slot0.placeId)!!.stampVariant)
+        assertEquals(5, db.game().encounter(slot0.placeId)!!.roll)
+
+        nextRoll = 1
+        assertEquals(reroll, dailyRepo.teraUlang(date, 0))
+        assertEquals("Sayap", db.game().cardByPlace(slot0.placeId)!!.stampVariant)
+        assertEquals(5, db.game().encounter(slot0.placeId)!!.roll)
+
+        day = day.plusDays(1)
+        val nextDay = dailyRepo.ensureDaily()
+        assertEquals(3, nextDay.size)
+        assertTrue(nextDay.all { it.date == day.toString() })
+        assertEquals(6, dailyRepo.daily.first().size)
+
+        dailyRepo.reset()
+        assertTrue(dailyRepo.daily.first().isEmpty())
+    }
+
+    @Test fun sideLetterFinishesOnlyWithTheRequestedSector() = runBlocking {
+        var day = LocalDate.of(2026, 12, 10)
+        val dailyRepo = GameRepository(db, content, today = { day }) { 3 }
+
+        capture(tugu, "aksara")
+        day = day.plusDays(1)
+        val picked = dailyRepo.ensureDaily().firstOrNull { it.placeId == tugu && it.sector != null }
+        val target = picked ?: run {
+            day = day.plusDays(1)
+            val row = DailyLetter(date = day.toString(), slot = 0, placeId = tugu, sector = 4, createdAt = 1L)
+            db.game().insertDaily(listOf(row))
+            row
+        }
+        val wantedSector = requireNotNull(target.sector)
+        val otherSector = (wantedSector + 1) % ViewSector.COUNT
+
+        val wrong = dailyRepo.addView(tugu, NewView(otherSector, "/wrong.jpg", 2048, 1536))
+        assertEquals(0, wrong.finishedDaily)
+        assertNull(db.game().dailySlot(target.date, target.slot)!!.completedAt)
+
+        val right = dailyRepo.addView(tugu, NewView(wantedSector, "/right.jpg", 2048, 1536))
+        assertEquals(1, right.finishedDaily)
+        assertNotNull(db.game().dailySlot(target.date, target.slot)!!.completedAt)
     }
 }

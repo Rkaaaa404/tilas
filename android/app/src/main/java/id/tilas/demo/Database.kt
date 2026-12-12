@@ -77,6 +77,22 @@ data class SurveyView(
     val takenAt: Long,
 )
 
+/** One Surat Harian slot (v8). */
+@Entity(tableName = "daily_letters", primaryKeys = ["mode", "date", "slot"])
+data class DailyLetter(
+    val mode: String = "demo",
+    val date: String,
+    val slot: Int,
+    val placeId: String,
+    val sector: Int?,
+    val createdAt: Long,
+    val completedAt: Long? = null,
+    val rerollRoll: Int? = null,
+    val rerollFrom: String? = null,
+)
+
+data class PlaceSector(val placeId: String, val sector: Int)
+
 enum class ArchiveState { NONE, PENDING, SHARED, DECLINED }
 
 /** A saved postcard with its landmark. "Captured" is derived from this join (ADR-0003); there is no status column. */
@@ -99,13 +115,23 @@ interface GameDao {
     suspend fun clearFog(placeIds: List<String>)
     @Query("SELECT * FROM views WHERE mode = 'demo' ORDER BY takenAt") fun observeViews(): Flow<List<SurveyView>>
     @Insert suspend fun insert(view: SurveyView)
-    /** Reset progres: views and cards first (cards reference encounters). */
+    @Query("SELECT * FROM daily_letters WHERE mode = 'demo' ORDER BY date, slot") fun observeDaily(): Flow<List<DailyLetter>>
+    @Query("SELECT * FROM daily_letters WHERE mode = 'demo' AND date = :date ORDER BY slot") suspend fun daily(date: String): List<DailyLetter>
+    @Query("SELECT * FROM daily_letters WHERE mode = 'demo' AND date = :date AND slot = :slot") suspend fun dailySlot(date: String, slot: Int): DailyLetter?
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertDaily(rows: List<DailyLetter>)
+    @Update suspend fun update(letter: DailyLetter)
+    @Query("SELECT encounters.placeId FROM cards JOIN encounters ON cards.encounterId = encounters.id WHERE cards.mode = 'demo'") suspend fun capturedPlaceIds(): List<String>
+    @Query("SELECT placeId, sector FROM views WHERE mode = 'demo'") suspend fun viewSectors(): List<PlaceSector>
+    @Query("SELECT cards.* FROM cards JOIN encounters ON cards.encounterId = encounters.id WHERE cards.mode = 'demo' AND encounters.placeId = :placeId") suspend fun cardByPlace(placeId: String): Postcard?
+    @Query("UPDATE cards SET stampVariant = :variant WHERE id = :id") suspend fun setStamp(id: String, variant: String)
+    /** Reset progres: daily letters, views and cards first (cards reference encounters). */
+    @Query("DELETE FROM daily_letters WHERE mode = 'demo'") suspend fun clearDaily()
     @Query("DELETE FROM views WHERE mode = 'demo'") suspend fun clearViews()
     @Query("DELETE FROM cards WHERE mode = 'demo'") suspend fun clearCards()
     @Query("DELETE FROM encounters WHERE mode = 'demo'") suspend fun clearEncounters()
 }
 
-@Database(entities = [Encounter::class, Postcard::class, SurveyView::class], version = 7, exportSchema = true)
+@Database(entities = [Encounter::class, Postcard::class, SurveyView::class, DailyLetter::class], version = 8, exportSchema = true)
 abstract class TilasDatabase : RoomDatabase() {
     abstract fun game(): GameDao
     companion object {
@@ -158,8 +184,14 @@ abstract class TilasDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_views_mode_placeId` ON `views` (`mode`, `placeId`)")
             }
         }
+        /** v8 adds Surat Harian; existing data is untouched. */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `daily_letters` (`mode` TEXT NOT NULL, `date` TEXT NOT NULL, `slot` INTEGER NOT NULL, `placeId` TEXT NOT NULL, `sector` INTEGER, `createdAt` INTEGER NOT NULL, `completedAt` INTEGER, `rerollRoll` INTEGER, `rerollFrom` TEXT, PRIMARY KEY(`mode`, `date`, `slot`))")
+            }
+        }
         fun open(context: Context, name: String = DEMO_NAME): TilasDatabase =
             Room.databaseBuilder(context.applicationContext, TilasDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build()
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build()
     }
 }

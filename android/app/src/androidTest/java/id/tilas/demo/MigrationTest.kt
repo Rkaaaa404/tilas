@@ -102,4 +102,27 @@ class MigrationTest {
             }
         }
     }
+
+    @Test fun v7KeepsEverythingAndDailyTableStartsEmpty() {
+        helper.createDatabase("migration-test-8", 7).use { db ->
+            db.execSQL("INSERT INTO encounters (id, mode, placeId, chapterId, phase, path, evidenceKind, roll, rollOrigin, resolvedAt, diceBonus, evidenceLat, evidenceLon, evidenceAccuracyM) VALUES ('e1','demo','tugu-pahlawan','suara-tertinggal','CARD','pilar','sketch',6,'local',1,0,-7.245,112.737,8.0)")
+            db.execSQL("INSERT INTO cards (id, encounterId, mode, chapterId, path, stampVariant, evidenceKind, observation, createdAt, archiveState, note, fogCleared) VALUES ('e1','e1','demo','suara-tertinggal','pilar','Sayap','sketch','obs',1,'NONE','catatan',1)")
+            db.execSQL("INSERT INTO views (id, mode, placeId, sector, photoPath, headingSource, imageW, imageH, takenAt) VALUES ('v1','demo','tugu-pahlawan',0,'/x.jpg','none',2048,1536,100)")
+        }
+        helper.runMigrationsAndValidate("migration-test-8", 8, true, TilasDatabase.MIGRATION_7_8).use { db ->
+            db.query("SELECT stampVariant, fogCleared FROM cards WHERE id = 'e1'").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals("Sayap", c.getString(0)); assertEquals(1, c.getInt(1))
+            }
+            db.query("SELECT placeId, sector FROM views WHERE id = 'v1'").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals("tugu-pahlawan", c.getString(0)); assertEquals(0, c.getInt(1))
+            }
+            db.query("SELECT COUNT(*) FROM daily_letters").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0))
+            }
+            db.execSQL("INSERT INTO daily_letters (mode, date, slot, placeId, createdAt) VALUES ('demo','2026-12-10',0,'tugu-pahlawan',200)")
+            db.query("SELECT COUNT(*) FROM daily_letters").use { c ->
+                assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0))
+            }
+        }
+    }
 }

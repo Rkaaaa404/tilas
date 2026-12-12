@@ -174,6 +174,16 @@ fun ViewResultDialog(result: ViewResult, doneSectors: Set<Int>, landmarkName: St
                     )
                 }
             }
+            if (result.finishedDaily > 0) {
+                Text(
+                    text = "Surat Harian selesai! Tera Ulang menunggu di panel Surat Harian.",
+                    modifier = Modifier.fillMaxWidth().background(Gold.copy(alpha = 0.22f), RoundedCornerShape(8.dp)).padding(10.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Ink,
+                    textAlign = TextAlign.Center,
+                )
+            }
             PostalAction("Lanjut", action = onClose)
         }
     }

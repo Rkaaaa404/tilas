@@ -2,7 +2,6 @@ package id.tilas.demo.ui
 
 import android.Manifest
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -16,11 +15,15 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.animation.core.spring
@@ -33,11 +36,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.imageResource
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -52,7 +55,7 @@ fun HomeScreen(
     camera: CameraRequest?, onCamera: (CameraRequest) -> Unit, onSelect: (String?) -> Unit, onFix: (PositionFix) -> Unit,
     onTeleport: () -> Unit, onContinue: (String) -> Unit, onOpenCard: (String) -> Unit, onAlbum: () -> Unit,
     showSuggestions: Boolean = true, debugTools: Boolean = false, onToggleDebugTools: () -> Unit = {}, onSettings: () -> Unit = {},
-    onClearFog: (String) -> Unit = {}, onNewView: (String) -> Unit = {},
+    onClearFog: (String) -> Unit = {}, onNewView: (String) -> Unit = {}, onDaily: () -> Unit = {},
 ) {
     val position by positionFlow.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -92,6 +95,16 @@ fun HomeScreen(
     val haptics = LocalHapticFeedback.current
     var opened by remember { mutableStateOf<RegionProgress?>(null) }
     var debugToast by remember { mutableStateOf<Boolean?>(null) }
+    var regionShown by remember { mutableStateOf(false) }
+    LaunchedEffect(region?.id) {
+        if (region != null) {
+            regionShown = true
+            kotlinx.coroutines.delay(2500)
+            regionShown = false
+        } else {
+            regionShown = false
+        }
+    }
     LaunchedEffect(debugToast) { if (debugToast != null) { kotlinx.coroutines.delay(1600); debugToast = null } }
     LaunchedEffect(opened) {
         if (opened != null) {
@@ -143,31 +156,47 @@ fun HomeScreen(
         if (target != null && animationsOn && motionOn()) {
             WindOverlay(blowLevel, liftProgress, Modifier.fillMaxSize())
         }
-        // Cream vignette so the diorama reads as a paper sheet and the chips stay legible.
-        Box(Modifier.fillMaxWidth().height(96.dp).background(Brush.verticalGradient(listOf(Cream.copy(alpha = .85f), Cream.copy(alpha = 0f)))))
-        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.paperShadow(RoundedCornerShape(50), 2.dp).background(PaperWhite, RoundedCornerShape(50)).border(1.5.dp, Ink, RoundedCornerShape(50))
-                    .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Tilas", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Red)
-                    // One semantic text, so TalkBack (and tests) read "1/44 landmark" while the digit animates.
-                    Row(Modifier.padding(start = 6.dp).clearAndSetSemantics { text = AnnotatedString("${state.captured.size}/$total landmark") }) {
-                        TickingCount(state.captured.size)
-                        Text("/$total landmark", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink)
-                    }
+        // Cream vignette so the diorama reads as a paper sheet and the header stays legible.
+        Box(Modifier.fillMaxWidth().height(150.dp).background(Brush.verticalGradient(listOf(Cream.copy(alpha = .95f), Cream.copy(alpha = 0f)))))
+        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Tilas", fontFamily = Fraunces, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = Red)
+                // One semantic text, so TalkBack (and tests) read "1/44 landmark" while the digit animates.
+                Row(
+                    Modifier.padding(start = 10.dp).clearAndSetSemantics { text = AnnotatedString("${state.captured.size}/$total landmark") },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TickingCount(state.captured.size)
+                    Text("/$total landmark", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
                 }
                 DebugToggleTarget(debugTools, { debugToast = !debugTools; onToggleDebugTools() }, Modifier.weight(1f))
-                PaperChip(position?.let { "±${it.accuracyM.toInt()} m" + if (it.mock) " · simulasi" else "" } ?: if (granted) "Mencari GPS…" else "Lokasi mati", color = PaperWhite)
-                RoundPaperButton("Pengaturan", size = 44.dp, onClick = onSettings) { Glyph("gear") }
+                Box(
+                    Modifier.size(48.dp)
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button) { Sfx.play(Sfx.Cue.TAP); onSettings() }
+                        .semantics { contentDescription = "Pengaturan" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Glyph("gear")
+                }
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // Sits right under the title: the 48 dp title row already leaves a little air.
+            Row(Modifier.fillMaxWidth().offset(y = (-2).dp), verticalAlignment = Alignment.CenterVertically) {
                 // Fog-lift payoff: a short pop, then it settles back into the normal region chip.
                 AnimatedVisibility(opened != null, enter = scaleIn(spring(dampingRatio = .45f, stiffness = 400f), initialScale = .6f) + fadeIn(),
                     exit = fadeOut() + shrinkVertically()) {
                     val o = opened ?: return@AnimatedVisibility
                     PaperChip("Kec. ${o.region.name} terbuka · ${o.got}/${o.total}", color = Green, textColor = PaperWhite)
                 }
-                if (opened == null) region?.let { r ->
+                AnimatedVisibility(
+                    opened == null && regionShown && region != null,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut(),
+                ) {
+                    val r = region ?: return@AnimatedVisibility
                     val p = state.progress.firstOrNull { it.region.id == r.id }
                     PaperChip("Kec. ${r.name}" + when { p == null -> ""; !p.cleared -> " · berkabut"; else -> " · ${p.got}/${p.total}" },
                         color = if (p?.cleared == true) Green else FogInk, textColor = PaperWhite)
@@ -188,24 +217,79 @@ fun HomeScreen(
                     progress = liftProgress,
                     micState = if (micActive) MicState.ACTIVE else MicState.INACTIVE,
                     onGust = { detector.gust(); syncBlow() },
-                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 88.dp),
                 )
             } else {
                 ExploreTray(content.catalog.landmarks, state.capturedIds, position,
-                    Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start=16.dp, end=16.dp, bottom=96.dp)) { id ->
+                    Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 88.dp)) { id ->
                     onSelect(id)
                     onCamera(CameraRequest(content.landmark(id).point, FOCUS_ZOOM))
                 }
             }
         }
-        // Bottom bar: Pusatkan (the map is home) · Album (kecamatan list and the #01–#44 grid).
-        Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            RoundPaperButton("Pusatkan peta", size = 64.dp, color = Red, onClick = {
-                if (!granted) askLocation()
-                onCamera(CameraRequest(position?.point ?: content.catalog.center, if (position != null) USER_ZOOM else HOME_ZOOM))
-            }) { Glyph("pusat", PaperWhite) }
-            RoundPaperButton("Album", onClick = onAlbum) { Glyph("album") }
+        // Bottom controls: Album (left), Pusatkan (centre, with GPS dot), Surat Harian (right, with badge), and plain-text map credit underneath.
+        val done = state.todayLetters.count { it.completedAt != null }
+        val totalDaily = state.todayLetters.size
+        val remaining = totalDaily - done
+        val dailyDesc = if (state.todayLetters.isEmpty()) "Surat Harian"
+            else "Surat Harian, $done dari $totalDaily selesai" + if (state.teraWaiting) ", Tera Ulang menunggu" else ""
+        val fix = position
+        val locateLabel = "Pusatkan peta · " + (fix?.let {
+            "GPS ±${it.accuracyM.toInt()} m" + if (it.mock) " simulasi" else ""
+        } ?: if (granted) "mencari GPS" else "lokasi mati")
+        val gpsDotColor = when {
+            fix != null && !fix.mock && fix.accuracyM <= 25 -> Color(0xFF5FB37A)
+            fix != null -> Gold
+            else -> FogInk
+        }
+        Column(
+            Modifier.align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(bottom = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(22.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RoundPaperButton("Album", onClick = onAlbum) { Glyph("album") }
+                Box {
+                    RoundPaperButton(locateLabel, size = 64.dp, color = Red, onClick = {
+                        if (!granted) askLocation()
+                        onCamera(CameraRequest(position?.point ?: content.catalog.center, if (position != null) USER_ZOOM else HOME_ZOOM))
+                    }) { Glyph("pusat", PaperWhite) }
+                    Box(
+                        Modifier.align(Alignment.TopEnd)
+                            .size(14.dp)
+                            .background(gpsDotColor, CircleShape)
+                            .border(2.dp, PaperWhite, CircleShape),
+                    )
+                }
+                Box {
+                    RoundPaperButton(dailyDesc, onClick = onDaily) { Glyph("envelope") }
+                    if (remaining > 0) {
+                        Box(
+                            Modifier.align(Alignment.TopEnd)
+                                .offset(x = 4.dp, y = (-4).dp)
+                                .size(20.dp)
+                                .background(Red, CircleShape)
+                                .border(2.dp, PaperWhite, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("$remaining", fontSize = 11.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold, color = PaperWhite)
+                        }
+                    } else if (state.teraWaiting) {
+                        Box(
+                            Modifier.align(Alignment.TopEnd)
+                                .offset(x = 4.dp, y = (-4).dp)
+                                .size(12.dp)
+                                .background(Red, CircleShape)
+                                .border(2.dp, PaperWhite, CircleShape),
+                        )
+                    }
+                }
+            }
         }
         AnimatedVisibility(selected != null, Modifier.align(Alignment.BottomCenter), enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
             val id = selected ?: return@AnimatedVisibility
@@ -385,5 +469,5 @@ private fun LandmarkSheet(
 @Composable private fun TickingCount(n: Int) {
     AnimatedContent(n, transitionSpec = {
         (slideInVertically(spring(dampingRatio = .6f, stiffness = 500f)) { it } + fadeIn()) togetherWith (slideOutVertically { -it } + fadeOut())
-    }, label = "count") { v -> Text("$v", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink) }
+    }, label = "count") { v -> Text("$v", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink) }
 }

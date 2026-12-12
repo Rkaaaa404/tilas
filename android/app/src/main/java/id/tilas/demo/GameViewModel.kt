@@ -16,10 +16,13 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-data class ViewResult(val placeId: String, val sector: Int, val newSide: Boolean, val count: Int, val full: Boolean)
+data class ViewResult(val placeId: String, val sector: Int, val newSide: Boolean, val count: Int, val full: Boolean, val finishedDaily: Int = 0)
+
+data class TeraState(val date: String, val slot: Int, val result: TeraUlangResult? = null)
 
 data class GameState(
     val loaded: Boolean = false,
@@ -27,6 +30,8 @@ data class GameState(
     val captured: List<CapturedCard> = emptyList(),
     val progress: List<RegionProgress> = emptyList(),
     val views: List<SurveyView> = emptyList(),
+    val daily: List<DailyLetter> = emptyList(),
+    val today: LocalDate = LocalDate.now(),
 ) {
     // Stored once per state: these are read many times per frame.
     val capturedIds: Set<String> = captured.mapTo(HashSet()) { it.placeId }
@@ -34,6 +39,9 @@ data class GameState(
     private val sectorsByPlace: Map<String, Set<Int>> = views.groupBy({ it.placeId }, { it.sector }).mapValues { it.value.toSet() }
     val fullCircleIds: Set<String> = sectorsByPlace.filterValues { it.size == ViewSector.COUNT }.keys
     val sidesTotal: Int = sectorsByPlace.values.sumOf { it.size }
+    val todayLetters: List<DailyLetter> = daily.filter { it.date == today.toString() }.sortedBy { it.slot }
+    val streak: Int = RantaiPos.length(daily.filter { it.completedAt != null }.mapTo(HashSet()) { LocalDate.parse(it.date) }, today)
+    val teraWaiting: Boolean = daily.any { it.completedAt != null && it.rerollRoll == null }
     fun cardFor(placeId: String) = byPlace[placeId]
     fun sectorsFor(placeId: String): Set<Int> = sectorsByPlace[placeId].orEmpty()
 }
@@ -49,13 +57,31 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     val content: DemoContent get() = checkNotNull(loadedContent) { "Konten belum dimuat" }
     private suspend fun repo() = setup.await().second
 
+    private val todayFlow = flow {
+        while (true) {
+            emit(LocalDate.now())
+            delay(60_000L)
+        }
+    }.distinctUntilChanged()
+
+    init {
+        viewModelScope.launch {
+            val (_, repo) = setup.await()
+            todayFlow.collect {
+                try { repo.ensureDaily() }
+                catch (e: CancellationException) { throw e }
+                catch (e: Exception) { Log.w("TilasDaily", "ensureDaily failed", e) }
+            }
+        }
+    }
+
     val state = flow {
         val (content, repo) = setup.await()
         loadedContent = content
-        emitAll(combine(repo.encounters, repo.captured, repo.views) { e, c, v ->
+        emitAll(combine(repo.encounters, repo.captured, repo.views, repo.daily, todayFlow) { e, c, v, d, today ->
             GameState(true, e.associateBy { it.placeId }, c,
                 Progress.of(content.regions, content.catalog, c.associate { it.placeId to it.card.stampVariant },
-                    c.filter { it.card.fogCleared }.mapTo(HashSet()) { it.placeId }), v)
+                    c.filter { it.card.fogCleared }.mapTo(HashSet()) { it.placeId }), v, d, today)
         })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GameState())
 
@@ -82,6 +108,31 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val _viewResult = MutableStateFlow<ViewResult?>(null)
     val viewResult = _viewResult.asStateFlow()
     fun clearViewResult() { _viewResult.value = null }
+    private val _tera = MutableStateFlow<TeraState?>(null)
+    val tera = _tera.asStateFlow()
+
+    fun openTera(date: String, slot: Int) {
+        val row = state.value.daily.firstOrNull { it.date == date && it.slot == slot }
+        val stored = if (row?.rerollRoll != null && row.rerollFrom != null) {
+            TeraUlangResult(row.rerollRoll, row.rerollFrom, TeraUlang.upgrade(row.rerollFrom, row.rerollRoll) ?: row.rerollFrom)
+        } else null
+        _tera.value = TeraState(date, slot, stored)
+        if (row?.rerollRoll != null) {
+            action {
+                val res = repo().teraUlang(date, slot)
+                if (_tera.value?.date == date && _tera.value?.slot == slot) {
+                    _tera.value = TeraState(date, slot, res)
+                }
+            }
+        }
+    }
+
+    fun rollTera() = action {
+        val t = _tera.value ?: return@action
+        _tera.value = t.copy(result = repo().teraUlang(t.date, t.slot))
+    }
+
+    fun closeTera() { _tera.value = null }
 
     /** Real GPS never accepts mock providers; the debug teleport uses its own gate that does. */
     private var gate: ArrivalGate? = null
@@ -161,7 +212,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun addView(view: NewView, fix: PositionFix?) = action {
         val id = requireNotNull(_selected.value)
         val before = state.value.sectorsFor(id)
-        repo().addView(id, view, fix)
+        val saved = repo().addView(id, view, fix)
         val count = (before + view.sector).size
         _viewResult.value = ViewResult(
             placeId = id,
@@ -169,6 +220,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             newSide = view.sector !in before,
             count = count,
             full = count == ViewSector.COUNT && before.size < ViewSector.COUNT,
+            finishedDaily = saved.finishedDaily,
         )
     }
     fun resolve() = action {
@@ -199,6 +251,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         withContext(Dispatchers.IO) { EvidenceFiles.clearAll(getApplication()) }
         _selected.value = null
         _viewResult.value = null
+        _tera.value = null
         AppSettings.setGuideSeen(false)
     }
     fun clearError() { _error.value = null }
